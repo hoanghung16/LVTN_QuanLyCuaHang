@@ -1,0 +1,9 @@
+﻿<Window x:Class="LVTN_HoangHung.Views.Shell.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" Title="Hoàng Hưng · Hưng Shop cửa hàng bán điện thoại" Width="1440" Height="1000" MinWidth="1200" MinHeight="800" WindowState="Normal" WindowStyle="None" ResizeMode="CanResize">
+    <!-- Cửa sổ chứa giao diện chính của ứng dụng. -->
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+    <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Background="{StaticResource PageBrush}">
+        <views:Layout xmlns:views="clr-namespace:LVTN_HoangHung.Views.Shell" />
+    </Border>
+</Window>

@@ -1,0 +1,25 @@
+# Visual Studio / .NET
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Build and publish output
+publish/
+artifacts/
+
+# Local-only settings and secrets
+appsettings.Local.json
+*.local.json
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local verification output
+build-check/
+.tmp/
+verification/**/out/
+verification/**/*.png

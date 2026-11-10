@@ -1,0 +1,833 @@
+﻿using LVTN_HoangHung.Items;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using LVTN_HoangHung.Models;
+using LVTN_HoangHung.Validation;
+using LVTN_HoangHung.Data.Repositories;
+
+namespace LVTN_HoangHung.ViewModels;
+// Điều phối danh sách sản phẩm, ba tab chi tiết và các dialog.
+public partial class ProductManagementViewModel : ObservableObject
+{
+    // Dữ liệu nguồn và trạng thái màn hình.
+    readonly ProductRepository repository = new();
+    List<ProductItem> products = new();
+    List<THUONG_HIEU> brands = new();
+    List<DANH_MUC> categories = new();
+    [ObservableProperty]
+    List<ProductItem> visibleProducts = new();
+    ProductItem? selectedProduct;
+    [ObservableProperty]
+    ProductItem? editDraft;
+    [ObservableProperty]
+    ProductItem newDraft = new()
+    {
+        Status = "DANG_KINH_DOANH"
+    };
+    [ObservableProperty]
+    string searchText = "";
+    [ObservableProperty]
+    string selectedBrand = "Tất cả thương hiệu";
+    [ObservableProperty]
+    string selectedCategory = "Tất cả danh mục";
+    [ObservableProperty]
+    int statusFilterIndex;
+    [ObservableProperty]
+    string feedback = "";
+    [ObservableProperty]
+    string detailError = "";
+    [ObservableProperty]
+    string newError = "";
+    [ObservableProperty]
+    string summary = "";
+    [ObservableProperty]
+    bool isBusy;
+    [ObservableProperty]
+    bool isAddOpen;
+    [ObservableProperty]
+    int selectedDetailTab;
+    [ObservableProperty]
+    bool isImageEditorOpen;
+    List<THUONG_HIEU> editBrands = new();
+    List<DANH_MUC> editCategories = new();
+    [ObservableProperty]
+    List<RAM> rams = new();
+    [ObservableProperty]
+    List<DUNG_LUONG> capacities = new();
+    [ObservableProperty]
+    List<MAU_SAC> colors = new();
+    [ObservableProperty]
+    ProductVariantItem? selectedVariant;
+    [ObservableProperty]
+    ProductVariantItem variantDraft = new()
+    {
+        Status = "DANG_KINH_DOANH"
+    };
+    [ObservableProperty]
+    string variantError = "";
+    [ObservableProperty]
+    bool isVariantOpen;
+    [ObservableProperty]
+    ProductImageItem? selectedImage;
+    [ObservableProperty]
+    ProductImageItem imageDraft = new()
+    {
+        PathRequired = false
+    };
+    [ObservableProperty]
+    string imageError = "";
+    [ObservableProperty]
+    bool hasInitialVariant;
+    [ObservableProperty]
+    ProductVariantItem initialVariant = new()
+    {
+        Status = "DANG_KINH_DOANH"
+    };
+    [ObservableProperty]
+    ProductImageItem initialImage = new()
+    {
+        PathRequired = false
+    };
+    [ObservableProperty]
+    SpecificationManagementViewModel? activeSpecification;
+    [ObservableProperty]
+    bool isSpecificationOpen;
+    [ObservableProperty]
+    int specificationTabIndex;
+    // Sự kiện dành cho View.
+    public event Action<ProductFeedbackRequest>? FeedbackRequested;
+    public event Action? EditRequested;
+    public event Action<bool>? ChooseImageRequested;
+    // Thuộc tính binding và điều kiện bật nút.
+    public ProductItem? SelectedProduct
+    {
+        get => selectedProduct;
+        set
+        {
+            // Update the bound tables before assigning their selected rows.
+            if (!SetProperty(ref selectedProduct, value))
+                return;
+            UpdateProductDetails(value);
+        }
+    }
+
+    public bool IsIdle => !IsBusy;
+    public bool CanSaveProduct => IsIdle && EditDraft != null && !EditDraft.HasErrors;
+    public bool CanSaveNewProduct => IsIdle && !NewDraft.HasErrors && (!HasInitialVariant || !InitialVariant.HasErrors) && !InitialImage.HasErrors;
+    public bool CanSaveVariant => IsIdle && HasSelection && !VariantDraft.HasErrors && VariantConfigurationError == "";
+    public bool CanUpdateImage => CanSaveImage && HasImageSelection;
+    public bool CanSaveImage => IsIdle && HasSelection && !string.IsNullOrWhiteSpace(ImageDraft.Path) && !ImageDraft.HasErrors;
+    public string VariantConfigurationError => SelectedProduct?.Variants.Any(v => v.Id != VariantDraft.Id && v.RamId == VariantDraft.RamId && v.CapacityId == VariantDraft.CapacityId && v.ColorId == VariantDraft.ColorId) == true ? "Đã có biến thể cùng RAM, dung lượng và màu sắc." : "";
+    public bool HasSelection => SelectedProduct != null;
+    public bool CanEnable => IsIdle && SelectedProduct?.Status == "NGUNG_KINH_DOANH";
+    public bool CanDisable => SelectedProduct?.Status == "DANG_KINH_DOANH";
+    public bool HasNoImages => SelectedProduct?.Images.Count == 0;
+    public string VariantEditorTitle => $"Chỉnh sửa biến thể · BT{SelectedVariant?.Id:000}";
+    public bool HasNoVariants => SelectedProduct?.Variants.Count == 0;
+    public string DetailTitle => $"Thông tin sản phẩm · SP{SelectedProduct?.Id:000}";
+    public List<string> BrandFilters => new[]
+    {
+        "Tất cả thương hiệu"
+    }.Concat(brands.Select(x => x.ten_thuong_hieu).Distinct()).ToList();
+    public List<string> CategoryFilters => new[]
+    {
+        "Tất cả danh mục"
+    }.Concat(categories.Select(x => x.ten_danh_muc).Distinct()).ToList();
+    public IReadOnlyList<THUONG_HIEU> EditBrands => editBrands;
+    public IReadOnlyList<DANH_MUC> EditCategories => editCategories;
+    public IEnumerable<THUONG_HIEU> NewBrands => brands.Where(x => x.trang_thai == "DANG_SU_DUNG");
+    public IEnumerable<DANH_MUC> NewCategories => categories.Where(x => x.trang_thai == "DANG_SU_DUNG");
+    public string VariantPrice { get => VariantDraft.PriceInput; set => VariantDraft.PriceInput = value; }
+    public string InitialPrice { get => InitialVariant.PriceInput; set => InitialVariant.PriceInput = value; }
+    public SpecificationManagementViewModel RamManager { get; }
+    public SpecificationManagementViewModel CapacityManager { get; }
+    public SpecificationManagementViewModel ColorManager { get; }
+    public bool HasVariantSelection => SelectedVariant != null;
+    public bool CanEnableVariant => IsIdle && SelectedVariant?.Status == "NGUNG_KINH_DOANH";
+    public bool CanDisableVariant => SelectedVariant?.Status == "DANG_KINH_DOANH";
+    public bool HasImageSelection => SelectedImage != null;
+    public bool IsNewImage => IsImageEditorOpen && !HasImageSelection;
+    public bool CanSetCover => SelectedImage != null && !SelectedImage.IsCover;
+    public string VariantTitle => VariantDraft.Id == 0 ? "Thêm biến thể" : $"Sửa biến thể · BT{VariantDraft.Id:000}";
+    public string VariantParent => $"SP{SelectedProduct?.Id:000} · {SelectedProduct?.Name}";
+
+    // Khởi tạo.
+    public ProductManagementViewModel()
+    {
+        RamManager = new("RAM", repository, ReloadSpecificationsAsync, Report);
+        CapacityManager = new("Dung lượng", repository, ReloadSpecificationsAsync, Report);
+        ColorManager = new("Màu sắc", repository, ReloadSpecificationsAsync, Report);
+        InitializeValidation();
+    }
+
+    // Đồng bộ dòng chọn với bản chỉnh sửa.
+    void UpdateProductDetails(ProductItem? value)
+    {
+        // Publish lookup options first. Otherwise a ComboBox can clear a new
+        // draft's ID while it still contains options from the previous row.
+        editBrands = brands.Where(x => x.trang_thai == "DANG_SU_DUNG" || x.ma_thuong_hieu == value?.BrandId).ToList();
+        editCategories = categories.Where(x => x.trang_thai == "DANG_SU_DUNG" || x.ma_danh_muc == value?.CategoryId).ToList();
+        OnPropertyChanged(nameof(EditBrands));
+        OnPropertyChanged(nameof(EditCategories));
+        EditDraft = value == null ? null : new ProductItem
+        {
+            Id = value.Id,
+            Name = value.Name,
+            Description = value.Description,
+            BrandId = value.BrandId,
+            CategoryId = value.CategoryId,
+            Status = value.Status
+        };
+        DetailError = "";
+        var variant = value?.Variants.OrderBy(v => v.Id).FirstOrDefault();
+        if (ReferenceEquals(SelectedVariant, variant))
+            OnSelectedVariantChanged(variant);
+        else
+            SelectedVariant = variant;
+        ProductImageItem? image = null;
+        if (ReferenceEquals(SelectedImage, image))
+            OnSelectedImageChanged(image);
+        else
+            SelectedImage = image;
+        OnPropertyChanged(nameof(VariantParent));
+        foreach (var name in new[]
+        {
+            nameof(HasSelection),
+            nameof(CanDisable),
+            nameof(CanEnable),
+            nameof(HasNoVariants),
+            nameof(HasNoImages),
+            nameof(DetailTitle)
+        }
+
+        )
+            OnPropertyChanged(name);
+        Feedback = value == null ? $"Hiển thị {VisibleProducts.Count} sản phẩm" : $"Đã chọn SP{value.Id:000} · {value.Name}";
+    }
+
+    partial void OnSelectedVariantChanged(ProductVariantItem? value)
+    {
+        VariantDraft = value == null ? new ProductVariantItem
+        {
+            Status = "DANG_KINH_DOANH"
+        }
+
+        : new ProductVariantItem
+        {
+            Id = value.Id,
+            ProductId = value.ProductId,
+            RamId = value.RamId,
+            CapacityId = value.CapacityId,
+            ColorId = value.ColorId,
+            Price = value.Price,
+            Stock = value.Stock,
+            Status = value.Status
+        };
+        VariantPrice = value?.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+        VariantError = "";
+        OnPropertyChanged(nameof(VariantTitle));
+        OnPropertyChanged(nameof(HasVariantSelection));
+        OnPropertyChanged(nameof(VariantEditorTitle));
+        OnPropertyChanged(nameof(CanDisableVariant));
+        OnPropertyChanged(nameof(CanEnableVariant));
+    }
+
+    partial void OnSelectedImageChanged(ProductImageItem? value)
+    {
+        IsImageEditorOpen = value != null;
+        ImageDraft = value == null ? new ProductImageItem
+        {
+            PathRequired = false
+        }
+
+        : new ProductImageItem
+        {
+            Id = value.Id,
+            ProductId = value.ProductId,
+            Path = value.Path,
+            Description = value.Description,
+            IsCover = value.IsCover
+        };
+        ImageError = "";
+        OnPropertyChanged(nameof(HasImageSelection));
+        OnPropertyChanged(nameof(IsNewImage));
+        OnPropertyChanged(nameof(CanSetCover));
+        RefreshValidationState();
+    }
+
+    // Tải dữ liệu và lọc danh sách.
+    partial void OnSearchTextChanged(string value) => Filter();
+    partial void OnSelectedBrandChanged(string value) => Filter();
+    partial void OnSelectedCategoryChanged(string value) => Filter();
+    partial void OnStatusFilterIndexChanged(int value) => Filter();
+    void Filter()
+    {
+        var id = SelectedProduct?.Id;
+        var q = SearchText.Trim();
+        VisibleProducts = products.Where(p => (p.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || $"SP{p.Id:000}".Contains(q, StringComparison.OrdinalIgnoreCase)) && ((string.IsNullOrEmpty(SelectedBrand) || SelectedBrand == "Tất cả thương hiệu") || p.BrandName == SelectedBrand) && ((string.IsNullOrEmpty(SelectedCategory) || SelectedCategory == "Tất cả danh mục") || p.CategoryName == SelectedCategory) && (StatusFilterIndex == 0 || p.Status == (StatusFilterIndex == 1 ? "DANG_KINH_DOANH" : "NGUNG_KINH_DOANH"))).ToList();
+        SelectedProduct = VisibleProducts.FirstOrDefault(p => p.Id == id);
+        Summary = $"{VisibleProducts.Count} / {products.Count} mã hàng · Tổng tồn {VisibleProducts.Sum(p => p.Variants.Sum(v => v.Stock))}";
+    }
+
+    async Task RefreshAsync(int? select = null)
+    {
+        var lookup = await repository.GetLookupsAsync();
+        var rows = await repository.LoadAsync();
+        brands = lookup.Brands;
+        categories = lookup.Categories;
+        products = rows;
+        await ReloadSpecificationsAsync();
+        foreach (var n in new[]
+        {
+            nameof(BrandFilters),
+            nameof(CategoryFilters),
+            nameof(NewBrands),
+            nameof(NewCategories)
+        }
+
+        )
+            OnPropertyChanged(n);
+        Filter();
+        if (select.HasValue)
+            SelectedProduct = VisibleProducts.FirstOrDefault(p => p.Id == select);
+    }
+
+    [RelayCommand]
+    public async Task LoadAsync()
+    {
+        if (IsBusy)
+            return;
+        IsBusy = true;
+        try
+        {
+            await RefreshAsync(SelectedProduct?.Id);
+            Feedback = $"Hiển thị {VisibleProducts.Count} sản phẩm";
+        }
+        catch (Exception)
+        {
+            Feedback = "Không tải được sản phẩm. Kiểm tra kết nối và thử lại.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // Thao tác sản phẩm và xuất danh sách.
+    [RelayCommand]
+    void Edit() => EditRequested?.Invoke();
+    [RelayCommand]
+    void Cancel() => SelectedProduct = null;
+    [RelayCommand]
+    void Add()
+    {
+        if (IsBusy)
+            return;
+        NewDraft = new ProductItem
+        {
+            Status = "DANG_KINH_DOANH"
+        };
+        NewError = "";
+        HasInitialVariant = false;
+        InitialVariant = new ProductVariantItem
+        {
+            Status = "DANG_KINH_DOANH"
+        };
+        InitialPrice = "";
+        InitialImage = new ProductImageItem
+        {
+            PathRequired = false
+        };
+        IsAddOpen = true;
+    }
+
+    [RelayCommand]
+    void CloseAdd()
+    {
+        if (!IsBusy)
+            IsAddOpen = false;
+    }
+
+    [RelayCommand]
+    async Task SaveAsync() => await SaveDraftAsync(EditDraft, false);
+    [RelayCommand]
+    async Task SaveNewAsync() => await SaveDraftAsync(NewDraft, true);
+    async Task SaveDraftAsync(ProductItem? draft, bool create)
+    {
+        if (IsBusy || draft == null)
+            return;
+        var error = ProductValidation.Validate(draft);
+        if (error != null)
+        {
+            if (create)
+                NewError = error;
+            else
+                DetailError = error;
+            return;
+        }
+
+        if (create && HasInitialVariant)
+        {
+            var issue = ProductManagementValidation.Variant(InitialVariant, InitialPrice);
+            if (issue != null)
+            {
+                NewError = issue;
+                return;
+            }
+        }
+
+        var hasImage = create && (!string.IsNullOrWhiteSpace(InitialImage.Path) || !string.IsNullOrWhiteSpace(InitialImage.Description) || InitialImage.IsCover);
+        if (hasImage)
+        {
+            var issue = ProductManagementValidation.Image(InitialImage);
+            if (issue != null)
+            {
+                NewError = issue;
+                return;
+            }
+        }
+
+        IsBusy = true;
+        try
+        {
+            var id = await repository.SaveAsync(draft, create, create && HasInitialVariant ? InitialVariant : null, hasImage ? InitialImage : null);
+            if (create)
+                IsAddOpen = false;
+            await RefreshAsync(id);
+            Feedback = "Đã lưu sản phẩm.";
+        }
+        catch (Exception)
+        {
+            if (create)
+                NewError = "Không lưu được. Kiểm tra dữ liệu và kết nối rồi thử lại.";
+            else
+                DetailError = "Không lưu được. Kiểm tra dữ liệu và kết nối rồi thử lại.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    void Disable()
+    {
+        if (!CanDisable || IsBusy)
+            return;
+        var id = SelectedProduct!.Id;
+        FeedbackRequested?.Invoke(new("Xác nhận ngừng kinh doanh sản phẩm", "Ngừng kinh doanh sản phẩm này cho giao dịch mới?", "Các biến thể, số tồn và lịch sử được giữ nguyên.", "Ngừng kinh doanh", async () =>
+        {
+            if (IsBusy)
+                return;
+            IsBusy = true;
+            try
+            {
+                await repository.DisableAsync(id);
+                await RefreshAsync(id);
+            }
+            catch (Exception)
+            {
+                FeedbackRequested?.Invoke(new("Không lưu được trạng thái", "Vui lòng kiểm tra kết nối và thử lại.", "", "Đóng"));
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }));
+    }
+
+    [RelayCommand]
+    async Task EnableAsync()
+    {
+        if (!CanEnable || IsBusy)
+            return;
+        var id = SelectedProduct!.Id;
+        IsBusy = true;
+        try
+        {
+            await repository.EnableAsync(id);
+            await RefreshAsync(id);
+            Feedback = "Đã sử dụng lại sản phẩm.";
+        }
+        catch (Exception)
+        {
+            Report(new("Không thể sử dụng lại sản phẩm", "Kiểm tra kết nối và thử lại.", "", "Đóng"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public string[] ExportRows()
+    {
+        static string Q(string s) => "\"" + s.Replace("\"", "\"\"") + "\"";
+        return new[]
+        {
+            "Mã SP,Tên sản phẩm,Thương hiệu,Danh mục,Trạng thái"
+        }.Concat(VisibleProducts.Select(p => $"SP{p.Id:000},{Q(p.Name)},{Q(p.BrandName)},{Q(p.CategoryName)},{(p.Status == "DANG_KINH_DOANH" ? "Đang kinh doanh" : "Ngừng kinh doanh")}")).ToArray();
+    }
+
+    [RelayCommand]
+    void DeleteProduct()
+    {
+        if (!HasSelection || IsBusy)
+            return;
+        var id = SelectedProduct!.Id;
+        Report(new("Xác nhận xóa sản phẩm", $"Xóa sản phẩm SP{id:000}? Hành động không thể hoàn tác.", "Ảnh của sản phẩm sẽ được xóa khỏi thư viện. Chỉ xóa khi không còn biến thể hay dữ liệu liên kết.", "Xóa sản phẩm", async () => await MutateAsync(() => repository.DeleteProductAsync(id))));
+    }
+
+    // Thao tác biến thể.
+    [RelayCommand]
+    async Task EnableVariantAsync()
+    {
+        if (!CanEnableVariant || IsBusy)
+            return;
+        var id = SelectedVariant!.Id;
+        await MutateAsync(() => repository.EnableVariantAsync(id));
+        SelectedVariant = SelectedProduct?.Variants.FirstOrDefault(v => v.Id == id);
+    }
+
+    [RelayCommand]
+    void AddVariant()
+    {
+        if (!HasSelection || IsBusy)
+            return;
+        SelectedVariant = null;
+        OnSelectedVariantChanged(null);
+        IsVariantOpen = true;
+    }
+
+    [RelayCommand]
+    void EditVariant()
+    {
+        if (SelectedVariant == null || IsBusy)
+            return;
+        OnSelectedVariantChanged(SelectedVariant);
+        IsVariantOpen = true;
+    }
+
+    [RelayCommand]
+    void CloseVariant()
+    {
+        if (!IsBusy)
+            IsVariantOpen = false;
+    }
+
+    [RelayCommand]
+    async Task SaveVariantAsync()
+    {
+        if (!HasSelection || IsBusy)
+            return;
+        VariantError = ProductManagementValidation.Variant(VariantDraft, VariantPrice) ?? "";
+        if (VariantError != "")
+            return;
+        VariantDraft.ProductId = SelectedProduct!.Id;
+        await MutateAsync(async () =>
+        {
+            await repository.SaveVariantAsync(VariantDraft);
+            IsVariantOpen = false;
+        }, message => VariantError = message);
+    }
+
+    [RelayCommand]
+    void DisableVariant()
+    {
+        if (!CanDisableVariant || IsBusy)
+            return;
+        var id = SelectedVariant!.Id;
+        Report(new("Xác nhận ngừng kinh doanh biến thể", $"Biến thể BT{id:000} sẽ ngừng kinh doanh.", "Tồn kho và lịch sử giao dịch được giữ nguyên.", "Ngừng kinh doanh", async () => await MutateAsync(() => repository.DisableVariantAsync(id))));
+    }
+
+    [RelayCommand]
+    void DeleteVariant()
+    {
+        if (SelectedVariant == null || IsBusy)
+            return;
+        var id = SelectedVariant.Id;
+        Report(new("Xác nhận xóa biến thể", $"Xóa biến thể BT{id:000}? Hành động không thể hoàn tác.", "Chỉ xóa khi không còn tồn kho, giao dịch hay thiết bị liên kết.", "Xóa biến thể", async () => await MutateAsync(() => repository.DeleteVariantAsync(id))));
+    }
+
+    [RelayCommand]
+    void CancelVariantEdit()
+    {
+        SelectedVariant = null;
+        OnSelectedVariantChanged(null);
+    }
+
+    static ProductVariantItem CopyVariant(ProductVariantItem value) => new()
+    {
+        Id = value.Id,
+        ProductId = value.ProductId,
+        RamId = value.RamId,
+        CapacityId = value.CapacityId,
+        ColorId = value.ColorId,
+        Price = value.Price,
+        PriceInput = value.PriceInput,
+        Stock = value.Stock,
+        Status = value.Status,
+        RamName = value.RamName,
+        CapacityName = value.CapacityName,
+        ColorName = value.ColorName
+    };
+    // Thư viện ảnh.
+    [RelayCommand]
+    void NewImage()
+    {
+        if (IsBusy || !HasSelection)
+            return;
+        SelectedImage = null;
+        OnSelectedImageChanged(null);
+        SelectedDetailTab = 2;
+        IsImageEditorOpen = true;
+    }
+
+    [RelayCommand]
+    void CancelImageEdit()
+    {
+        SelectedImage = null;
+        OnSelectedImageChanged(null);
+        IsImageEditorOpen = false;
+    }
+
+    [RelayCommand]
+    void ChooseImage() => ChooseImageRequested?.Invoke(false);
+    [RelayCommand]
+    void ChooseInitialImage() => ChooseImageRequested?.Invoke(true);
+    public void SetChosenImage(string path, bool initial)
+    {
+        if (initial)
+            InitialImage = new ProductImageItem
+            {
+                PathRequired = false,
+                Path = path,
+                Description = InitialImage.Description,
+                IsCover = InitialImage.IsCover
+            };
+        else
+            ImageDraft = new ProductImageItem
+            {
+                PathRequired = ImageDraft.PathRequired,
+                Id = ImageDraft.Id,
+                ProductId = ImageDraft.ProductId,
+                Path = path,
+                Description = ImageDraft.Description,
+                IsCover = ImageDraft.IsCover
+            };
+    }
+
+    [RelayCommand]
+    async Task AddImageAsync() => await SaveImageDraftAsync(true);
+    [RelayCommand]
+    async Task UpdateImageAsync() => await SaveImageDraftAsync(false);
+    async Task SaveImageDraftAsync(bool create)
+    {
+        if (!HasSelection || IsBusy)
+            return;
+        if (!create && SelectedImage == null)
+        {
+            ImageError = "Chọn ảnh cần sửa.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ImageDraft.Path))
+        {
+            ImageError = "Chọn ảnh hoặc nhập đường dẫn trước khi lưu ảnh.";
+            return;
+        }
+
+        ImageError = ProductManagementValidation.Image(ImageDraft) ?? "";
+        if (ImageError != "")
+            return;
+        var draft = new ProductImageItem
+        {
+            Id = create ? 0 : SelectedImage!.Id,
+            ProductId = SelectedProduct!.Id,
+            Path = ImageDraft.Path,
+            Description = ImageDraft.Description,
+            IsCover = ImageDraft.IsCover
+        };
+        await MutateAsync(async () =>
+        {
+            await repository.SaveImageAsync(draft);
+        }, message => ImageError = message);
+    }
+
+    [RelayCommand]
+    async Task SetCoverAsync()
+    {
+        if (SelectedImage == null || IsBusy)
+            return;
+        var image = new ProductImageItem
+        {
+            Id = SelectedImage.Id,
+            ProductId = SelectedImage.ProductId,
+            Path = SelectedImage.Path,
+            Description = SelectedImage.Description,
+            IsCover = true
+        };
+        await MutateAsync(async () =>
+        {
+            await repository.SaveImageAsync(image);
+        });
+    }
+
+    [RelayCommand]
+    void DeleteImage()
+    {
+        if (SelectedImage == null || IsBusy)
+            return;
+        var id = SelectedImage.Id;
+        Report(new("Xác nhận xóa ảnh", "Xóa ảnh này khỏi thư viện sản phẩm?", "Tệp ảnh trên máy được giữ nguyên.", "Xóa ảnh", async () => await MutateAsync(() => repository.DeleteImageAsync(id))));
+    }
+
+    // Form quản lý thuộc tính.
+    async Task ReloadSpecificationsAsync()
+    {
+        var spec = await repository.GetSpecificationsAsync();
+        // A lookup refresh can clear ComboBox selections on the current draft.
+        // Keep independent copies and republish them after the options change.
+        var currentVariant = CopyVariant(VariantDraft);
+        var currentInitial = CopyVariant(InitialVariant);
+        Rams = spec.Rams;
+        Capacities = spec.Capacities;
+        Colors = spec.Colors;
+        VariantDraft = currentVariant;
+        InitialVariant = currentInitial;
+        RamManager.Items = Rams.Select(x => new SpecificationItem(x.ma_ram, x.dung_luong_ram)).ToList();
+        CapacityManager.Items = Capacities.Select(x => new SpecificationItem(x.ma_dung_luong, x.ten_dung_luong)).ToList();
+        ColorManager.Items = Colors.Select(x => new SpecificationItem(x.ma_mau, x.ten_mau)).ToList();
+    }
+
+    partial void OnSpecificationTabIndexChanged(int value) => SelectSpecificationManager(value);
+    void SelectSpecificationManager(int index)
+    {
+        ActiveSpecification = index == 0 ? RamManager : index == 1 ? CapacityManager : ColorManager;
+        ActiveSpecification.SelectedItem = null;
+        ActiveSpecification.Value = "";
+        ActiveSpecification.Error = "";
+    }
+
+    [RelayCommand]
+    void FocusSpecification(string kind)
+    {
+        if (IsBusy)
+            return;
+        SpecificationTabIndex = kind == "RAM" ? 0 : kind == "Dung lượng" ? 1 : 2;
+        SelectSpecificationManager(SpecificationTabIndex);
+        IsSpecificationOpen = true;
+    }
+
+    [RelayCommand]
+    void CloseSpecification()
+    {
+        if (ActiveSpecification?.IsBusy == true)
+            return;
+        IsSpecificationOpen = false;
+    }
+
+    // Validation và lưu dữ liệu dùng chung.
+    partial void OnIsBusyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsIdle));
+        RefreshValidationState();
+    }
+
+    partial void OnIsImageEditorOpenChanged(bool value) => OnPropertyChanged(nameof(IsNewImage));
+    void Report(ProductFeedbackRequest r) => FeedbackRequested?.Invoke(r);
+    async Task MutateAsync(Func<Task> action, Action<string>? error = null)
+    {
+        if (IsBusy)
+            return;
+        var id = SelectedProduct?.Id;
+        var draft = EditDraft;
+        IsBusy = true;
+        try
+        {
+            await action();
+            await RefreshAsync(id);
+            if (SelectedProduct?.Id == id)
+                EditDraft = draft;
+            Feedback = "Đã cập nhật dữ liệu.";
+        }
+        catch (Exception ex)
+        {
+            var message = ex is InvalidOperationException ? ex.Message : "Không lưu được dữ liệu. Kiểm tra dữ liệu và kết nối rồi thử lại.";
+            if (error != null)
+                error(message);
+            else
+                Report(new("Không thể thực hiện", message, "", "Đóng", null, true));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    void RefreshValidationState()
+    {
+        foreach (var name in new[]
+        {
+            nameof(CanSaveProduct),
+            nameof(CanSaveNewProduct),
+            nameof(CanSaveVariant),
+            nameof(CanSaveImage),
+            nameof(CanUpdateImage),
+            nameof(VariantConfigurationError),
+            nameof(CanEnable),
+            nameof(CanEnableVariant)
+        }
+
+        )
+            OnPropertyChanged(name);
+    }
+
+    void DraftErrorsChanged(object? sender, System.ComponentModel.DataErrorsChangedEventArgs e) => RefreshValidationState();
+    void DraftPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshValidationState();
+    void WireValidation(ObservableValidator? oldValue, ObservableValidator? newValue)
+    {
+        if (oldValue != null)
+        {
+            oldValue.ErrorsChanged -= DraftErrorsChanged;
+            oldValue.PropertyChanged -= DraftPropertyChanged;
+        }
+
+        if (newValue != null)
+        {
+            switch (newValue)
+            {
+                case ProductItem p:
+                    p.Validate();
+                    break;
+                case ProductVariantItem v:
+                    v.Validate();
+                    break;
+                case ProductImageItem i:
+                    i.Validate();
+                    break;
+            }
+
+            newValue.ErrorsChanged += DraftErrorsChanged;
+            newValue.PropertyChanged += DraftPropertyChanged;
+        }
+
+        RefreshValidationState();
+    }
+
+    void InitializeValidation()
+    {
+        WireValidation(null, NewDraft);
+        WireValidation(null, VariantDraft);
+        WireValidation(null, InitialVariant);
+        WireValidation(null, ImageDraft);
+        WireValidation(null, InitialImage);
+    }
+
+    partial void OnEditDraftChanged(ProductItem? oldValue, ProductItem? newValue) => WireValidation(oldValue, newValue);
+    partial void OnNewDraftChanged(ProductItem? oldValue, ProductItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnVariantDraftChanged(ProductVariantItem? oldValue, ProductVariantItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnInitialVariantChanged(ProductVariantItem? oldValue, ProductVariantItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnImageDraftChanged(ProductImageItem? oldValue, ProductImageItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnInitialImageChanged(ProductImageItem? oldValue, ProductImageItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnHasInitialVariantChanged(bool value) => RefreshValidationState();
+}
