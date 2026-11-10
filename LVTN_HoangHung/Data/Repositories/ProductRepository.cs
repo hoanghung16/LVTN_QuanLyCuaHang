@@ -11,7 +11,10 @@ public sealed class ProductRepository
     public async Task<List<ProductItem>> LoadAsync()
     {
         using var db = DbConnection.CreateContext();
-        var rows = await db.SAN_PHAMs.AsNoTracking().Include(p => p.thuong_hieuNavigation).Include(p => p.ma_danh_mucNavigation).Include(p => p.ANH_SAN_PHAMs).Include(p => p.BIEN_THE_SAN_PHAMs).ThenInclude(v => v.ma_ramNavigation).Include(p => p.BIEN_THE_SAN_PHAMs).ThenInclude(v => v.ma_dung_luongNavigation).Include(p => p.BIEN_THE_SAN_PHAMs).ThenInclude(v => v.ma_mauNavigation).ToListAsync();
+        var rows = await db.SAN_PHAMs.AsNoTracking()
+            .Where(p => p.thuong_hieuNavigation.trang_thai == "DANG_SU_DUNG"
+                && p.ma_danh_mucNavigation.trang_thai == "DANG_SU_DUNG")
+            .Include(p => p.thuong_hieuNavigation).Include(p => p.ma_danh_mucNavigation).Include(p => p.ANH_SAN_PHAMs).Include(p => p.BIEN_THE_SAN_PHAMs).ThenInclude(v => v.ma_ramNavigation).Include(p => p.BIEN_THE_SAN_PHAMs).ThenInclude(v => v.ma_dung_luongNavigation).Include(p => p.BIEN_THE_SAN_PHAMs).ThenInclude(v => v.ma_mauNavigation).ToListAsync();
         return rows.Select(ToItem).ToList();
     }
 

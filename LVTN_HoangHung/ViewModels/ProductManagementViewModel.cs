@@ -59,6 +59,7 @@ public partial class ProductManagementViewModel : ObservableObject
     [ObservableProperty]
     ProductVariantItem? selectedVariant;
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VariantCodeDisplay))]
     ProductVariantItem variantDraft = new()
     {
         Status = "DANG_KINH_DOANH"
@@ -128,11 +129,11 @@ public partial class ProductManagementViewModel : ObservableObject
     public List<string> BrandFilters => new[]
     {
         "Tất cả thương hiệu"
-    }.Concat(brands.Select(x => x.ten_thuong_hieu).Distinct()).ToList();
+    }.Concat(NewBrands.Select(x => x.ten_thuong_hieu).Distinct()).ToList();
     public List<string> CategoryFilters => new[]
     {
         "Tất cả danh mục"
-    }.Concat(categories.Select(x => x.ten_danh_muc).Distinct()).ToList();
+    }.Concat(NewCategories.Select(x => x.ten_danh_muc).Distinct()).ToList();
     public IReadOnlyList<THUONG_HIEU> EditBrands => editBrands;
     public IReadOnlyList<DANH_MUC> EditCategories => editCategories;
     public IEnumerable<THUONG_HIEU> NewBrands => brands.Where(x => x.trang_thai == "DANG_SU_DUNG");
@@ -149,6 +150,7 @@ public partial class ProductManagementViewModel : ObservableObject
     public bool IsNewImage => IsImageEditorOpen && !HasImageSelection;
     public bool CanSetCover => SelectedImage != null && !SelectedImage.IsCover;
     public string VariantTitle => VariantDraft.Id == 0 ? "Thêm biến thể" : $"Sửa biến thể · BT{VariantDraft.Id:000}";
+    public string VariantCodeDisplay => VariantDraft.Id == 0 ? "Mặc định (Ví dụ BT001)" : $"BT{VariantDraft.Id:000}";
     public string VariantParent => $"SP{SelectedProduct?.Id:000} · {SelectedProduct?.Name}";
 
     // Khởi tạo.

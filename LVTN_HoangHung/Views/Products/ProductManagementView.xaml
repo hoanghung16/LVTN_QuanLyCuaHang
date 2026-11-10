@@ -64,7 +64,6 @@
                                 <ComboBoxItem Content="Ngừng kinh doanh" />
                             </ComboBox>
                             <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button IsEnabled="{Binding HasSelection}" Content="Sửa" Command="{Binding EditCommand}" Style="{StaticResource ToolbarButton}" VerticalAlignment="Center" />
                                 <Button IsEnabled="{Binding CanDisable}" Content="Ngừng kinh doanh" Command="{Binding DisableCommand}" Style="{StaticResource DangerButton}" VerticalAlignment="Center" />
                                 <Button Content="Sử dụng lại" Command="{Binding EnableCommand}" IsEnabled="{Binding CanEnable}" Style="{StaticResource ToolbarButton}" />
                                 <Button IsEnabled="{Binding HasSelection}" Content="Xóa sản phẩm" Command="{Binding DeleteProductCommand}" Style="{StaticResource DangerButton}" VerticalAlignment="Center" />

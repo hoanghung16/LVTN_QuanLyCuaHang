@@ -1,4 +1,4 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Products.Dialogs.AddProductForm">
+﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Products.Dialogs.AddProductForm">
     <!-- Form thêm mới: trường nhập, validation và nút lưu/hủy. -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -33,7 +33,7 @@
                             <Run Text=" Thông tin bắt buộc" />
                         </TextBlock>
                         <TextBlock Text="Mã sản phẩm" Style="{StaticResource FieldLabel}" />
-                        <TextBox Text="Tự sinh khi lưu" IsReadOnly="True" Background="{StaticResource PageBrush}" Style="{StaticResource FieldBox}" />
+                        <TextBox Text="Mã mặc định (Ví dụ SP001)" IsReadOnly="True" Background="{StaticResource PageBrush}" Style="{StaticResource FieldBox}" />
                         <TextBlock Style="{StaticResource FieldLabel}">
                             <Run Text="Tên sản phẩm " />
                             <Run Text="*" Foreground="{StaticResource DangerBrush}" />

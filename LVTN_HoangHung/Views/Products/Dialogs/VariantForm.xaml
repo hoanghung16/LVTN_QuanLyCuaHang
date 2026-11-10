@@ -1,4 +1,4 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Products.Dialogs.VariantForm">
+﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Products.Dialogs.VariantForm">
     <!-- Form thêm/sửa biến thể; tồn kho không nhập trực tiếp. -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -27,7 +27,7 @@
                         <TextBlock Text="Sản phẩm cha" Style="{StaticResource FieldLabel}" />
                         <TextBox Text="{Binding VariantParent, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource ProductReadOnlyField}" />
                         <TextBlock Text="Mã biến thể " Style="{StaticResource FieldLabel}" />
-                        <TextBox Text="{Binding VariantDraft.Id, StringFormat=BT{0:000}}" IsReadOnly="True" Style="{StaticResource ProductReadOnlyField}" />
+                        <TextBox Text="{Binding VariantCodeDisplay, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource ProductReadOnlyField}" />
                         <UniformGrid Columns="3" Margin="0,12,0,0">
                             <StackPanel Margin="0,0,12,0">
                                 <TextBlock Style="{StaticResource FieldLabel}">

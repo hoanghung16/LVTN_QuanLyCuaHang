@@ -89,16 +89,10 @@
                                 </Grid>
                                 <ComboBox Grid.Column="1" x:Name="StatusFilter" Style="{StaticResource DesignComboBox}" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" />
                             </Grid>
-                            <!-- Thanh công cụ: 4 nút, bật/tắt theo dòng đang chọn -->
+                            <!-- Thanh công cụ: bật/tắt theo dòng đang chọn -->
                             <Grid Grid.Row="2" Margin="20,0,20,0">
                                 <TextBlock Text="{Binding SelectionSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <Button Style="{StaticResource ToolbarButton}" IsEnabled="{Binding HasSelection}" Command="{Binding EditCommand}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="" Style="{StaticResource ButtonIcon}" />
-                                            <TextBlock Text="Sửa" />
-                                        </StackPanel>
-                                    </Button>
                                     <Button Style="{StaticResource DangerButton}" IsEnabled="{Binding CanDisable}" Command="{Binding DisableCommand}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="" Style="{StaticResource ButtonIcon}" />
