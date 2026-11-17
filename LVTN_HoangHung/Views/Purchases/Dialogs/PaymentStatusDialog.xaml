@@ -1,0 +1,19 @@
+<UserControl
+    x:Class="LVTN_HoangHung.Views.Purchases.Dialogs.PaymentStatusDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:confirmation="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors">
+    <StackPanel>
+        <TextBlock
+            FontSize="15"
+            FontWeight="SemiBold"
+            TextWrapping="Wrap"
+            confirmation:ConfirmationText.Message="{Binding PaymentMessage}"
+            confirmation:ConfirmationText.Emphasis="{Binding PaymentTargetText}" />
+        <TextBlock
+            Text="Chỉ thay đổi trạng thái thanh toán toàn bộ phiếu. Thông tin hàng nhập, tổng tiền và tồn kho được giữ nguyên."
+            TextWrapping="Wrap"
+            Foreground="{StaticResource MutedBrush}"
+            Margin="0,14,0,0" />
+    </StackPanel>
+</UserControl>

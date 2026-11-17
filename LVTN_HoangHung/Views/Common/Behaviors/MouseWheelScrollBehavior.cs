@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -18,24 +18,31 @@ public static class MouseWheelScrollBehavior
 
     private static void OnIsEnabledChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
     {
-        if (element is not ScrollViewer viewer) return;
-        if ((bool)e.OldValue) viewer.PreviewMouseWheel -= OnPreviewMouseWheel;
-        if ((bool)e.NewValue) viewer.PreviewMouseWheel += OnPreviewMouseWheel;
+        if (element is not ScrollViewer viewer)
+            return;
+        if ((bool)e.OldValue)
+            viewer.PreviewMouseWheel -= OnPreviewMouseWheel;
+        if ((bool)e.NewValue)
+            viewer.PreviewMouseWheel += OnPreviewMouseWheel;
     }
 
     private static void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (e.Handled || e.Delta == 0 || sender is not ScrollViewer page) return;
+        if (e.Handled || e.Delta == 0 || sender is not ScrollViewer page)
+            return;
 
         // Giữ cuộn riêng cho bảng hoặc textarea còn nội dung theo hướng đang cuộn.
         for (var node = e.OriginalSource as DependencyObject; node != null && node != page; node = Parent(node))
         {
-            if (node is ScrollViewer inner && CanScroll(inner, e.Delta)) return;
+            if (node is ScrollViewer inner && CanScroll(inner, e.Delta))
+                return;
         }
 
-        if (!CanScroll(page, e.Delta)) return;
+        if (!CanScroll(page, e.Delta))
+            return;
         var lines = SystemParameters.WheelScrollLines;
-        if (lines == 0) return;
+        if (lines == 0)
+            return;
         var distance = lines < 0 ? page.ViewportHeight : lines * 16.0;
         page.ScrollToVerticalOffset(page.VerticalOffset - e.Delta / 120.0 * distance);
         e.Handled = true;

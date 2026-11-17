@@ -1,0 +1,122 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:LVTN_HoangHung.Views.Purchases">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary
+            Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <local:PurchasePaidIndexConverter
+        x:Key="PaidIndex" />
+    <local:PurchaseInverseBoolConverter
+        x:Key="InverseBool" />
+    <Style
+        x:Key="PurchaseField"
+        TargetType="TextBox"
+        BasedOn="{StaticResource FieldBox}">
+        <Setter
+            Property="Margin"
+            Value="0" />
+        <Setter
+            Property="MinHeight"
+            Value="38" />
+    </Style>
+    <Style
+        x:Key="SectionTitle"
+        TargetType="TextBlock">
+        <Setter
+            Property="FontSize"
+            Value="18" />
+        <Setter
+            Property="FontWeight"
+            Value="SemiBold" />
+        <Setter
+            Property="Margin"
+            Value="0,0,0,16" />
+    </Style>
+    <Style
+        x:Key="PurchaseCell"
+        TargetType="DataGridCell"
+        BasedOn="{StaticResource ProductTableCell}">
+        <Setter
+            Property="Background"
+            Value="Transparent" />
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource InkBrush}" />
+        <Style.Triggers>
+            <Trigger
+                Property="IsSelected"
+                Value="True">
+                <Setter
+                    Property="Background"
+                    Value="{StaticResource PrimarySoftBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="CompactCell"
+        TargetType="DataGridCell"
+        BasedOn="{StaticResource PurchaseCell}">
+        <Setter
+            Property="Padding"
+            Value="4" />
+    </Style>
+    <Style
+        x:Key="PurchaseTable"
+        TargetType="DataGrid"
+        BasedOn="{StaticResource ProductTable}">
+        <Setter
+            Property="CellStyle"
+            Value="{StaticResource PurchaseCell}" />
+    </Style>
+    <Style
+        x:Key="Label"
+        TargetType="TextBlock"
+        BasedOn="{StaticResource MutedText}">
+        <Setter
+            Property="Margin"
+            Value="0,10,0,8" />
+        <Setter
+            Property="FontSize"
+            Value="13" />
+    </Style>
+    <Style
+        x:Key="Badge"
+        TargetType="Border">
+        <Setter
+            Property="Background"
+            Value="#F4F6FA" />
+        <Setter
+            Property="Padding"
+            Value="9,5" />
+        <Setter
+            Property="CornerRadius"
+            Value="4" />
+        <Style.Triggers>
+            <DataTrigger
+                Binding="{Binding StatusText}"
+                Value="Đã xác nhận">
+                <Setter
+                    Property="Background"
+                    Value="{StaticResource SuccessSoftBrush}" />
+            </DataTrigger>
+            <DataTrigger
+                Binding="{Binding StatusText}"
+                Value="Đã hủy">
+                <Setter
+                    Property="Background"
+                    Value="{StaticResource DangerSoftBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate
+        x:Key="StatusTemplate">
+        <Border
+            Style="{StaticResource Badge}"
+            HorizontalAlignment="Left">
+            <TextBlock
+                Text="{Binding StatusText}" />
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

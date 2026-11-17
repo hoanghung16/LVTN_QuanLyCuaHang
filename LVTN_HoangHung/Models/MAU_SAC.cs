@@ -1,11 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
 
 public partial class MAU_SAC
 {
-    public int ma_mau { get; set; }
+    public int ma_mau
+    {
+        get; set;
+    }
 
     public string ten_mau { get; set; } = null!;
 

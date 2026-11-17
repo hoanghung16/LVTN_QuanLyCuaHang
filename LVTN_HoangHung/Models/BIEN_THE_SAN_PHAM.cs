@@ -1,23 +1,44 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
 
 public partial class BIEN_THE_SAN_PHAM
 {
-    public int ma_bien_the { get; set; }
+    public int ma_bien_the
+    {
+        get; set;
+    }
 
-    public int ma_sp { get; set; }
+    public int ma_sp
+    {
+        get; set;
+    }
 
-    public int ma_mau { get; set; }
+    public int ma_mau
+    {
+        get; set;
+    }
 
-    public int ma_dung_luong { get; set; }
+    public int ma_dung_luong
+    {
+        get; set;
+    }
 
-    public int ma_ram { get; set; }
+    public int ma_ram
+    {
+        get; set;
+    }
 
-    public decimal gia_ban { get; set; }
+    public decimal gia_ban
+    {
+        get; set;
+    }
 
-    public int so_luong_ton { get; set; }
+    public int so_luong_ton
+    {
+        get; set;
+    }
 
     public string trang_thai { get; set; } = null!;
 

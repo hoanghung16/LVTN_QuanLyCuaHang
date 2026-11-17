@@ -1,0 +1,669 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:LVTN_HoangHung.Views.Common.Converters"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors">
+    <converters:ValidationMessageConverter
+        x:Key="FieldValidationMessage" />
+    <Style
+        x:Key="FieldValidationError"
+        TargetType="TextBlock"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource DangerBrush}" />
+        <Setter
+            Property="FontSize"
+            Value="11" />
+        <Setter
+            Property="TextWrapping"
+            Value="Wrap" />
+        <Setter
+            Property="Margin"
+            Value="0,4,0,0" />
+        <Style.Triggers>
+            <Trigger
+                Property="Text"
+                Value="">
+                <Setter
+                    Property="Visibility"
+                    Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="FieldBox"
+        TargetType="TextBox"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+        <Setter
+            Property="FontFamily"
+            Value="Segoe UI" />
+        <Setter
+            Property="FontSize"
+            Value="12" />
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource InkBrush}" />
+        <Setter
+            Property="Background"
+            Value="White" />
+        <Setter
+            Property="BorderBrush"
+            Value="{StaticResource BorderBrush}" />
+        <Setter
+            Property="BorderThickness"
+            Value="1" />
+        <Setter
+            Property="Padding"
+            Value="10,8" />
+        <Setter
+            Property="behaviors:FormValidation.IsEnabled"
+            Value="True" />
+        <Setter
+            Property="Validation.ErrorTemplate"
+            Value="{x:Null}" />
+        <Setter
+            Property="ToolTip"
+            Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+        <Setter
+            Property="Margin"
+            Value="0,0,0,16" />
+        <Setter
+            Property="MinHeight"
+            Value="36" />
+        <Setter
+            Property="VerticalContentAlignment"
+            Value="Center" />
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="TextBox">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition
+                                Height="Auto" />
+                            <RowDefinition
+                                Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border
+                            x:Name="InputBorder"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5">
+                            <Grid>
+                                <ScrollViewer
+                                    x:Name="PART_ContentHost"
+                                    Padding="0"
+                                    Margin="0" />
+                                <TextBlock
+                                    x:Name="Hint"
+                                    Text="{TemplateBinding Tag}"
+                                    Margin="{TemplateBinding Padding}"
+                                    Foreground="{StaticResource MutedBrush}"
+                                    IsHitTestVisible="False"
+                                    TextTrimming="CharacterEllipsis"
+                                    Visibility="Collapsed"
+                                    VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <TextBlock
+                            x:Name="FieldError"
+                            Grid.Row="1"
+                            Visibility="Collapsed"
+                            Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(Validation.Errors), Converter={StaticResource FieldValidationMessage}}"
+                            Foreground="{StaticResource DangerBrush}"
+                            FontSize="11"
+                            TextWrapping="Wrap"
+                            Margin="0,4,0,0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition
+                                    Property="Text"
+                                    Value="" />
+                                <Condition
+                                    Property="IsKeyboardFocusWithin"
+                                    Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter
+                                TargetName="Hint"
+                                Property="Visibility"
+                                Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger
+                            Property="IsKeyboardFocusWithin"
+                            Value="True">
+                            <Setter
+                                TargetName="InputBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                        <Trigger
+                            Property="AcceptsReturn"
+                            Value="True">
+                            <Setter
+                                Property="VerticalContentAlignment"
+                                Value="Top" />
+                            <Setter
+                                TargetName="Hint"
+                                Property="VerticalAlignment"
+                                Value="Top" />
+                        </Trigger>
+                        <Trigger
+                            Property="Validation.HasError"
+                            Value="True">
+                            <Setter
+                                TargetName="InputBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource DangerBrush}" />
+                            <Setter
+                                TargetName="FieldError"
+                                Property="Visibility"
+                                Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="DesignComboBox"
+        TargetType="ComboBox"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+        <Setter
+            Property="behaviors:FormValidation.IsEnabled"
+            Value="True" />
+        <Setter
+            Property="FontFamily"
+            Value="Inter" />
+        <Setter
+            Property="FontSize"
+            Value="12" />
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource InkBrush}" />
+        <Setter
+            Property="Background"
+            Value="White" />
+        <Setter
+            Property="BorderBrush"
+            Value="{StaticResource BorderBrush}" />
+        <Setter
+            Property="BorderThickness"
+            Value="1" />
+        <Setter
+            Property="Padding"
+            Value="10,8" />
+        <Setter
+            Property="VerticalContentAlignment"
+            Value="Center" />
+        <Setter
+            Property="Validation.ErrorTemplate"
+            Value="{x:Null}" />
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="ComboBox">
+                    <StackPanel>
+                        <Grid
+                            Height="36">
+                            <Border
+                                x:Name="ComboBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5" />
+                            <TextBlock
+                                x:Name="ComboHint"
+                                Text="{TemplateBinding Tag}"
+                                Margin="{TemplateBinding Padding}"
+                                Foreground="{StaticResource MutedBrush}"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed" />
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                IsHitTestVisible="False"
+                                Content="{TemplateBinding SelectionBoxItem}"
+                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
+                            <TextBlock
+                                Text=""
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="10"
+                                Foreground="{StaticResource MutedBrush}"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,0,12,0"
+                                IsHitTestVisible="False" />
+                            <ToggleButton
+                                Opacity="0"
+                                Focusable="False"
+                                ClickMode="Press"
+                                IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Popup
+                                x:Name="PART_Popup"
+                                Placement="Bottom"
+                                IsOpen="{TemplateBinding IsDropDownOpen}"
+                                AllowsTransparency="True"
+                                Focusable="False"
+                                PopupAnimation="Fade">
+                                <Border
+                                    MinWidth="{TemplateBinding ActualWidth}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                    Margin="0,4,0,8"
+                                    Background="White"
+                                    BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    SnapsToDevicePixels="True">
+                                    <ScrollViewer
+                                        SnapsToDevicePixels="True">
+                                        <StackPanel
+                                            IsItemsHost="True"
+                                            KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <TextBlock
+                            Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=(Validation.Errors), Converter={StaticResource FieldValidationMessage}}"
+                            Style="{StaticResource FieldValidationError}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger
+                            Property="IsKeyboardFocusWithin"
+                            Value="True">
+                            <Setter
+                                TargetName="ComboBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                        <Trigger
+                            Property="IsEnabled"
+                            Value="False">
+                            <Setter
+                                TargetName="ComboBorder"
+                                Property="Opacity"
+                                Value="0.55" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition
+                                    Property="SelectedIndex"
+                                    Value="-1" />
+                                <Condition
+                                    Property="IsKeyboardFocusWithin"
+                                    Value="False" />
+                                <Condition
+                                    Property="IsDropDownOpen"
+                                    Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter
+                                TargetName="ComboHint"
+                                Property="Visibility"
+                                Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger
+                            Property="Validation.HasError"
+                            Value="True">
+                            <Setter
+                                TargetName="ComboBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource DangerBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="DateEntryText"
+        TargetType="DatePickerTextBox">
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource InkBrush}" />
+        <Setter
+            Property="Background"
+            Value="Transparent" />
+        <Setter
+            Property="BorderThickness"
+            Value="0" />
+        <Setter
+            Property="Padding"
+            Value="10,8" />
+        <Setter
+            Property="VerticalContentAlignment"
+            Value="Center" />
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="DatePickerTextBox">
+                    <Grid>
+                        <ScrollViewer
+                            x:Name="PART_ContentHost"
+                            Padding="0"
+                            Margin="0" />
+                        <TextBlock
+                            x:Name="DateHint"
+                            Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=DatePicker}}"
+                            Foreground="{StaticResource MutedBrush}"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition
+                                    Property="Text"
+                                    Value="" />
+                                <Condition
+                                    Property="IsKeyboardFocusWithin"
+                                    Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter
+                                TargetName="DateHint"
+                                Property="Visibility"
+                                Value="Visible" />
+                        </MultiTrigger>
+                        <DataTrigger
+                            Binding="{Binding IsDropDownOpen, RelativeSource={RelativeSource AncestorType=DatePicker}}"
+                            Value="True">
+                            <Setter
+                                TargetName="DateHint"
+                                Property="Visibility"
+                                Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger
+                            Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=DatePicker}}"
+                            Value="True">
+                            <Setter
+                                TargetName="DateHint"
+                                Property="Visibility"
+                                Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="ValidationDatePicker"
+        TargetType="DatePicker">
+        <Setter
+            Property="MinHeight"
+            Value="36" />
+        <Setter
+            Property="FontFamily"
+            Value="Segoe UI" />
+        <Setter
+            Property="FontSize"
+            Value="12" />
+        <Setter
+            Property="Language"
+            Value="vi-VN" />
+        <Setter
+            Property="FirstDayOfWeek"
+            Value="Monday" />
+        <Setter
+            Property="SelectedDateFormat"
+            Value="Short" />
+        <Setter
+            Property="Tag"
+            Value="dd/MM/yyyy" />
+        <Setter
+            Property="Background"
+            Value="{StaticResource SurfaceBrush}" />
+        <Setter
+            Property="BorderBrush"
+            Value="{StaticResource BorderBrush}" />
+        <Setter
+            Property="BorderThickness"
+            Value="1" />
+        <Setter
+            Property="behaviors:FormValidation.IsEnabled"
+            Value="True" />
+        <Setter
+            Property="Validation.ErrorTemplate"
+            Value="{x:Null}" />
+        <Setter
+            Property="CalendarStyle">
+            <Setter.Value>
+                <Style
+                    TargetType="Calendar">
+                    <Setter
+                        Property="Background"
+                        Value="{StaticResource SurfaceBrush}" />
+                    <Setter
+                        Property="BorderBrush"
+                        Value="{StaticResource BorderBrush}" />
+                    <Setter
+                        Property="BorderThickness"
+                        Value="1" />
+                    <Setter
+                        Property="Padding"
+                        Value="8" />
+                    <Setter
+                        Property="FontFamily"
+                        Value="Segoe UI" />
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="DatePicker">
+                    <Grid>
+                        <Border
+                            x:Name="DateBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition
+                                        Width="36" />
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox
+                                    x:Name="PART_TextBox"
+                                    Style="{StaticResource DateEntryText}" />
+                                <Button
+                                    x:Name="PART_Button"
+                                    Grid.Column="1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="0"
+                                    Margin="0,3,3,3"
+                                    ToolTip="Mở lịch chọn ngày"
+                                    Focusable="False">
+                                    <TextBlock
+                                        Text=""
+                                        FontFamily="Segoe MDL2 Assets"
+                                        FontSize="16"
+                                        Foreground="{StaticResource MutedBrush}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <Popup
+                            x:Name="PART_Popup"
+                            Placement="Bottom"
+                            StaysOpen="False"
+                            AllowsTransparency="True"
+                            PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                            PopupAnimation="Fade" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger
+                            Property="IsKeyboardFocusWithin"
+                            Value="True">
+                            <Setter
+                                TargetName="DateBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                        <Trigger
+                            Property="Validation.HasError"
+                            Value="True">
+                            <Setter
+                                TargetName="DateBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource DangerBrush}" />
+                        </Trigger>
+                        <Trigger
+                            Property="IsEnabled"
+                            Value="False">
+                            <Setter
+                                TargetName="DateBorder"
+                                Property="Opacity"
+                                Value="0.6" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="SearchField"
+        TargetType="TextBox"
+        BasedOn="{StaticResource FieldBox}">
+        <Setter
+            Property="Height"
+            Value="36" />
+        <Setter
+            Property="MinHeight"
+            Value="36" />
+        <Setter
+            Property="Margin"
+            Value="0" />
+        <Setter
+            Property="Padding"
+            Value="32,8,10,8" />
+        <Setter
+            Property="VerticalAlignment"
+            Value="Center" />
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="TextBox">
+                    <Border
+                        x:Name="SearchBorder"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="5">
+                        <Grid>
+                            <ScrollViewer
+                                x:Name="PART_ContentHost"
+                                Padding="0"
+                                Margin="0" />
+                            <TextBlock
+                                Text=""
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="14"
+                                Margin="10,0,0,0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource MutedBrush}"
+                                IsHitTestVisible="False" />
+                            <TextBlock
+                                x:Name="SearchPlaceholder"
+                                Text="{TemplateBinding Tag}"
+                                Margin="{TemplateBinding Padding}"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource MutedBrush}"
+                                IsHitTestVisible="False"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition
+                                    Property="Text"
+                                    Value="" />
+                                <Condition
+                                    Property="IsKeyboardFocusWithin"
+                                    Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter
+                                TargetName="SearchPlaceholder"
+                                Property="Visibility"
+                                Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger
+                            Property="IsKeyboardFocusWithin"
+                            Value="True">
+                            <Setter
+                                TargetName="SearchBorder"
+                                Property="BorderBrush"
+                                Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="QuantityCellText"
+        TargetType="TextBlock">
+        <Setter
+            Property="TextWrapping"
+            Value="Wrap" />
+        <Setter
+            Property="TextTrimming"
+            Value="None" />
+        <Setter
+            Property="TextAlignment"
+            Value="Right" />
+        <Setter
+            Property="HorizontalAlignment"
+            Value="Stretch" />
+        <Setter
+            Property="VerticalAlignment"
+            Value="Center" />
+        <Setter
+            Property="ToolTip"
+            Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+    </Style>
+    <Style
+        x:Key="QuantityCell"
+        TargetType="DataGridCell">
+        <Setter
+            Property="Padding"
+            Value="8,4" />
+        <Setter
+            Property="BorderThickness"
+            Value="0" />
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="DataGridCell">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        Padding="{TemplateBinding Padding}">
+                        <ContentPresenter
+                            VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

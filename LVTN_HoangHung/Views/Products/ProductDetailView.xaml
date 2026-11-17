@@ -1,200 +1,507 @@
-﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Products.ProductDetailView" FontFamily="Inter" FontSize="12" Foreground="{StaticResource InkBrush}">
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Products.ProductDetailView"
+    FontFamily="Inter"
+    FontSize="12"
+    Foreground="{StaticResource InkBrush}">
     <!-- Chi tiết sản phẩm: ba tab dùng chung ViewModel của trang quản lý. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
+                <ResourceDictionary
+                    Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Style="{StaticResource CardBorder}" Margin="0,20,0,0">
+    <Border
+        Style="{StaticResource CardBorder}"
+        Margin="0,20,0,0">
         <StackPanel>
-            <DockPanel Margin="0,0,0,20">
-                <TextBlock Text="{Binding DetailTitle, FallbackValue=Thông tin sản phẩm, TargetNullValue=Thông tin sản phẩm}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <DockPanel
+                Margin="0,0,0,20">
+                <TextBlock
+                    Text="{Binding DetailTitle, FallbackValue=Thông tin sản phẩm, TargetNullValue=Thông tin sản phẩm}"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    VerticalAlignment="Center" />
             </DockPanel>
-            <ListBox x:Name="DetailTabs" Style="{StaticResource ProductTabs}" SelectedIndex="{Binding SelectedDetailTab, Mode=TwoWay, FallbackValue=0}" Margin="0,0,0,20">
-                <ListBoxItem Content="Thông tin chung" />
-                <ListBoxItem Content="Biến thể" />
-                <ListBoxItem Content="Hình ảnh" />
+            <ListBox
+                x:Name="DetailTabs"
+                Style="{StaticResource ProductTabs}"
+                SelectedIndex="{Binding SelectedDetailTab, Mode=TwoWay, FallbackValue=0}"
+                Margin="0,0,0,20">
+                <ListBoxItem
+                    Content="Thông tin chung" />
+                <ListBoxItem
+                    Content="Biến thể" />
+                <ListBoxItem
+                    Content="Hình ảnh" />
             </ListBox>
             <!-- Tab Thông tin chung -->
             <StackPanel>
                 <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Collapsed" />
+                    <Style
+                        TargetType="StackPanel">
+                        <Setter
+                            Property="Visibility"
+                            Value="Collapsed" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=DetailTabs}" Value="0">
-                                <Setter Property="Visibility" Value="Visible" />
+                            <DataTrigger
+                                Binding="{Binding SelectedIndex, ElementName=DetailTabs}"
+                                Value="0">
+                                <Setter
+                                    Property="Visibility"
+                                    Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,16">
-                    <Button Content="Hủy" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}" />
-                    <Button x:Name="saveDetail" Content="Lưu thay đổi" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" IsEnabled="{Binding CanSaveProduct}" />
+                <StackPanel
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,0,0,16">
+                    <Button
+                        Content="Hủy"
+                        Command="{Binding CancelCommand}"
+                        Style="{StaticResource ToolbarButton}" />
+                    <Button
+                        x:Name="saveDetail"
+                        Content="Lưu thay đổi"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource PrimaryButton}"
+                        IsEnabled="{Binding CanSaveProduct}" />
                 </StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
-                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition
+                            Width="16" />
                         <ColumnDefinition />
-                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition
+                            Width="16" />
                         <ColumnDefinition />
-                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition
+                            Width="16" />
                         <ColumnDefinition />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Style="{StaticResource FieldLabel}">
-                            <Run Text="Tên sản phẩm " />
-                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                            <Run Text="" />
+                        <TextBlock
+                            Style="{StaticResource FieldLabel}">
+                            <Run
+                                Text="Tên sản phẩm " />
+                            <Run
+                                Text="*"
+                                Foreground="{StaticResource DangerBrush}" />
+                            <Run
+                                Text="" />
                         </TextBlock>
-                        <TextBox x:Name="EditName" Text="{Binding EditDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" MaxLength="200" Style="{StaticResource FieldBox}" Tag="Ví dụ: iPhone 15 128GB (tối đa 200 ký tự)" ToolTip="Ví dụ: iPhone 15 128GB (tối đa 200 ký tự)" />
+                        <TextBox
+                            x:Name="EditName"
+                            Text="{Binding EditDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                            MaxLength="200"
+                            Style="{StaticResource FieldBox}"
+                            Tag="Ví dụ: iPhone 15 128GB (tối đa 200 ký tự)"
+                            ToolTip="Ví dụ: iPhone 15 128GB (tối đa 200 ký tự)" />
                     </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Style="{StaticResource FieldLabel}">
-                            <Run Text="Thương hiệu " />
-                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                            <Run Text="" />
+                    <StackPanel
+                        Grid.Column="2">
+                        <TextBlock
+                            Style="{StaticResource FieldLabel}">
+                            <Run
+                                Text="Thương hiệu " />
+                            <Run
+                                Text="*"
+                                Foreground="{StaticResource DangerBrush}" />
+                            <Run
+                                Text="" />
                         </TextBlock>
-                        <ComboBox ItemsSource="{Binding EditBrands}" SelectedValue="{Binding EditDraft.BrandId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" DisplayMemberPath="ten_thuong_hieu" SelectedValuePath="ma_thuong_hieu" Tag="Chọn thương hiệu" ToolTip="Chọn thương hiệu" />
+                        <ComboBox
+                            ItemsSource="{Binding EditBrands}"
+                            SelectedValue="{Binding EditDraft.BrandId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource DesignComboBox}"
+                            DisplayMemberPath="ten_thuong_hieu"
+                            SelectedValuePath="ma_thuong_hieu"
+                            Tag="Chọn thương hiệu"
+                            ToolTip="Chọn thương hiệu" />
                     </StackPanel>
-                    <StackPanel Grid.Column="4">
-                        <TextBlock Style="{StaticResource FieldLabel}">
-                            <Run Text="Danh mục " />
-                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                            <Run Text="" />
+                    <StackPanel
+                        Grid.Column="4">
+                        <TextBlock
+                            Style="{StaticResource FieldLabel}">
+                            <Run
+                                Text="Danh mục " />
+                            <Run
+                                Text="*"
+                                Foreground="{StaticResource DangerBrush}" />
+                            <Run
+                                Text="" />
                         </TextBlock>
-                        <ComboBox ItemsSource="{Binding EditCategories}" SelectedValue="{Binding EditDraft.CategoryId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" DisplayMemberPath="ten_danh_muc" SelectedValuePath="ma_danh_muc" Tag="Chọn danh mục" ToolTip="Chọn danh mục" />
+                        <ComboBox
+                            ItemsSource="{Binding EditCategories}"
+                            SelectedValue="{Binding EditDraft.CategoryId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource DesignComboBox}"
+                            DisplayMemberPath="ten_danh_muc"
+                            SelectedValuePath="ma_danh_muc"
+                            Tag="Chọn danh mục"
+                            ToolTip="Chọn danh mục" />
                     </StackPanel>
-                    <StackPanel Grid.Column="6">
-                        <TextBlock Style="{StaticResource FieldLabel}">
-                            <Run Text="Trạng thái kinh doanh " />
-                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                            <Run Text="" />
+                    <StackPanel
+                        Grid.Column="6">
+                        <TextBlock
+                            Style="{StaticResource FieldLabel}">
+                            <Run
+                                Text="Trạng thái kinh doanh " />
+                            <Run
+                                Text="*"
+                                Foreground="{StaticResource DangerBrush}" />
+                            <Run
+                                Text="" />
                         </TextBlock>
-                        <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding EditDraft.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" Tag="Chọn trạng thái" ToolTip="Chọn trạng thái">
-                            <ComboBoxItem Content="Đang kinh doanh" Tag="DANG_KINH_DOANH" />
-                            <ComboBoxItem Content="Ngừng kinh doanh" Tag="NGUNG_KINH_DOANH" />
+                        <ComboBox
+                            SelectedValuePath="Tag"
+                            SelectedValue="{Binding EditDraft.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource DesignComboBox}"
+                            Tag="Chọn trạng thái"
+                            ToolTip="Chọn trạng thái">
+                            <ComboBoxItem
+                                Content="Đang kinh doanh"
+                                Tag="DANG_KINH_DOANH" />
+                            <ComboBoxItem
+                                Content="Ngừng kinh doanh"
+                                Tag="NGUNG_KINH_DOANH" />
                         </ComboBox>
                     </StackPanel>
                 </Grid>
-                <TextBlock Text="Mô tả sản phẩm (tùy chọn, tối đa 1000 ký tự)" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
-                <TextBox Text="{Binding EditDraft.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" MaxLength="1000" Height="72" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Style="{StaticResource FieldBox}" Tag="Nhập mô tả (tùy chọn, tối đa 1000 ký tự)" ToolTip="Nhập mô tả (tùy chọn, tối đa 1000 ký tự)" />
-                <TextBlock Text="{Binding DetailError}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,8,0,8" />
+                <TextBlock
+                    Text="Mô tả sản phẩm (tùy chọn, tối đa 1000 ký tự)"
+                    Style="{StaticResource FieldLabel}"
+                    Margin="0,16,0,6" />
+                <TextBox
+                    Text="{Binding EditDraft.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                    MaxLength="1000"
+                    MinHeight="72"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto"
+                    Style="{StaticResource FieldBox}"
+                    Tag="Nhập mô tả (tùy chọn, tối đa 1000 ký tự)"
+                    ToolTip="Nhập mô tả (tùy chọn, tối đa 1000 ký tự)" />
+                <TextBlock
+                    Text="{Binding DetailError}"
+                    Foreground="{StaticResource DangerBrush}"
+                    TextWrapping="Wrap"
+                    Margin="0,8,0,8" />
             </StackPanel>
             <!-- Tab Biến thể: danh sách ở trên, khung sửa ở dưới -->
             <StackPanel>
                 <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Collapsed" />
+                    <Style
+                        TargetType="StackPanel">
+                        <Setter
+                            Property="Visibility"
+                            Value="Collapsed" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=DetailTabs}" Value="1">
-                                <Setter Property="Visibility" Value="Visible" />
+                            <DataTrigger
+                                Binding="{Binding SelectedIndex, ElementName=DetailTabs}"
+                                Value="1">
+                                <Setter
+                                    Property="Visibility"
+                                    Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <DockPanel Margin="0,16,0,12">
-                    <Button Content="Quản lý thuộc tính" Command="{Binding FocusSpecificationCommand}" CommandParameter="RAM" Style="{StaticResource ToolbarButton}" DockPanel.Dock="Right" />
-                    <Button Content="＋ Thêm biến thể" Command="{Binding AddVariantCommand}" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right" HorizontalAlignment="Right" />
-                    <TextBlock Text="Thông tin các biến thể" FontWeight="SemiBold" Margin="0" FontSize="16" VerticalAlignment="Center" />
+                <DockPanel
+                    Margin="0,16,0,12">
+                    <Button
+                        Content="Quản lý thuộc tính"
+                        Command="{Binding FocusSpecificationCommand}"
+                        CommandParameter="RAM"
+                        Style="{StaticResource ToolbarButton}"
+                        DockPanel.Dock="Right" />
+                    <Button
+                        Content="＋ Thêm biến thể"
+                        Command="{Binding AddVariantCommand}"
+                        Style="{StaticResource PrimaryButton}"
+                        DockPanel.Dock="Right"
+                        HorizontalAlignment="Right" />
+                    <TextBlock
+                        Text="Thông tin các biến thể"
+                        FontWeight="SemiBold"
+                        Margin="0"
+                        FontSize="16"
+                        VerticalAlignment="Center" />
                 </DockPanel>
-                <DataGrid Style="{StaticResource ProductTable}" SelectedItem="{Binding SelectedVariant, Mode=TwoWay}" ItemsSource="{Binding SelectedProduct.Variants}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="40" Background="White" BorderBrush="{StaticResource BorderBrush}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource BorderBrush}" MaxHeight="260">
+                <DataGrid
+                    Style="{StaticResource ProductTable}"
+                    SelectedItem="{Binding SelectedVariant, Mode=TwoWay}"
+                    ItemsSource="{Binding SelectedProduct.Variants}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    CanUserAddRows="False"
+                    HeadersVisibility="Column"
+                    RowHeight="40"
+                    Background="White"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    GridLinesVisibility="Horizontal"
+                    HorizontalGridLinesBrush="{StaticResource BorderBrush}"
+                    MaxHeight="260">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Mã biến thể" Binding="{Binding Id, StringFormat=BT{0:000}}" Width="*" />
-                        <DataGridTextColumn Header="RAM" Binding="{Binding RamName}" Width="*" />
-                        <DataGridTextColumn Header="Dung lượng" Binding="{Binding CapacityName}" Width="*" />
-                        <DataGridTextColumn Header="Màu sắc" Binding="{Binding ColorName}" Width="*" />
-                        <DataGridTextColumn Header="Giá bán (VNĐ)" Binding="{Binding Price, StringFormat=N0}" Width="*" />
-                        <DataGridTextColumn Header="Tồn" Binding="{Binding Stock}" Width="70" />
-                        <DataGridTemplateColumn Header="Trạng thái KD" Width="160" CellTemplate="{StaticResource ProductStatusTemplate}" />
+                        <DataGridTextColumn
+                            Header="Mã biến thể"
+                            Binding="{Binding Id, StringFormat=BT{0:000}}"
+                            Width="*" />
+                        <DataGridTextColumn
+                            Header="RAM"
+                            Binding="{Binding RamName}"
+                            Width="*" />
+                        <DataGridTextColumn
+                            Header="Dung lượng"
+                            Binding="{Binding CapacityName}"
+                            Width="*" />
+                        <DataGridTextColumn
+                            Header="Màu sắc"
+                            Binding="{Binding ColorName}"
+                            Width="*" />
+                        <DataGridTextColumn
+                            Header="Giá bán (VNĐ)"
+                            Binding="{Binding Price, StringFormat=N0}"
+                            Width="*" />
+                        <DataGridTextColumn
+                            Header="Tồn"
+                            Binding="{Binding Stock}"
+                            Width="SizeToCells"
+                            MinWidth="110"
+                            ElementStyle="{StaticResource QuantityCellText}"
+                            CellStyle="{StaticResource QuantityCell}"
+                            IsReadOnly="True" />
+                        <DataGridTemplateColumn
+                            Header="Trạng thái KD"
+                            Width="160"
+                            CellTemplate="{StaticResource ProductStatusTemplate}" />
                     </DataGrid.Columns>
                 </DataGrid>
-                <TextBlock Visibility="{Binding HasNoVariants, Converter={StaticResource BoolVisibility}}" Text="Sản phẩm chưa có biến thể." Style="{StaticResource MutedText}" Margin="0,12,0,0" />
-                <StackPanel Visibility="{Binding HasVariantSelection, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" Margin="0,4,0,0">
-                    <WrapPanel Margin="0,0,0,16" HorizontalAlignment="Right">
-                        <Button Content="Lưu biến thể" Command="{Binding SaveVariantCommand}" Style="{StaticResource ToolbarButton}" IsEnabled="{Binding CanSaveVariant}" />
-                        <Button Content="Ngừng kinh doanh" IsEnabled="{Binding CanDisableVariant}" Command="{Binding DisableVariantCommand}" Style="{StaticResource DangerButton}" />
-                        <Button Content="Sử dụng lại" Command="{Binding EnableVariantCommand}" IsEnabled="{Binding CanEnableVariant}" Style="{StaticResource ToolbarButton}" />
-                        <Button Content="Xóa biến thể" IsEnabled="{Binding HasVariantSelection}" Command="{Binding DeleteVariantCommand}" Style="{StaticResource DangerButton}" />
-                        <Button Content="Hủy" Command="{Binding CancelVariantEditCommand}" Style="{StaticResource ToolbarButton}" />
+                <TextBlock
+                    Visibility="{Binding HasNoVariants, Converter={StaticResource BoolVisibility}}"
+                    Text="Sản phẩm chưa có biến thể."
+                    Style="{StaticResource MutedText}"
+                    Margin="0,12,0,0" />
+                <StackPanel
+                    Visibility="{Binding HasVariantSelection, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+                    Margin="0,4,0,0">
+                    <WrapPanel
+                        Margin="0,0,0,16"
+                        HorizontalAlignment="Right">
+                        <Button
+                            Content="Lưu biến thể"
+                            Command="{Binding SaveVariantCommand}"
+                            Style="{StaticResource ToolbarButton}"
+                            IsEnabled="{Binding CanSaveVariant}" />
+                        <Button
+                            Content="Ngừng kinh doanh"
+                            IsEnabled="{Binding CanDisableVariant}"
+                            Command="{Binding DisableVariantCommand}"
+                            Style="{StaticResource DangerButton}" />
+                        <Button
+                            Content="Sử dụng lại"
+                            Command="{Binding EnableVariantCommand}"
+                            IsEnabled="{Binding CanEnableVariant}"
+                            Style="{StaticResource ToolbarButton}" />
+                        <Button
+                            Content="Xóa biến thể"
+                            IsEnabled="{Binding HasVariantSelection}"
+                            Command="{Binding DeleteVariantCommand}"
+                            Style="{StaticResource DangerButton}" />
+                        <Button
+                            Content="Hủy"
+                            Command="{Binding CancelVariantEditCommand}"
+                            Style="{StaticResource ToolbarButton}" />
                     </WrapPanel>
-                    <TextBlock Text="{Binding VariantEditorTitle}" FontWeight="SemiBold" Margin="0,20,0,0" />
-                    <UniformGrid Columns="3" Margin="0,12,0,0">
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="RAM " />
-                                <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                                <Run Text="" />
+                    <TextBlock
+                        Text="{Binding VariantEditorTitle}"
+                        FontWeight="SemiBold"
+                        Margin="0,20,0,0" />
+                    <UniformGrid
+                        Columns="3"
+                        Margin="0,12,0,0">
+                        <StackPanel
+                            Margin="0,0,12,0">
+                            <TextBlock
+                                Style="{StaticResource FieldLabel}">
+                                <Run
+                                    Text="RAM " />
+                                <Run
+                                    Text="*"
+                                    Foreground="{StaticResource DangerBrush}" />
+                                <Run
+                                    Text="" />
                             </TextBlock>
-                            <ComboBox ItemsSource="{Binding Rams}" DisplayMemberPath="dung_luong_ram" SelectedValuePath="ma_ram" SelectedValue="{Binding VariantDraft.RamId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" Tag="Chọn RAM" ToolTip="Chọn RAM" />
+                            <ComboBox
+                                ItemsSource="{Binding Rams}"
+                                DisplayMemberPath="dung_luong_ram"
+                                SelectedValuePath="ma_ram"
+                                SelectedValue="{Binding VariantDraft.RamId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                Style="{StaticResource DesignComboBox}"
+                                Tag="Chọn RAM"
+                                ToolTip="Chọn RAM" />
                         </StackPanel>
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Dung lượng " />
-                                <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                                <Run Text="" />
+                        <StackPanel
+                            Margin="0,0,12,0">
+                            <TextBlock
+                                Style="{StaticResource FieldLabel}">
+                                <Run
+                                    Text="Dung lượng " />
+                                <Run
+                                    Text="*"
+                                    Foreground="{StaticResource DangerBrush}" />
+                                <Run
+                                    Text="" />
                             </TextBlock>
-                            <ComboBox ItemsSource="{Binding Capacities}" DisplayMemberPath="ten_dung_luong" SelectedValuePath="ma_dung_luong" SelectedValue="{Binding VariantDraft.CapacityId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" Tag="Chọn dung lượng" ToolTip="Chọn dung lượng" />
+                            <ComboBox
+                                ItemsSource="{Binding Capacities}"
+                                DisplayMemberPath="ten_dung_luong"
+                                SelectedValuePath="ma_dung_luong"
+                                SelectedValue="{Binding VariantDraft.CapacityId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                Style="{StaticResource DesignComboBox}"
+                                Tag="Chọn dung lượng"
+                                ToolTip="Chọn dung lượng" />
                         </StackPanel>
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Màu sắc " />
-                                <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                                <Run Text="" />
+                        <StackPanel
+                            Margin="0,0,12,0">
+                            <TextBlock
+                                Style="{StaticResource FieldLabel}">
+                                <Run
+                                    Text="Màu sắc " />
+                                <Run
+                                    Text="*"
+                                    Foreground="{StaticResource DangerBrush}" />
+                                <Run
+                                    Text="" />
                             </TextBlock>
-                            <ComboBox ItemsSource="{Binding Colors}" DisplayMemberPath="ten_mau" SelectedValuePath="ma_mau" SelectedValue="{Binding VariantDraft.ColorId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" Tag="Chọn màu sắc" ToolTip="Chọn màu sắc" />
+                            <ComboBox
+                                ItemsSource="{Binding Colors}"
+                                DisplayMemberPath="ten_mau"
+                                SelectedValuePath="ma_mau"
+                                SelectedValue="{Binding VariantDraft.ColorId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                Style="{StaticResource DesignComboBox}"
+                                Tag="Chọn màu sắc"
+                                ToolTip="Chọn màu sắc" />
                         </StackPanel>
                     </UniformGrid>
-                    <UniformGrid Columns="2" Margin="0,12,0,0">
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Giá bán (VNĐ) " />
-                                <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                                <Run Text=" · Nhập số, ví dụ 17990000" />
+                    <UniformGrid
+                        Columns="2"
+                        Margin="0,12,0,0">
+                        <StackPanel
+                            Margin="0,0,12,0">
+                            <TextBlock
+                                Style="{StaticResource FieldLabel}">
+                                <Run
+                                    Text="Giá bán (VNĐ) " />
+                                <Run
+                                    Text="*"
+                                    Foreground="{StaticResource DangerBrush}" />
+                                <Run
+                                    Text=" · Nhập số, ví dụ 17990000" />
                             </TextBlock>
-                            <TextBox Text="{Binding VariantDraft.PriceInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" MaxLength="20" Style="{StaticResource FieldBox}" Tag="Ví dụ: 17990000 hoặc 17990000.50" ToolTip="Ví dụ: 17990000 hoặc 17990000.50" />
+                            <TextBox
+                                Text="{Binding VariantDraft.PriceInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                MaxLength="20"
+                                Style="{StaticResource FieldBox}"
+                                Tag="Ví dụ: 17990000 hoặc 17990000.50"
+                                ToolTip="Ví dụ: 17990000 hoặc 17990000.50" />
                         </StackPanel>
-                        <StackPanel Margin="0,0,12,0">
-                            <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Trạng thái biến thể " />
-                                <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                                <Run Text="" />
+                        <StackPanel
+                            Margin="0,0,12,0">
+                            <TextBlock
+                                Style="{StaticResource FieldLabel}">
+                                <Run
+                                    Text="Trạng thái biến thể " />
+                                <Run
+                                    Text="*"
+                                    Foreground="{StaticResource DangerBrush}" />
+                                <Run
+                                    Text="" />
                             </TextBlock>
-                            <ComboBox SelectedValuePath="Tag" SelectedValue="{Binding VariantDraft.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" Style="{StaticResource DesignComboBox}" Tag="Chọn trạng thái" ToolTip="Chọn trạng thái">
-                                <ComboBoxItem Content="Đang kinh doanh" Tag="DANG_KINH_DOANH" />
-                                <ComboBoxItem Content="Ngừng kinh doanh" Tag="NGUNG_KINH_DOANH" />
+                            <ComboBox
+                                SelectedValuePath="Tag"
+                                SelectedValue="{Binding VariantDraft.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                Style="{StaticResource DesignComboBox}"
+                                Tag="Chọn trạng thái"
+                                ToolTip="Chọn trạng thái">
+                                <ComboBoxItem
+                                    Content="Đang kinh doanh"
+                                    Tag="DANG_KINH_DOANH" />
+                                <ComboBoxItem
+                                    Content="Ngừng kinh doanh"
+                                    Tag="NGUNG_KINH_DOANH" />
                             </ComboBox>
                         </StackPanel>
                     </UniformGrid>
-                    <TextBlock Text="{Binding VariantError}" Style="{StaticResource ProductError}" />
-                    <TextBlock Text="{Binding VariantConfigurationError}" Style="{StaticResource ProductFieldError}" />
-                    <TextBlock Style="{StaticResource MutedText}" Margin="0,16,0,0">
-                        <Run Text="Tồn kho chỉ đọc, được cập nhật qua phiếu nhập hàng và bán hàng. " />
-                        <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                        <Run Text=" Thông tin bắt buộc." />
+                    <TextBlock
+                        Text="{Binding VariantError}"
+                        Style="{StaticResource ProductError}" />
+                    <TextBlock
+                        Text="{Binding VariantConfigurationError}"
+                        Style="{StaticResource ProductFieldError}" />
+                    <TextBlock
+                        Style="{StaticResource MutedText}"
+                        Margin="0,16,0,0">
+                        <Run
+                            Text="Tồn kho chỉ đọc, được cập nhật qua phiếu nhập hàng và bán hàng. " />
+                        <Run
+                            Text="*"
+                            Foreground="{StaticResource DangerBrush}" />
+                        <Run
+                            Text=" Thông tin bắt buộc." />
                     </TextBlock>
                 </StackPanel>
             </StackPanel>
             <!-- Tab Hình ảnh: danh sách ảnh và editor theo lựa chọn -->
             <StackPanel>
                 <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Collapsed" />
+                    <Style
+                        TargetType="StackPanel">
+                        <Setter
+                            Property="Visibility"
+                            Value="Collapsed" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=DetailTabs}" Value="2">
-                                <Setter Property="Visibility" Value="Visible" />
+                            <DataTrigger
+                                Binding="{Binding SelectedIndex, ElementName=DetailTabs}"
+                                Value="2">
+                                <Setter
+                                    Property="Visibility"
+                                    Value="Visible" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </StackPanel.Style>
-                <DockPanel Margin="0,0,0,16">
-                    <Button Content="＋ Thêm ảnh" Command="{Binding NewImageCommand}" DockPanel.Dock="Right" HorizontalAlignment="Right" Style="{StaticResource PrimaryButton}" />
-                    <TextBlock Text="Thư viện ảnh sản phẩm" Style="{StaticResource ProductSectionTitle}" Margin="0" />
+                <DockPanel
+                    Margin="0,0,0,16">
+                    <Button
+                        Content="＋ Thêm ảnh"
+                        Command="{Binding NewImageCommand}"
+                        DockPanel.Dock="Right"
+                        HorizontalAlignment="Right"
+                        Style="{StaticResource PrimaryButton}" />
+                    <TextBlock
+                        Text="Thư viện ảnh sản phẩm"
+                        Style="{StaticResource ProductSectionTitle}"
+                        Margin="0" />
                 </DockPanel>
-                <TextBlock Text="Sản phẩm chưa có ảnh. Bấm Thêm ảnh để bổ sung." Visibility="{Binding HasNoImages, Converter={StaticResource BoolVisibility}}" Style="{StaticResource MutedText}" Margin="0,12" />
-                <ListBox xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" ItemsSource="{Binding SelectedProduct.Images}" SelectedItem="{Binding SelectedImage, Mode=TwoWay}" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MaxHeight="360">
+                <TextBlock
+                    Text="Sản phẩm chưa có ảnh. Bấm Thêm ảnh để bổ sung."
+                    Visibility="{Binding HasNoImages, Converter={StaticResource BoolVisibility}}"
+                    Style="{StaticResource MutedText}"
+                    Margin="0,12" />
+                <ListBox
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    ItemsSource="{Binding SelectedProduct.Images}"
+                    SelectedItem="{Binding SelectedImage, Mode=TwoWay}"
+                    BorderThickness="0"
+                    Background="Transparent"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    MaxHeight="360">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
@@ -202,62 +509,160 @@
                     </ListBox.ItemsPanel>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Border Width="160" Padding="10" Margin="0,0,12,12" Background="{StaticResource PageBrush}" CornerRadius="6">
+                            <Border
+                                Width="160"
+                                Padding="10"
+                                Margin="0,0,12,12"
+                                Background="{StaticResource PageBrush}"
+                                CornerRadius="6">
                                 <StackPanel>
-                                    <Grid Height="110">
-                                        <TextBlock Text="Ảnh sản phẩm" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
-                                        <Image Source="{Binding Path, Converter={StaticResource ProductImagePreview}}" Stretch="Uniform" />
+                                    <Grid
+                                        Height="110">
+                                        <TextBlock
+                                            Text="Ảnh sản phẩm"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Foreground="{StaticResource MutedBrush}" />
+                                        <Image
+                                            Source="{Binding Path, Converter={StaticResource ProductImagePreview}}"
+                                            Stretch="Uniform" />
                                     </Grid>
-                                    <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" />
-                                    <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedBrush}" />
-                                    <TextBlock Text="Ảnh đại diện" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" Visibility="{Binding IsCover, Converter={StaticResource BoolVisibility}}" Margin="0,6,0,0" />
+                                    <TextBlock
+                                        Text="{Binding Description}"
+                                        TextTrimming="CharacterEllipsis"
+                                        Margin="0,8,0,0" />
+                                    <TextBlock
+                                        Text="{Binding Path}"
+                                        ToolTip="{Binding Path}"
+                                        TextTrimming="CharacterEllipsis"
+                                        Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock
+                                        Text="Ảnh đại diện"
+                                        Foreground="{StaticResource SuccessBrush}"
+                                        FontWeight="SemiBold"
+                                        Visibility="{Binding IsCover, Converter={StaticResource BoolVisibility}}"
+                                        Margin="0,6,0,0" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <TextBlock Text="Ảnh không bắt buộc. Có thể lưu sản phẩm khi chưa có ảnh; đường dẫn chỉ bắt buộc khi thêm hoặc sửa ảnh." Style="{StaticResource MutedText}" Margin="0,12" />
-                <StackPanel Visibility="{Binding IsImageEditorOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-                    <WrapPanel Margin="0,0,0,16" HorizontalAlignment="Right">
-                        <Button Content="Thêm vào thư viện" Visibility="{Binding IsNewImage, Converter={StaticResource BoolVisibility}}" Command="{Binding AddImageCommand}" Style="{StaticResource PrimaryButton}" IsEnabled="{Binding CanSaveImage}" />
-                        <Button Content="Lưu sửa ảnh" Visibility="{Binding HasImageSelection, Converter={StaticResource BoolVisibility}}" Command="{Binding UpdateImageCommand}" Style="{StaticResource ToolbarButton}" IsEnabled="{Binding CanUpdateImage}" />
-                        <Button Content="Xóa ảnh" IsEnabled="{Binding HasImageSelection}" Command="{Binding DeleteImageCommand}" Style="{StaticResource DangerButton}" />
-                        <Button Content="Đặt làm ảnh đại diện" IsEnabled="{Binding CanSetCover}" Command="{Binding SetCoverCommand}" Style="{StaticResource ToolbarButton}" />
-                        <Button Content="Hủy" Command="{Binding CancelImageEditCommand}" Style="{StaticResource ToolbarButton}" />
+                <TextBlock
+                    Text="Ảnh không bắt buộc. Có thể lưu sản phẩm khi chưa có ảnh; đường dẫn chỉ bắt buộc khi thêm hoặc sửa ảnh."
+                    Style="{StaticResource MutedText}"
+                    Margin="0,12" />
+                <StackPanel
+                    Visibility="{Binding IsImageEditorOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+                    <WrapPanel
+                        Margin="0,0,0,16"
+                        HorizontalAlignment="Right">
+                        <Button
+                            Content="Thêm vào thư viện"
+                            Visibility="{Binding IsNewImage, Converter={StaticResource BoolVisibility}}"
+                            Command="{Binding AddImageCommand}"
+                            Style="{StaticResource PrimaryButton}"
+                            IsEnabled="{Binding CanSaveImage}" />
+                        <Button
+                            Content="Lưu sửa ảnh"
+                            Visibility="{Binding HasImageSelection, Converter={StaticResource BoolVisibility}}"
+                            Command="{Binding UpdateImageCommand}"
+                            Style="{StaticResource ToolbarButton}"
+                            IsEnabled="{Binding CanUpdateImage}" />
+                        <Button
+                            Content="Xóa ảnh"
+                            IsEnabled="{Binding HasImageSelection}"
+                            Command="{Binding DeleteImageCommand}"
+                            Style="{StaticResource DangerButton}" />
+                        <Button
+                            Content="Đặt làm ảnh đại diện"
+                            IsEnabled="{Binding CanSetCover}"
+                            Command="{Binding SetCoverCommand}"
+                            Style="{StaticResource ToolbarButton}" />
+                        <Button
+                            Content="Hủy"
+                            Command="{Binding CancelImageEditCommand}"
+                            Style="{StaticResource ToolbarButton}" />
                     </WrapPanel>
-                    <UniformGrid Columns="2">
-                        <StackPanel Margin="0,0,12,0">
+                    <UniformGrid
+                        Columns="2">
+                        <StackPanel
+                            Margin="0,0,12,0">
                             <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition
+                                        Height="Auto" />
+                                    <RowDefinition
+                                        Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition
+                                        Width="*" />
+                                    <ColumnDefinition
+                                        Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource FieldLabel}" Grid.Row="0">
-                                    <Run Text="Đường dẫn ảnh " />
-                                    <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                                    <Run Text="" />
+                                <TextBlock
+                                    Style="{StaticResource FieldLabel}"
+                                    Grid.Row="0">
+                                    <Run
+                                        Text="Đường dẫn ảnh " />
+                                    <Run
+                                        Text="*"
+                                        Foreground="{StaticResource DangerBrush}" />
+                                    <Run
+                                        Text="" />
                                 </TextBlock>
-                                <TextBox Text="{Binding ImageDraft.Path, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" MaxLength="500" Style="{StaticResource FieldBox}" Tag="Chọn tệp hoặc nhập đường dẫn ảnh (tối đa 500 ký tự)" ToolTip="Chọn tệp hoặc nhập đường dẫn ảnh (tối đa 500 ký tự)" Grid.Row="1" VerticalAlignment="Top" />
-                                <Button Grid.Column="1" Content="Chọn ảnh" Command="{Binding ChooseImageCommand}" Margin="12,0,0,0" VerticalAlignment="Top" Grid.Row="1" />
+                                <TextBox
+                                    Text="{Binding ImageDraft.Path, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                    MaxLength="500"
+                                    Style="{StaticResource FieldBox}"
+                                    Tag="Chọn tệp hoặc nhập đường dẫn ảnh (tối đa 500 ký tự)"
+                                    ToolTip="Chọn tệp hoặc nhập đường dẫn ảnh (tối đa 500 ký tự)"
+                                    Grid.Row="1"
+                                    VerticalAlignment="Top" />
+                                <Button
+                                    Grid.Column="1"
+                                    Content="Chọn ảnh"
+                                    Command="{Binding ChooseImageCommand}"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Top"
+                                    Grid.Row="1" />
                             </Grid>
                         </StackPanel>
                         <StackPanel>
-                            <TextBlock Text="Mô tả ảnh (tùy chọn)" Style="{StaticResource FieldLabel}" />
-                            <TextBox Text="{Binding ImageDraft.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True}" MaxLength="500" Style="{StaticResource FieldBox}" Tag="Nhập mô tả (tùy chọn, tối đa 500 ký tự)" ToolTip="Nhập mô tả (tùy chọn, tối đa 500 ký tự)" />
+                            <TextBlock
+                                Text="Mô tả ảnh (tùy chọn)"
+                                Style="{StaticResource FieldLabel}" />
+                            <TextBox
+                                Text="{Binding ImageDraft.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, ValidatesOnExceptions=True, NotifyOnValidationError=True, NotifyOnTargetUpdated=True}"
+                                MaxLength="500"
+                                Style="{StaticResource FieldBox}"
+                                Tag="Nhập mô tả (tùy chọn, tối đa 500 ký tự)"
+                                ToolTip="Nhập mô tả (tùy chọn, tối đa 500 ký tự)" />
                         </StackPanel>
                     </UniformGrid>
-                    <Border Height="100" Background="{StaticResource PageBrush}" CornerRadius="6" Margin="0,10">
+                    <Border
+                        Height="100"
+                        Background="{StaticResource PageBrush}"
+                        CornerRadius="6"
+                        Margin="0,10">
                         <Grid>
-                            <TextBlock Text="Xem trước ảnh trên máy" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
-                            <Image Source="{Binding ImageDraft.Path, Converter={StaticResource ProductImagePreview}}" Stretch="Uniform" />
+                            <TextBlock
+                                Text="Xem trước ảnh trên máy"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Foreground="{StaticResource MutedBrush}" />
+                            <Image
+                                Source="{Binding ImageDraft.Path, Converter={StaticResource ProductImagePreview}}"
+                                Stretch="Uniform" />
                         </Grid>
                     </Border>
-                    <CheckBox Content="Ảnh đại diện" IsChecked="{Binding ImageDraft.IsCover}" Margin="0,8,0,12" />
-                    <TextBlock Text="{Binding ImageError}" Style="{StaticResource ProductError}" />
+                    <CheckBox
+                        Content="Ảnh đại diện"
+                        IsChecked="{Binding ImageDraft.IsCover}"
+                        Margin="0,8,0,12" />
+                    <TextBlock
+                        Text="{Binding ImageError}"
+                        Style="{StaticResource ProductError}" />
                 </StackPanel>
             </StackPanel>
         </StackPanel>

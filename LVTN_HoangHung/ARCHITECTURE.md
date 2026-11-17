@@ -1,4 +1,4 @@
-﻿# Bản đồ mã nguồn và hướng dẫn tra cứu
+# Bản đồ mã nguồn và hướng dẫn tra cứu
 
 ## Chạy và kiểm tra
 
@@ -63,7 +63,7 @@ Các đường dẫn sau tính từ `LVTN_HoangHung/LVTN_HoangHung/`.
 | Ảnh/ảnh đại diện | Tab Hình ảnh, nhóm thư viện ảnh, `ProductImageConverter.cs` |
 | RAM/dung lượng/màu sắc | `SpecificationForm.xaml`, `SpecificationManagementViewModel.cs` |
 | Chỉ nhập 8 thay vì 8 GB | `SpecificationValidation.cs`: `Input()`, `Normalize()`, `Equivalent()` |
-| Lỗi theo từng ô nhập | `Items/Product*Item.cs`, `ProductFieldValidation.cs`, `ProductValidationMessageConverter.cs` |
+| Lỗi theo từng ô nhập | `Items/Product*Item.cs`, `ProductFieldValidation.cs`, `ValidationMessageConverter.cs` |
 | Nút dùng lại/ngừng kinh doanh | `CanEnable`, `CanDisable`, `CanEnableVariant`, `CanDisableVariant`; các lệnh tương ứng |
 | Form tự mở | Visibility của các overlay trong `ProductManagementView.xaml`; `IsAddOpen`, `IsVariantOpen`, `IsSpecificationOpen` |
 | Designer chỉ hiện tiêu đề tab | FallbackValue của `DetailTabs.SelectedIndex` và trigger theo `DetailTabs` |
@@ -99,3 +99,18 @@ Dùng thụt đầu dòng 4 khoảng trắng theo `.editorconfig`. Chú thích �
 `Behaviors/MouseWheelScrollBehavior.cs` được gắn vào các ScrollViewer của trang/form. Khi bảng hoặc ô nhập con còn cuộn được theo hướng con lăn, giữ hành vi của vùng con. Khi vùng con hết nội dung hoặc không có nội dung để cuộn, chuyển con lăn ra trang ngoài. Không tạo animation hoặc vòng lặp Dispatcher khi cuộn.
 
 Bảng sản phẩm giới hạn chiều cao 420; các bảng sản phẩm/biến thể dùng row/column virtualization và Recycling. Kiểm tra trong ProductSmoke bao gồm đầu/cuối vùng cuộn, vùng con ngắn và danh sách 500 dòng. Khi sửa chiều cao bảng, cần giữ giới hạn hữu hạn để virtualization hoạt động.
+
+## Validation thống nhất
+
+- Bản nhập kế thừa `Validation/FormModel.cs` (ObservableValidator / INotifyDataErrorInfo). Quy tắc nằm trong `Validation/`, không đặt trong template hay code-behind.
+- Các binding ô nhập dùng `UpdateSourceTrigger=PropertyChanged`, `ValidatesOnNotifyDataErrors=True`, `NotifyOnTargetUpdated=True`.
+- `Resources/Styles/ValidationControls.xaml` cung cấp `FieldBox`, `DesignComboBox`, `ValidationDatePicker`, thông báo dưới ô và viền đỏ. Các dictionary từng trang chỉ kế thừa để chỉnh khoảng cách, không sao chép template validation.
+- `Views/Common/Behaviors/FormValidation.cs` kiểm tra khi hiện ô, thay bản nhập và rời ô, kể cả chuỗi rỗng chưa từng thay đổi. ViewModel vẫn gọi `Validate()` khi mở bản nhập và trước khi lưu. Không dùng trạng thái hợp lệ để khóa cả vùng nhập hoặc nút Hủy.
+- Tên trùng được kiểm tra tức thời trên danh sách đang tải; Repository tiếp tục kiểm tra dữ liệu thật khi ghi. Ngày nhập, khoảng ngày lọc, số lượng và đơn giá nhập hàng có kiểm tra theo trường.
+- Chạy `dotnet run --project verification/ValidationSmoke/ValidationSmoke.csproj` để kiểm tra vòng đời WPF thật, form trống, thay đổi dữ liệu, lỗi từng ô và trạng thái nút. Bộ kiểm tra không truy cập CSDL.
+## Thanh toán, chọn nhiều hàng và xem phiếu nhập
+
+- Phiếu mới chọn trạng thái thanh toán ban đầu. Phiếu đã lưu cập nhật bằng `ShowPaymentCommand` / `ConfirmPaymentCommand`, luôn có xác nhận; phiếu hủy bị chặn.
+- `PurchaseRepository.SetPaymentAsync` khóa bản ghi và kiểm tra fingerprint trước khi chỉ cập nhật `da_thanh_toan`. Không chạy lại xác nhận nhập hoặc ghi số lượng tồn. Nếu đang sửa phiếu, cần lưu/bỏ thay đổi trước khi đổi thanh toán.
+- Hộp chọn hàng dùng checkbox `PurchaseVariantItem.IsSelected`, giữ lựa chọn khi lọc. `AddSelectedVariantsCommand` thêm một lần cho nhiều biến thể, giữ nguyên dòng đã có, bỏ qua biến thể ngừng kinh doanh. Dữ liệu số lượng/giá đang nhập được áp dụng trước khi mở hộp chọn hàng.
+- `Views/Common/PurchaseReceiptDetails.xaml` hiển thị phiếu đầy đủ, dùng chung ở lịch sử nhập hàng và trang nhà cung cấp. Các nút Xem phiếu đọc lại dữ liệu qua `PurchaseRepository.LoadAsync`; nút Mở vẫn chuyển đến phần xử lý phiếu. Hộp xem có tổng tiền riêng và các cột co theo chiều rộng, không dùng hộp thông báo chung.

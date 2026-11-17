@@ -46,6 +46,8 @@ public static class SpecificationValidation
         try
         {
             Normalize(vm.Kind, (string)value!);
+            if (vm.Items.Any(item => item.Id != vm.SelectedItem?.Id && Equivalent(vm.Kind, item.Name, (string)value!)))
+                return new ValidationResult("Giá trị đã tồn tại.");
             return ValidationResult.Success;
         }
         catch (InvalidOperationException ex)

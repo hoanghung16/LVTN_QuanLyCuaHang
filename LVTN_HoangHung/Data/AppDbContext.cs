@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using LVTN_HoangHung.Models;
 using Microsoft.EntityFrameworkCore;
@@ -12,41 +12,95 @@ public partial class AppDbContext : DbContext
     {
     }
 
-    public virtual DbSet<ANH_SAN_PHAM> ANH_SAN_PHAMs { get; set; }
+    public virtual DbSet<ANH_SAN_PHAM> ANH_SAN_PHAMs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<BIEN_THE_SAN_PHAM> BIEN_THE_SAN_PHAMs { get; set; }
+    public virtual DbSet<BIEN_THE_SAN_PHAM> BIEN_THE_SAN_PHAMs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<CT_HOA_DON> CT_HOA_DONs { get; set; }
+    public virtual DbSet<CT_HOA_DON> CT_HOA_DONs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<CT_KHUYEN_MAI> CT_KHUYEN_MAIs { get; set; }
+    public virtual DbSet<CT_KHUYEN_MAI> CT_KHUYEN_MAIs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<CT_PHIEU_NHAP> CT_PHIEU_NHAPs { get; set; }
+    public virtual DbSet<CT_PHIEU_NHAP> CT_PHIEU_NHAPs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<DANH_MUC> DANH_MUCs { get; set; }
+    public virtual DbSet<DANH_MUC> DANH_MUCs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<DUNG_LUONG> DUNG_LUONGs { get; set; }
+    public virtual DbSet<DUNG_LUONG> DUNG_LUONGs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<HOA_DON> HOA_DONs { get; set; }
+    public virtual DbSet<HOA_DON> HOA_DONs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<KHACH_HANG> KHACH_HANGs { get; set; }
+    public virtual DbSet<KHACH_HANG> KHACH_HANGs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<KHUYEN_MAI> KHUYEN_MAIs { get; set; }
+    public virtual DbSet<KHUYEN_MAI> KHUYEN_MAIs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<MAU_SAC> MAU_SACs { get; set; }
+    public virtual DbSet<MAU_SAC> MAU_SACs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<NHA_CUNG_CAP> NHA_CUNG_CAPs { get; set; }
+    public virtual DbSet<NHA_CUNG_CAP> NHA_CUNG_CAPs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<PHIEU_BAO_HANH> PHIEU_BAO_HANHs { get; set; }
+    public virtual DbSet<PHIEU_BAO_HANH> PHIEU_BAO_HANHs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<PHIEU_NHAP> PHIEU_NHAPs { get; set; }
+    public virtual DbSet<PHIEU_NHAP> PHIEU_NHAPs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<RAM> RAMs { get; set; }
+    public virtual DbSet<RAM> RAMs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<SAN_PHAM> SAN_PHAMs { get; set; }
+    public virtual DbSet<SAN_PHAM> SAN_PHAMs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<THIET_BI> THIET_BIs { get; set; }
+    public virtual DbSet<THIET_BI> THIET_BIs
+    {
+        get; set;
+    }
 
-    public virtual DbSet<THUONG_HIEU> THUONG_HIEUs { get; set; }
+    public virtual DbSet<THUONG_HIEU> THUONG_HIEUs
+    {
+        get; set;
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,7 +113,8 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.duong_dan_anh).HasMaxLength(500);
             entity.Property(e => e.mo_ta).HasMaxLength(500);
 
-            entity.HasOne(d => d.ma_spNavigation).WithMany(p => p.ANH_SAN_PHAMs)
+            entity.HasOne(d => d.ma_spNavigation)
+                .WithMany(p => p.ANH_SAN_PHAMs)
                 .HasForeignKey(d => d.ma_sp)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_ANH_SAN_PHAM_SAN_PHAM");
@@ -80,22 +135,26 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("DANG_KINH_DOANH");
 
-            entity.HasOne(d => d.ma_dung_luongNavigation).WithMany(p => p.BIEN_THE_SAN_PHAMs)
+            entity.HasOne(d => d.ma_dung_luongNavigation)
+                .WithMany(p => p.BIEN_THE_SAN_PHAMs)
                 .HasForeignKey(d => d.ma_dung_luong)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_BIEN_THE_SAN_PHAM_DUNG_LUONG");
 
-            entity.HasOne(d => d.ma_mauNavigation).WithMany(p => p.BIEN_THE_SAN_PHAMs)
+            entity.HasOne(d => d.ma_mauNavigation)
+                .WithMany(p => p.BIEN_THE_SAN_PHAMs)
                 .HasForeignKey(d => d.ma_mau)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_BIEN_THE_SAN_PHAM_MAU_SAC");
 
-            entity.HasOne(d => d.ma_ramNavigation).WithMany(p => p.BIEN_THE_SAN_PHAMs)
+            entity.HasOne(d => d.ma_ramNavigation)
+                .WithMany(p => p.BIEN_THE_SAN_PHAMs)
                 .HasForeignKey(d => d.ma_ram)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_BIEN_THE_SAN_PHAM_RAM");
 
-            entity.HasOne(d => d.ma_spNavigation).WithMany(p => p.BIEN_THE_SAN_PHAMs)
+            entity.HasOne(d => d.ma_spNavigation)
+                .WithMany(p => p.BIEN_THE_SAN_PHAMs)
                 .HasForeignKey(d => d.ma_sp)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_BIEN_THE_SAN_PHAM_SAN_PHAM");
@@ -113,12 +172,14 @@ public partial class AppDbContext : DbContext
                 .HasComputedColumnSql("(CONVERT([decimal](18,2),[so_luong]*[don_gia_ban]-[giam_gia]))", true)
                 .HasColumnType("decimal(18, 2)");
 
-            entity.HasOne(d => d.ma_bien_theNavigation).WithMany(p => p.CT_HOA_DONs)
+            entity.HasOne(d => d.ma_bien_theNavigation)
+                .WithMany(p => p.CT_HOA_DONs)
                 .HasForeignKey(d => d.ma_bien_the)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CT_HOA_DON_BIEN_THE");
 
-            entity.HasOne(d => d.ma_hdNavigation).WithMany(p => p.CT_HOA_DONs)
+            entity.HasOne(d => d.ma_hdNavigation)
+                .WithMany(p => p.CT_HOA_DONs)
                 .HasForeignKey(d => d.ma_hd)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CT_HOA_DON_HOA_DON");
@@ -132,12 +193,14 @@ public partial class AppDbContext : DbContext
 
             entity.HasIndex(e => new { e.ma_km, e.ma_sp }, "UQ_CT_KHUYEN_MAI").IsUnique();
 
-            entity.HasOne(d => d.ma_kmNavigation).WithMany(p => p.CT_KHUYEN_MAIs)
+            entity.HasOne(d => d.ma_kmNavigation)
+                .WithMany(p => p.CT_KHUYEN_MAIs)
                 .HasForeignKey(d => d.ma_km)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CT_KHUYEN_MAI_KHUYEN_MAI");
 
-            entity.HasOne(d => d.ma_spNavigation).WithMany(p => p.CT_KHUYEN_MAIs)
+            entity.HasOne(d => d.ma_spNavigation)
+                .WithMany(p => p.CT_KHUYEN_MAIs)
                 .HasForeignKey(d => d.ma_sp)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CT_KHUYEN_MAI_SAN_PHAM");
@@ -154,12 +217,14 @@ public partial class AppDbContext : DbContext
                 .HasComputedColumnSql("(CONVERT([decimal](18,2),[so_luong]*[don_gia_nhap]))", true)
                 .HasColumnType("decimal(18, 2)");
 
-            entity.HasOne(d => d.ma_btNavigation).WithMany(p => p.CT_PHIEU_NHAPs)
+            entity.HasOne(d => d.ma_btNavigation)
+                .WithMany(p => p.CT_PHIEU_NHAPs)
                 .HasForeignKey(d => d.ma_bt)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CT_PHIEU_NHAP_BIEN_THE");
 
-            entity.HasOne(d => d.ma_phieu_nhapNavigation).WithMany(p => p.CT_PHIEU_NHAPs)
+            entity.HasOne(d => d.ma_phieu_nhapNavigation)
+                .WithMany(p => p.CT_PHIEU_NHAPs)
                 .HasForeignKey(d => d.ma_phieu_nhap)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_CT_PHIEU_NHAP_PHIEU_NHAP");
@@ -209,7 +274,8 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("NHAP");
 
-            entity.HasOne(d => d.ma_khNavigation).WithMany(p => p.HOA_DONs)
+            entity.HasOne(d => d.ma_khNavigation)
+                .WithMany(p => p.HOA_DONs)
                 .HasForeignKey(d => d.ma_kh)
                 .HasConstraintName("FK_HOA_DON_KHACH_HANG");
         });
@@ -284,7 +350,8 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("TIEP_NHAN");
 
-            entity.HasOne(d => d.ma_seriNavigation).WithMany(p => p.PHIEU_BAO_HANHs)
+            entity.HasOne(d => d.ma_seriNavigation)
+                .WithMany(p => p.PHIEU_BAO_HANHs)
                 .HasForeignKey(d => d.ma_seri)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_PHIEU_BAO_HANH_THIET_BI");
@@ -305,7 +372,8 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("NHAP");
 
-            entity.HasOne(d => d.ma_nccNavigation).WithMany(p => p.PHIEU_NHAPs)
+            entity.HasOne(d => d.ma_nccNavigation)
+                .WithMany(p => p.PHIEU_NHAPs)
                 .HasForeignKey(d => d.ma_ncc)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_PHIEU_NHAP_NHA_CUNG_CAP");
@@ -336,12 +404,14 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("DANG_KINH_DOANH");
 
-            entity.HasOne(d => d.ma_danh_mucNavigation).WithMany(p => p.SAN_PHAMs)
+            entity.HasOne(d => d.ma_danh_mucNavigation)
+                .WithMany(p => p.SAN_PHAMs)
                 .HasForeignKey(d => d.ma_danh_muc)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_SAN_PHAM_DANH_MUC");
 
-            entity.HasOne(d => d.thuong_hieuNavigation).WithMany(p => p.SAN_PHAMs)
+            entity.HasOne(d => d.thuong_hieuNavigation)
+                .WithMany(p => p.SAN_PHAMs)
                 .HasForeignKey(d => d.thuong_hieu)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_SAN_PHAM_THUONG_HIEU");
@@ -360,12 +430,14 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("TON_KHO");
 
-            entity.HasOne(d => d.ma_bien_theNavigation).WithMany(p => p.THIET_BIs)
+            entity.HasOne(d => d.ma_bien_theNavigation)
+                .WithMany(p => p.THIET_BIs)
                 .HasForeignKey(d => d.ma_bien_the)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_THIET_BI_BIEN_THE");
 
-            entity.HasOne(d => d.ma_ct_hdNavigation).WithMany(p => p.THIET_BIs)
+            entity.HasOne(d => d.ma_ct_hdNavigation)
+                .WithMany(p => p.THIET_BIs)
                 .HasForeignKey(d => d.ma_ct_hd)
                 .HasConstraintName("FK_THIET_BI_CT_HOA_DON");
         });

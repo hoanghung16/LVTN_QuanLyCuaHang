@@ -1,11 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using LVTN_HoangHung.Validation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LVTN_HoangHung.Items;
 // Bản hiển thị/chỉnh sửa biến thể, gồm kiểm tra cấu hình và giá nhập.
-public sealed partial class ProductVariantItem : ObservableValidator
+public sealed partial class ProductVariantItem : FormModel
 {
+    public string? OriginalState { get; set; }
     [ObservableProperty]
     int id = 0;
     [ObservableProperty]
@@ -38,8 +39,6 @@ public sealed partial class ProductVariantItem : ObservableValidator
     [ObservableProperty]
     string colorName = "";
     public string Code => $"BT{Id:000}";
-
-    public void Validate() => ValidateAllProperties();
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Price))]

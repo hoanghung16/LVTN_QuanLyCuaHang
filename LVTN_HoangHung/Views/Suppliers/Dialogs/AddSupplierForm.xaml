@@ -1,0 +1,149 @@
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    x:Class="LVTN_HoangHung.Views.Suppliers.Dialogs.AddSupplierForm">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary
+                    Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid Background="#990F192B" KeyboardNavigation.TabNavigation="Cycle">
+        <Border
+            Style="{StaticResource CardBorder}"
+            Width="560"
+            MaxHeight="720"
+            Padding="0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Margin="20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border
+                    Background="#F4F6FA"
+                    CornerRadius="8,8,0,0"
+                    Padding="22,16">
+                    <DockPanel>
+                        <Button
+                            DockPanel.Dock="Right"
+                            Content="×"
+                            Command="{Binding CancelAddCommand}"
+                            IsEnabled="{Binding CanEditNew}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4,0" />
+                        <TextBlock
+                            Text="Thêm nhà cung cấp"
+                            FontSize="20"
+                            FontWeight="SemiBold" />
+                    </DockPanel>
+                </Border>
+                <ScrollViewer
+                    Grid.Row="1"
+                    VerticalScrollBarVisibility="Auto"
+                    behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+                    <StackPanel Margin="22,6,22,20" IsEnabled="{Binding CanEditNew}">
+                        <TextBlock Text="Mã nhà cung cấp" Style="{StaticResource Label}" />
+                        <TextBox
+                            Text="Tự sinh khi lưu"
+                            Style="{StaticResource Input}"
+                            IsReadOnly="True"
+                            IsTabStop="False"
+                            Background="#F4F6FA" />
+                        <TextBlock Text="Tên nhà cung cấp *" Style="{StaticResource Label}" />
+                        <TextBox
+                            x:Name="SupplierName"
+                            Text="{Binding AddDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource Input}"
+                            MaxLength="200" Tag="VD: Công ty CP Synnex FPT · tối đa 200 ký tự" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Số điện thoại" Style="{StaticResource Label}" />
+                                <TextBox
+                                    Text="{Binding AddDraft.Phone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                                    Style="{StaticResource Input}"
+                                    MaxLength="30" Tag="VD: 02873008899 (không bắt buộc)" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Email" Style="{StaticResource Label}" />
+                                <TextBox
+                                    Text="{Binding AddDraft.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                                    Style="{StaticResource Input}"
+                                    MaxLength="150" Tag="VD: lienhe@nhacungcap.vn (không bắt buộc)" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Địa chỉ" Style="{StaticResource Label}" />
+                        <TextBox
+                            Text="{Binding AddDraft.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource Input}"
+                            MaxLength="300"
+                            MinHeight="64"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto" Tag="Số nhà, đường, phường/xã, tỉnh/thành phố · tối đa 300 ký tự" />
+                        <TextBlock Text="Ghi chú" Style="{StaticResource Label}" />
+                        <TextBox
+                            Text="{Binding AddDraft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource Input}"
+                            MaxLength="500"
+                            MinHeight="64"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            VerticalScrollBarVisibility="Auto" Tag="Ghi chú về nhà cung cấp (không bắt buộc, tối đa 500 ký tự)" />
+                        <TextBlock Text="Trạng thái *" Style="{StaticResource Label}" />
+                        <ComboBox
+                            ItemsSource="{Binding StatusOptions}"
+                            SelectedItem="{Binding AddDraft.Status, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                            Style="{StaticResource DesignComboBox}" />
+                        <TextBlock
+                            Text="{Binding AddError}"
+                            Foreground="{StaticResource DangerBrush}"
+                            TextWrapping="Wrap"
+                            Margin="0,12,0,0" />
+                    </StackPanel>
+                </ScrollViewer>
+                <Border
+                    Grid.Row="2"
+                    Background="#F4F6FA"
+                    CornerRadius="0,0,8,8"
+                    Padding="22,16">
+                    <DockPanel>
+                        <StackPanel
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            IsEnabled="{Binding CanEditNew}">
+                            <Button
+                                Content="Hủy"
+                                Command="{Binding CancelAddCommand}"
+                                Style="{StaticResource ToolbarButton}"
+                                Padding="14,10" />
+                            <Button
+                                Content="Lưu nhà cung cấp"
+                                Command="{Binding SaveNewCommand}"
+                                IsEnabled="{Binding CanSaveNew}"
+                                Style="{StaticResource PrimaryButton}"
+                                Padding="14,10"
+                                Margin="0" />
+                        </StackPanel>
+                        <TextBlock
+                            Text="* Bắt buộc"
+                            Style="{StaticResource MutedText}"
+                            VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

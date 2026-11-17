@@ -1,0 +1,52 @@
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Purchases.Dialogs.SupplierForm">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary
+                    Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel>
+        <DockPanel>
+            <Button
+                Content="+ Thêm mới"
+                Command="{Binding NewSupplierDraftCommand}"
+                DockPanel.Dock="Right" />
+            <ComboBox
+                ItemsSource="{Binding Suppliers}"
+                SelectedItem="{Binding ManagedSupplier, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                DisplayMemberPath="Name"
+                Style="{StaticResource DesignComboBox}"
+                Margin="0,0,12,0" />
+        </DockPanel>
+        <TextBlock Text="Tên nhà cung cấp *" Style="{StaticResource Label}" />
+        <TextBox
+            Text="{Binding SupplierDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+            MaxLength="200"
+            Style="{StaticResource PurchaseField}" />
+        <TextBlock Text="Điện thoại" Style="{StaticResource Label}" />
+        <TextBox
+            Text="{Binding SupplierDraft.Phone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+            MaxLength="30"
+            Style="{StaticResource PurchaseField}" />
+        <TextBlock Text="Email" Style="{StaticResource Label}" />
+        <TextBox
+            Text="{Binding SupplierDraft.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+            MaxLength="150"
+            Style="{StaticResource PurchaseField}" />
+        <TextBlock Text="Địa chỉ" Style="{StaticResource Label}" />
+        <TextBox
+            Text="{Binding SupplierDraft.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+            MaxLength="300"
+            Style="{StaticResource PurchaseField}" />
+        <TextBlock Text="Trạng thái" Style="{StaticResource Label}" />
+        <ComboBox
+            ItemsSource="{Binding SupplierStatuses}"
+            SelectedItem="{Binding SupplierDraft.Status, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+            Style="{StaticResource DesignComboBox}" />
+    </StackPanel>
+</UserControl>

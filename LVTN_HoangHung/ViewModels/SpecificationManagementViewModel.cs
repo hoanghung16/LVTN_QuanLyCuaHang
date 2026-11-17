@@ -1,4 +1,4 @@
-﻿using LVTN_HoangHung.Validation;
+using LVTN_HoangHung.Validation;
 using System.ComponentModel.DataAnnotations;
 using LVTN_HoangHung.Items;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,17 +7,20 @@ using LVTN_HoangHung.Data.Repositories;
 
 namespace LVTN_HoangHung.ViewModels;
 // Dùng chung cho RAM, dung lượng và màu sắc; kiểm tra giá trị nhập trước khi lưu.
-public partial class SpecificationManagementViewModel : ObservableValidator
+public partial class SpecificationManagementViewModel : FormModel
 {
     readonly ProductRepository repository;
     readonly Func<Task> refresh;
     readonly Action<ProductFeedbackRequest> report;
-    public string Kind { get; }
+    public string Kind
+    {
+        get;
+    }
     public string Title => $"Quản lý {Kind}";
     public string FieldLabel => Kind == "RAM" ? "Dung lượng RAM" : Kind == "Dung lượng" ? "Tên dung lượng" : "Tên màu";
     public bool IsNumeric => SpecificationValidation.IsNumeric(Kind);
     public string InputHint => Kind == "RAM" ? "Ví dụ: 8 (tự thêm GB)" : Kind == "Dung lượng" ? "Ví dụ: 128 (tự thêm GB)" : "Ví dụ: Đen, Trắng, Xanh (tối đa 50 ký tự)";
-    public string FormNote => IsNumeric ? "Chỉ cần nhập số, ví dụ 8. Đơn vị GB được thêm tự động. Không thể xóa giá trị đang được biến thể sử dụng." : "Mã tự sinh. Tên màu tối đa 50 ký tự. Không thể xóa màu đang được biến thể sử dụng.";
+    public string FormNote => IsNumeric ? "Chỉ cần nhập số, ví dụ 8. Đơn vị GB được thêm tự động. Thuộc tính đang được dùng không thể đổi giá trị hoặc xóa; hãy thêm giá trị mới." : "Mã tự sinh. Tên màu tối đa 50 ký tự. Màu đang được dùng không thể đổi sang màu khác hoặc xóa; hãy thêm màu mới.";
     public bool HasSelection => SelectedItem != null;
 
     [ObservableProperty]
@@ -104,10 +107,10 @@ public partial class SpecificationManagementViewModel : ObservableValidator
         }
 
         var item = SelectedItem;
-        report(new($"Xác nhận xóa {Kind}", $"Xóa {item.Name}?", "Không thể xóa giá trị đang được biến thể sử dụng.", "Xóa", async () => await SaveAsync(item.Id, true)));
+        report(new($"Xác nhận xóa {Kind}", $"Xóa {item.Name}?", "Không thể xóa giá trị đang được biến thể sử dụng.", "Xóa", async () => await SaveAsync(item.Id, true, item.OriginalState)));
     }
 
-    async Task SaveAsync(int id, bool delete)
+    async Task SaveAsync(int id, bool delete, string? originalState = null)
     {
         if (IsBusy)
             return;
@@ -126,11 +129,19 @@ public partial class SpecificationManagementViewModel : ObservableValidator
         IsBusy = true;
         try
         {
-            await repository.SaveSpecificationAsync(Kind, id, delete ? Value : SpecificationValidation.Normalize(Kind, Value), delete);
-            await refresh();
+            await repository.SaveSpecificationAsync(Kind, id, delete ? Value : SpecificationValidation.Normalize(Kind, Value), delete, originalState ?? SelectedItem?.OriginalState);
             SelectedItem = null;
             Value = "";
             Error = "";
+            try
+            {
+                await refresh();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                Error = "Đã lưu CSDL nhưng chưa tải lại được danh sách. Hãy mở lại trang để cập nhật.";
+            }
         }
         catch (Exception ex)
         {

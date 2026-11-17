@@ -1,11 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using LVTN_HoangHung.Validation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LVTN_HoangHung.Items;
 // Thông tin sản phẩm và số liệu tổng hợp phục vụ binding.
-public sealed partial class ProductItem : ObservableValidator
+public sealed partial class ProductItem : FormModel
 {
+    public string? OriginalState { get; set; }
     [ObservableProperty]
     int id = 0;
     [ObservableProperty]
@@ -39,10 +40,8 @@ public sealed partial class ProductItem : ObservableValidator
     [ObservableProperty]
     List<ProductImageItem> images = new();
     public string Code => $"SP{Id:000}";
-    public int Stock => Variants.Sum(v => v.Stock);
+    public long Stock => Variants.Sum(v => (long)v.Stock);
     public string StateLabel => Status == "DANG_KINH_DOANH" ? "Đang kinh doanh" : "Ngừng kinh doanh";
     public string ConfigurationLabel => Variants.Count == 0 ? "Chưa có biến thể" : $"{Variants[0].RamName} / {Variants[0].CapacityName} · {Variants[0].ColorName}" + (Variants.Count > 1 ? $" (+{Variants.Count - 1})" : "");
     public string PriceLabel => Variants.Count == 0 ? "—" : Variants.Min(v => v.Price) == Variants.Max(v => v.Price) ? $"{Variants.Min(v => v.Price):N0} đ" : $"{Variants.Min(v => v.Price):N0} – {Variants.Max(v => v.Price):N0} đ";
-
-    public void Validate() => ValidateAllProperties();
 }

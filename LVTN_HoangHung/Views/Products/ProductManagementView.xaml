@@ -1,105 +1,286 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:products="clr-namespace:LVTN_HoangHung.Views.Products" xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Products.Dialogs" mc:Ignorable="d" x:Class="LVTN_HoangHung.Views.Products.ProductManagementView" FontFamily="Inter" FontSize="12" Foreground="{StaticResource InkBrush}" Background="{StaticResource PageBrush}">
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:products="clr-namespace:LVTN_HoangHung.Views.Products"
+    xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Products.Dialogs"
+    mc:Ignorable="d"
+    x:Class="LVTN_HoangHung.Views.Products.ProductManagementView"
+    FontFamily="Inter"
+    FontSize="12"
+    Foreground="{StaticResource InkBrush}"
+    Background="{StaticResource PageBrush}">
     <!-- Danh sách sản phẩm và các lớp dialog; form mặc định ẩn. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
+                <ResourceDictionary
+                    Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="112" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="32" />
+            <RowDefinition
+                Height="112" />
+            <RowDefinition
+                Height="*" />
+            <RowDefinition
+                Height="32" />
         </Grid.RowDefinitions>
-        <Grid Margin="28,0">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Quản lý sản phẩm" FontSize="26" />
-                <TextBlock Text="Quản lý thông tin, biến thể, giá bán, tồn kho và thư viện ảnh của sản phẩm." Style="{StaticResource MutedText}" Margin="0,6,0,0" />
+        <Grid
+            Margin="28,0">
+            <StackPanel
+                VerticalAlignment="Center">
+                <TextBlock
+                    Text="Quản lý sản phẩm"
+                    FontSize="26" />
+                <TextBlock
+                    Text="Quản lý thông tin, biến thể, giá bán, tồn kho và thư viện ảnh của sản phẩm."
+                    Style="{StaticResource MutedText}"
+                    Margin="0,6,0,0" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Content="Xuất danh sách" Click="Export_Click" Style="{StaticResource ToolbarButton}" />
-                <Button Content="＋  Thêm sản phẩm" Command="{Binding AddCommand}" Style="{StaticResource PrimaryButton}" />
+            <StackPanel
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center">
+                <Button
+                    Content="Xuất danh sách"
+                    Click="Export_Click"
+                    Style="{StaticResource ToolbarButton}" />
+                <Button
+                    Content="＋  Thêm sản phẩm"
+                    Command="{Binding AddCommand}"
+                    Style="{StaticResource PrimaryButton}" />
             </StackPanel>
         </Grid>
-        <ScrollViewer behaviors:MouseWheelScrollBehavior.IsEnabled="True" CanContentScroll="False" IsEnabled="{Binding IsIdle}" Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="28,0,28,24">
-                <Border Style="{StaticResource CardBorder}">
+        <ScrollViewer
+            behaviors:MouseWheelScrollBehavior.IsEnabled="True"
+            CanContentScroll="False"
+            IsEnabled="{Binding IsIdle}"
+            Grid.Row="1"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                Margin="28,0,28,24">
+                <Border
+                    Style="{StaticResource CardBorder}">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,18">
-                            <Border DockPanel.Dock="Right" HorizontalAlignment="Right" Style="{StaticResource Chip}" Background="{StaticResource PrimarySoftBrush}">
-                                <TextBlock Text="{Binding Summary}" Foreground="{StaticResource PrimaryBrush}" />
+                        <DockPanel
+                            Margin="0,0,0,18">
+                            <Border
+                                DockPanel.Dock="Right"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource Chip}"
+                                Background="{StaticResource PrimarySoftBrush}">
+                                <TextBlock
+                                    Text="{Binding Summary}"
+                                    Foreground="{StaticResource PrimaryBrush}" />
                             </Border>
-                            <TextBlock Text="Danh sách sản phẩm" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock
+                                Text="Danh sách sản phẩm"
+                                FontSize="16"
+                                FontWeight="SemiBold" />
                         </DockPanel>
-                        <Grid Margin="0,0,0,16">
+                        <Grid
+                            Margin="0,0,0,16">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.4*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="1.1*" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition
+                                    Width="1.4*" />
+                                <ColumnDefinition
+                                    Width="*" />
+                                <ColumnDefinition
+                                    Width="*" />
+                                <ColumnDefinition
+                                    Width="1.1*" />
+                                <ColumnDefinition
+                                    Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Grid Margin="0,0,10,0">
-                                <TextBox x:Name="search" Style="{StaticResource FieldBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="12,8" ToolTip="Tìm theo mã hoặc tên sản phẩm" Height="34" Margin="0" VerticalAlignment="Top" />
-                                <TextBlock Text="Tìm theo mã, tên sản phẩm..." Foreground="{StaticResource MutedBrush}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Text, ElementName=search}" Value="">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                            <Grid
+                                Margin="0,0,10,0"
+                                Height="36"
+                                VerticalAlignment="Center">
+                                <TextBox
+                                    x:Name="search"
+                                    Style="{StaticResource SearchField}"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                                    ToolTip="Tìm theo mã hoặc tên sản phẩm"
+                                    Margin="0"
+                                    Tag="Tìm theo mã, tên sản phẩm..." />
                             </Grid>
-                            <ComboBox ItemsSource="{Binding BrandFilters}" SelectedItem="{Binding SelectedBrand, Mode=TwoWay}" Grid.Column="1" Margin="0,0,10,0" Style="{StaticResource DesignComboBox}" Height="34" VerticalAlignment="Center" />
-                            <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" Grid.Column="2" Margin="0,0,10,0" Style="{StaticResource DesignComboBox}" Height="34" VerticalAlignment="Center" />
-                            <ComboBox SelectedIndex="{Binding StatusFilterIndex, Mode=TwoWay}" Grid.Column="3" Margin="0,0,10,0" Style="{StaticResource DesignComboBox}" Height="34" VerticalAlignment="Center">
-                                <ComboBoxItem Content="Tất cả trạng thái" />
-                                <ComboBoxItem Content="Đang kinh doanh" />
-                                <ComboBoxItem Content="Ngừng kinh doanh" />
+                            <ComboBox
+                                ItemsSource="{Binding BrandFilters}"
+                                SelectedItem="{Binding SelectedBrand, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                                Grid.Column="1"
+                                Margin="0,0,10,0"
+                                Style="{StaticResource DesignComboBox}"
+                                Height="34"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                ItemsSource="{Binding CategoryFilters}"
+                                SelectedItem="{Binding SelectedCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+                                Grid.Column="2"
+                                Margin="0,0,10,0"
+                                Style="{StaticResource DesignComboBox}"
+                                Height="34"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                SelectedIndex="{Binding StatusFilterIndex, Mode=TwoWay}"
+                                Grid.Column="3"
+                                Margin="0,0,10,0"
+                                Style="{StaticResource DesignComboBox}"
+                                Height="34"
+                                VerticalAlignment="Center">
+                                <ComboBoxItem
+                                    Content="Tất cả trạng thái" />
+                                <ComboBoxItem
+                                    Content="Đang kinh doanh" />
+                                <ComboBoxItem
+                                    Content="Ngừng kinh doanh" />
                             </ComboBox>
-                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button IsEnabled="{Binding CanDisable}" Content="Ngừng kinh doanh" Command="{Binding DisableCommand}" Style="{StaticResource DangerButton}" VerticalAlignment="Center" />
-                                <Button Content="Sử dụng lại" Command="{Binding EnableCommand}" IsEnabled="{Binding CanEnable}" Style="{StaticResource ToolbarButton}" />
-                                <Button IsEnabled="{Binding HasSelection}" Content="Xóa sản phẩm" Command="{Binding DeleteProductCommand}" Style="{StaticResource DangerButton}" VerticalAlignment="Center" />
+                            <StackPanel
+                                Grid.Column="4"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                                <Button
+                                    IsEnabled="{Binding CanDisable}"
+                                    Content="Ngừng kinh doanh"
+                                    Command="{Binding DisableCommand}"
+                                    Style="{StaticResource DangerButton}"
+                                    VerticalAlignment="Center" />
+                                <Button
+                                    Content="Sử dụng lại"
+                                    Command="{Binding EnableCommand}"
+                                    IsEnabled="{Binding CanEnable}"
+                                    Style="{StaticResource ToolbarButton}" />
+                                <Button
+                                    IsEnabled="{Binding HasSelection}"
+                                    Content="Xóa sản phẩm"
+                                    Command="{Binding DeleteProductCommand}"
+                                    Style="{StaticResource DangerButton}"
+                                    VerticalAlignment="Center" />
                             </StackPanel>
                         </Grid>
-                        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
-                            <DataGrid Style="{StaticResource ProductTable}" x:Name="grid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource BorderBrush}" BorderThickness="0" Background="White" RowHeight="46" MinHeight="365" MaxHeight="420" SelectionMode="Single" MouseDoubleClick="Grid_DoubleClick" ItemsSource="{Binding VisibleProducts}" SelectedItem="{Binding SelectedProduct, Mode=TwoWay}">
+                        <Border
+                            BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            ClipToBounds="True">
+                            <DataGrid
+                                Style="{StaticResource ProductTable}"
+                                x:Name="grid"
+                                AutoGenerateColumns="False"
+                                IsReadOnly="True"
+                                CanUserAddRows="False"
+                                HeadersVisibility="Column"
+                                GridLinesVisibility="Horizontal"
+                                HorizontalGridLinesBrush="{StaticResource BorderBrush}"
+                                BorderThickness="0"
+                                Background="White"
+                                RowHeight="46"
+                                MinHeight="365"
+                                MaxHeight="420"
+                                SelectionMode="Single"
+                                MouseDoubleClick="Grid_DoubleClick"
+                                ItemsSource="{Binding VisibleProducts}"
+                                SelectedItem="{Binding SelectedProduct, Mode=TwoWay}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Mã SP" Binding="{Binding Id, StringFormat=SP{0:000}}" Width="80" />
-                                    <DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding Name}" Width="1.5*" />
-                                    <DataGridTextColumn Header="Thương hiệu" Binding="{Binding BrandName}" Width="*" />
-                                    <DataGridTextColumn Header="Danh mục" Binding="{Binding CategoryName}" Width="*" />
-                                    <DataGridTextColumn Header="Cấu hình / Biến thể" Binding="{Binding ConfigurationLabel}" Width="1.4*" />
-                                    <DataGridTextColumn Header="Giá bán" Binding="{Binding PriceLabel}" Width="160" />
-                                    <DataGridTextColumn Header="Tồn" Binding="{Binding Stock}" Width="60" />
-                                    <DataGridTemplateColumn Header="Trạng thái KD" Width="165" CellTemplate="{StaticResource ProductStatusTemplate}" />
+                                    <DataGridTextColumn
+                                        Header="Mã SP"
+                                        Binding="{Binding Id, StringFormat=SP{0:000}}"
+                                        Width="80" />
+                                    <DataGridTextColumn
+                                        Header="Tên sản phẩm"
+                                        Binding="{Binding Name}"
+                                        Width="1.5*" />
+                                    <DataGridTextColumn
+                                        Header="Thương hiệu"
+                                        Binding="{Binding BrandName}"
+                                        Width="*" />
+                                    <DataGridTextColumn
+                                        Header="Danh mục"
+                                        Binding="{Binding CategoryName}"
+                                        Width="*" />
+                                    <DataGridTextColumn
+                                        Header="Cấu hình / Biến thể"
+                                        Binding="{Binding ConfigurationLabel}"
+                                        Width="1.4*" />
+                                    <DataGridTextColumn
+                                        Header="Giá bán"
+                                        Binding="{Binding PriceLabel}"
+                                        Width="160" />
+                                    <DataGridTextColumn
+                                        Header="Tồn"
+                                        Binding="{Binding Stock}"
+                                        Width="SizeToCells"
+                                        MinWidth="110"
+                                        ElementStyle="{StaticResource QuantityCellText}"
+                                        CellStyle="{StaticResource QuantityCell}"
+                                        IsReadOnly="True" />
+                                    <DataGridTemplateColumn
+                                        Header="Trạng thái KD"
+                                        Width="165"
+                                        CellTemplate="{StaticResource ProductStatusTemplate}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Border>
-                        <DockPanel Margin="0,16,0,0">
-                            <Button DockPanel.Dock="Right" Content="Làm mới" Command="{Binding LoadCommand}" HorizontalAlignment="Right" />
-                            <TextBlock Text="{Binding Feedback}" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
+                        <DockPanel
+                            Margin="0,16,0,0">
+                            <Button
+                                DockPanel.Dock="Right"
+                                Content="Làm mới"
+                                Command="{Binding LoadCommand}"
+                                HorizontalAlignment="Right" />
+                            <TextBlock
+                                Text="{Binding Feedback}"
+                                Style="{StaticResource MutedText}"
+                                VerticalAlignment="Center" />
                         </DockPanel>
                     </StackPanel>
                 </Border>
-                <products:ProductDetailView x:Name="DetailView" Visibility="{Binding HasSelection, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+                <products:ProductDetailView
+                    x:Name="DetailView"
+                    Visibility="{Binding HasSelection, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
             </StackPanel>
         </ScrollViewer>
-        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="28,8">
-            <TextBlock Text="Hưng Shop · Quản lý sản phẩm" Style="{StaticResource MutedText}" />
+        <Border
+            Grid.Row="2"
+            Background="White"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="28,8">
+            <TextBlock
+                Text="Hưng Shop · Quản lý sản phẩm"
+                Style="{StaticResource MutedText}" />
         </Border>
-        <dialogs:VariantForm x:Name="VariantOverlay" d:Visibility="Collapsed" Grid.RowSpan="3" Panel.ZIndex="21" Visibility="{Binding IsVariantOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
-        <dialogs:AddProductForm d:Visibility="Collapsed" x:Name="AddOverlay" Grid.RowSpan="3" Panel.ZIndex="20" Visibility="{Binding IsAddOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
-        <dialogs:FeedbackDialog d:Visibility="Collapsed" x:Name="FeedbackOverlay" Grid.RowSpan="3" Panel.ZIndex="30" Visibility="Collapsed" />
-        <Grid x:Name="SpecificationOverlay" Visibility="{Binding IsSpecificationOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" Grid.RowSpan="3" Panel.ZIndex="25">
-            <dialogs:SpecificationForm DataContext="{Binding ActiveSpecification}" CloseRequested="CloseSpecification_Click" />
+        <dialogs:VariantForm
+            x:Name="VariantOverlay"
+            d:Visibility="Collapsed"
+            Grid.RowSpan="3"
+            Panel.ZIndex="21"
+            Visibility="{Binding IsVariantOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+        <dialogs:AddProductForm
+            d:Visibility="Collapsed"
+            x:Name="AddOverlay"
+            Grid.RowSpan="3"
+            Panel.ZIndex="20"
+            Visibility="{Binding IsAddOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
+        <dialogs:FeedbackDialog
+            d:Visibility="Collapsed"
+            x:Name="FeedbackOverlay"
+            Grid.RowSpan="3"
+            Panel.ZIndex="30"
+            Visibility="Collapsed" />
+        <Grid
+            x:Name="SpecificationOverlay"
+            Visibility="{Binding IsSpecificationOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+            d:Visibility="Collapsed"
+            Grid.RowSpan="3"
+            Panel.ZIndex="25">
+            <dialogs:SpecificationForm
+                DataContext="{Binding ActiveSpecification}"
+                CloseRequested="CloseSpecification_Click" />
         </Grid>
     </Grid>
 </UserControl>

@@ -1,11 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using LVTN_HoangHung.Validation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LVTN_HoangHung.Items;
 // Thông tin ảnh với đường dẫn bắt buộc theo ngữ cảnh thêm/sửa.
-public sealed partial class ProductImageItem : ObservableValidator
+public sealed partial class ProductImageItem : FormModel
 {
+    public string? OriginalState { get; set; }
     [ObservableProperty]
     int id = 0;
     [ObservableProperty]
@@ -21,8 +22,6 @@ public sealed partial class ProductImageItem : ObservableValidator
     [ObservableProperty]
     bool isCover = false;
     public string Code => $"ANH{Id:000}";
-
-    public void Validate() => ValidateAllProperties();
     [ObservableProperty]
     bool pathRequired = true;
     partial void OnDescriptionChanged(string value) => ValidateProperty(Path, nameof(Path));

@@ -1,4 +1,4 @@
-﻿using LVTN_HoangHung.Items;
+using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -18,8 +18,14 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     private const string ActiveStatus = "Đang sử dụng";
     private const string InactiveStatus = "Ngừng sử dụng";
     public ObservableCollection<CategoryItem> Categories { get; } = new();
-    public ICollectionView CategoriesView { get; }
-    public CategoryItem? EditDraft { get; private set; }
+    public ICollectionView CategoriesView
+    {
+        get;
+    }
+    public CategoryItem? EditDraft
+    {
+        get; private set;
+    }
 
     private CategoryItem? _selectedCategory;
     private string _selectedFilter = "Tất cả trạng thái";
@@ -51,21 +57,51 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     public string SelectionSummary => SelectedCategory is null ? "Chưa chọn danh mục" : $"Đã chọn: {SelectedCategory.Code} · {SelectedCategory.Name}";
     public string PaginationSummary => $"Hiển thị {CategoriesView?.Cast<object>().Count() ?? Categories.Count} trên {Categories.Count} bản ghi";
     // Thông tin kết nối và thời điểm cập nhật.
-    public string LastUpdatedSummary { get; private set; }
-    public string VersionSummary { get; }
+    public string LastUpdatedSummary
+    {
+        get; private set;
+    }
+    public string VersionSummary
+    {
+        get;
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<CategoryFeedbackRequest>? FeedbackRequested;
     public event Action? AddRequested;
     public event Action? EditRequested;
-    public IRelayCommand AddCommand { get; }
-    public IRelayCommand EditCommand { get; }
-    public IRelayCommand SaveCommand { get; }
-    public IRelayCommand CancelCommand { get; }
-    public IRelayCommand DisableCommand { get; }
-    public IRelayCommand EnableCommand { get; }
-    public IRelayCommand DeleteCommand { get; }
-    public string[] StatusFilters { get; } =
+    public IRelayCommand AddCommand
+    {
+        get;
+    }
+    public IRelayCommand EditCommand
+    {
+        get;
+    }
+    public IRelayCommand SaveCommand
+    {
+        get;
+    }
+    public IRelayCommand CancelCommand
+    {
+        get;
+    }
+    public IRelayCommand DisableCommand
+    {
+        get;
+    }
+    public IRelayCommand EnableCommand
+    {
+        get;
+    }
+    public IRelayCommand DeleteCommand
+    {
+        get;
+    }
+    public string[] StatusFilters
+    {
+        get;
+    } =
     {
         "Tất cả trạng thái",
         ActiveStatus,
@@ -313,7 +349,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
 
         await PersistAsync(async () =>
         {
-            await _repository.SaveAsync(Id(brand), name, description, status);
+            await _repository.SaveAsync(Id(brand), name, description, status, brand.OriginalState);
         }, Id(brand), "Đã lưu thay đổi vào CSDL.");
     }
 
@@ -337,9 +373,16 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     {
         if (EditDraft is not null)
             EditDraft.PropertyChanged -= EditDraft_PropertyChanged;
-        EditDraft = SelectedCategory is { } b ? new CategoryItem(b.Code, b.Name, b.Description, b.ProductCount, b.StockCount, b.Status) : null;
+        EditDraft = SelectedCategory is { } b ? new CategoryItem(b.Code, b.Name, b.Description, b.ProductCount, b.StockCount, b.Status) { OriginalState = b.OriginalState } : null;
         if (EditDraft is not null)
             EditDraft.PropertyChanged += EditDraft_PropertyChanged;
+        if (EditDraft is not null)
+        {
+            // Binding của bản cũ có thể còn validate khi UI đang bỏ lựa chọn.
+            var draftCode = EditDraft.Code;
+            EditDraft.NameExists = name => Categories.Any(x => x.Code != draftCode && string.Equals(x.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            EditDraft.Validate();
+        }
         _draftStatus = EditDraft?.Status;
         OnPropertyChanged(nameof(EditDraft));
         UpdateValidation();
@@ -373,7 +416,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         if (SelectedCategory is null)
             return;
         var brand = SelectedCategory;
-        ShowFeedback("Xác nhận ngừng sử dụng", "Danh mục sẽ được chuyển sang trạng thái Ngừng sử dụng.", "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.", "Ngừng sử dụng", () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus), Id(brand), "Đã ngừng sử dụng danh mục."));
+        ShowFeedback("Xác nhận ngừng sử dụng", "Danh mục sẽ được chuyển sang trạng thái Ngừng sử dụng.", "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.", "Ngừng sử dụng", () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus, brand.OriginalState), Id(brand), "Đã ngừng sử dụng danh mục."));
     }
 
     private void EnableCategory()
@@ -381,7 +424,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         if (SelectedCategory is null)
             return;
         var brand = SelectedCategory;
-        _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), ActiveStatus), Id(brand), "Đã sử dụng lại danh mục.");
+        _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), ActiveStatus, brand.OriginalState), Id(brand), "Đã sử dụng lại danh mục.");
     }
 
     private void DeleteCategory()
@@ -397,7 +440,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         var brand = SelectedCategory;
         ShowFeedback("Xác nhận xóa danh mục", $"Bạn có chắc muốn xóa danh mục {brand.Name} ({brand.Code})? Hành động này không thể hoàn tác.", "Danh mục không còn sản phẩm liên kết và đủ điều kiện xóa vĩnh viễn khỏi hệ thống.", "Xóa danh mục", () =>
         {
-            _ = PersistAsync(() => _repository.DeleteAsync(Id(brand)), null, "Đã xóa danh mục khỏi CSDL.");
+            _ = PersistAsync(() => _repository.DeleteAsync(Id(brand), brand.OriginalState), null, "Đã xóa danh mục khỏi CSDL.");
         });
     }
 

@@ -1,4 +1,9 @@
-﻿<Application x:Class="LVTN_HoangHung.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:LVTN_HoangHung" StartupUri="Views/Shell/MainWindow.xaml">
+﻿<Application
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:LVTN_HoangHung"
+    x:Class="LVTN_HoangHung.App"
+    StartupUri="Views/Shell/MainWindow.xaml">
     <!-- Tài nguyên dùng chung và cửa sổ khởi động. -->
     <Application.Resources>
         <ResourceDictionary>

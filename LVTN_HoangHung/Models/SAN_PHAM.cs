@@ -1,19 +1,31 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
 
 public partial class SAN_PHAM
 {
-    public int ma_sp { get; set; }
+    public int ma_sp
+    {
+        get; set;
+    }
 
-    public int ma_danh_muc { get; set; }
+    public int ma_danh_muc
+    {
+        get; set;
+    }
 
     public string ten_sp { get; set; } = null!;
 
-    public int thuong_hieu { get; set; }
+    public int thuong_hieu
+    {
+        get; set;
+    }
 
-    public string? mo_ta { get; set; }
+    public string? mo_ta
+    {
+        get; set;
+    }
 
     public string trang_thai { get; set; } = null!;
 

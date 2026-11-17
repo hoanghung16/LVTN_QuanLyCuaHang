@@ -1,6 +1,15 @@
-<UserControl x:Class="LVTN_HoangHung.Views.Overview.DashboardView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="{StaticResource PageBrush}">
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Overview.DashboardView"
+    Background="{StaticResource PageBrush}">
     <!-- Bố cục trang tổng quan. -->
-    <ScrollViewer behaviors:MouseWheelScrollBehavior.IsEnabled="True" CanContentScroll="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer
+        behaviors:MouseWheelScrollBehavior.IsEnabled="True"
+        CanContentScroll="False"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,26,28,32">
             <Grid Margin="0,0,0,26">
                 <Grid.RowDefinitions>
@@ -8,9 +17,19 @@
                     <RowDefinition />
                 </Grid.RowDefinitions>
                 <TextBlock Text="Trang tổng quan" FontSize="28" />
-                <TextBlock Grid.Row="1" Text="Theo dõi hoạt động cửa hàng Hoàng Hưng hôm nay · Dữ liệu minh họa ngày 26/10/2026." Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+                <TextBlock
+                    Grid.Row="1"
+                    Text="Theo dõi hoạt động cửa hàng Hoàng Hưng hôm nay · Dữ liệu minh họa ngày 26/10/2026."
+                    Style="{StaticResource MutedText}"
+                    Margin="0,8,0,0" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                    <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Background="White" Padding="14,9" Margin="0,0,12,0">
+                    <Border
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Background="White"
+                        Padding="14,9"
+                        Margin="0,0,12,0">
                         <TextBlock Text="Hôm nay · 26/10/2026" />
                     </Border>
                 </StackPanel>
@@ -19,29 +38,57 @@
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0">
                     <StackPanel>
                         <TextBlock Text="Doanh thu hôm nay" Style="{StaticResource SmallCaps}" />
-                        <TextBlock Text="82.480.000 ₫" FontSize="24" FontWeight="SemiBold" Margin="0,11,0,2" />
-                        <TextBlock Text="Giảm 28,2% so với hôm qua" Foreground="{StaticResource SuccessBrush}" FontSize="11" />
+                        <TextBlock
+                            Text="82.480.000 ₫"
+                            FontSize="24"
+                            FontWeight="SemiBold"
+                            Margin="0,11,0,2" />
+                        <TextBlock
+                            Text="Giảm 28,2% so với hôm qua"
+                            Foreground="{StaticResource SuccessBrush}"
+                            FontSize="11" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="8,0">
                     <StackPanel>
                         <TextBlock Text="Hóa đơn hoàn tất" Style="{StaticResource SmallCaps}" />
-                        <TextBlock Text="8 hóa đơn" FontSize="24" FontWeight="SemiBold" Margin="0,11,0,2" />
-                        <TextBlock Text="Giá trị trung bình 10.310.000 ₫" Foreground="{StaticResource SuccessBrush}" FontSize="11" />
+                        <TextBlock
+                            Text="8 hóa đơn"
+                            FontSize="24"
+                            FontWeight="SemiBold"
+                            Margin="0,11,0,2" />
+                        <TextBlock
+                            Text="Giá trị trung bình 10.310.000 ₫"
+                            Foreground="{StaticResource SuccessBrush}"
+                            FontSize="11" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="8,0">
                     <StackPanel>
                         <TextBlock Text="Sản phẩm tồn kho" Style="{StaticResource SmallCaps}" />
-                        <TextBlock Text="124 sản phẩm" FontSize="24" FontWeight="SemiBold" Margin="0,11,0,2" />
-                        <TextBlock Text="24 mã hàng · 86 điện thoại" Style="{StaticResource MutedText}" FontSize="11" />
+                        <TextBlock
+                            Text="124 sản phẩm"
+                            FontSize="24"
+                            FontWeight="SemiBold"
+                            Margin="0,11,0,2" />
+                        <TextBlock
+                            Text="24 mã hàng · 86 điện thoại"
+                            Style="{StaticResource MutedText}"
+                            FontSize="11" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource CardBorder}" Margin="8,0,0,0">
                     <StackPanel>
                         <TextBlock Text="Cần chú ý" Style="{StaticResource SmallCaps}" />
-                        <TextBlock Text="3 sắp hết hàng" FontSize="24" FontWeight="SemiBold" Margin="0,11,0,2" />
-                        <TextBlock Text="2 phiếu bảo hành đang xử lý" Foreground="{StaticResource WarningBrush}" FontSize="11" />
+                        <TextBlock
+                            Text="3 sắp hết hàng"
+                            FontSize="24"
+                            FontWeight="SemiBold"
+                            Margin="0,11,0,2" />
+                        <TextBlock
+                            Text="2 phiếu bảo hành đang xử lý"
+                            Foreground="{StaticResource WarningBrush}"
+                            FontSize="11" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -50,7 +97,11 @@
                     <ColumnDefinition Width="2.2*" />
                     <ColumnDefinition Width="1*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,9,0" Height="318">
+                <Border
+                    Grid.Column="0"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0,0,9,0"
+                    Height="318">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -59,10 +110,21 @@
                         </Grid.RowDefinitions>
                         <Grid>
                             <StackPanel>
-                                <TextBlock Text="Tình hình doanh thu" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="7 ngày gần nhất · 20/10 – 26/10/2026" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                                <TextBlock
+                                    Text="Tình hình doanh thu"
+                                    FontSize="16"
+                                    FontWeight="SemiBold" />
+                                <TextBlock
+                                    Text="7 ngày gần nhất · 20/10 – 26/10/2026"
+                                    Style="{StaticResource MutedText}"
+                                    Margin="0,4,0,0" />
                             </StackPanel>
-                            <TextBlock Text="586.790.000 ₫" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="586.790.000 ₫"
+                                FontSize="18"
+                                FontWeight="SemiBold"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center" />
                         </Grid>
                         <Grid Grid.Row="1" Margin="0,16,0,0">
                             <Grid.RowDefinitions>
@@ -72,114 +134,243 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <Border Grid.Row="0" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1" />
-                            <Border Grid.Row="1" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1" />
-                            <Border Grid.Row="2" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1" />
-                            <Border Grid.Row="3" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1" />
-                            <UniformGrid Columns="7" Grid.RowSpan="5" Margin="18,0,0,0">
+                            <Border
+                                Grid.Row="0"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1" />
+                            <Border
+                                Grid.Row="1"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1" />
+                            <Border
+                                Grid.Row="2"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1" />
+                            <Border
+                                Grid.Row="3"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1" />
+                            <UniformGrid
+                                Columns="7"
+                                Grid.RowSpan="5"
+                                Margin="18,0,0,0">
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="61.7857*" />
                                         <RowDefinition Height="38.2143*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#BDCBFF" CornerRadius="3,3,0,0" ToolTip="20/10: 53.5 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#BDCBFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="20/10: 53.5 triệu đồng" />
                                 </Grid>
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="47.2857*" />
                                         <RowDefinition Height="52.7143*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#BDCBFF" CornerRadius="3,3,0,0" ToolTip="21/10: 73.8 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#BDCBFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="21/10: 73.8 triệu đồng" />
                                 </Grid>
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="54.8571*" />
                                         <RowDefinition Height="45.1429*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#BDCBFF" CornerRadius="3,3,0,0" ToolTip="22/10: 63.2 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#BDCBFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="22/10: 63.2 triệu đồng" />
                                 </Grid>
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="35.7857*" />
                                         <RowDefinition Height="64.2143*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#BDCBFF" CornerRadius="3,3,0,0" ToolTip="23/10: 89.9 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#BDCBFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="23/10: 89.9 triệu đồng" />
                                 </Grid>
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="28.7857*" />
                                         <RowDefinition Height="71.2143*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#BDCBFF" CornerRadius="3,3,0,0" ToolTip="24/10: 99.7 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#BDCBFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="24/10: 99.7 triệu đồng" />
                                 </Grid>
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="11.2786*" />
                                         <RowDefinition Height="88.7214*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#BDCBFF" CornerRadius="3,3,0,0" ToolTip="25/10: 124.21 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#BDCBFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="25/10: 124.21 triệu đồng" />
                                 </Grid>
                                 <Grid Margin="0,0,18,0">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="41.0857*" />
                                         <RowDefinition Height="58.9143*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="1" Background="#315BFF" CornerRadius="3,3,0,0" ToolTip="26/10: 82.48 triệu đồng" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Background="#315BFF"
+                                        CornerRadius="3,3,0,0"
+                                        ToolTip="26/10: 82.48 triệu đồng" />
                                 </Grid>
                             </UniformGrid>
                         </Grid>
-                        <UniformGrid Grid.Row="2" Columns="7" Margin="18,7,0,0">
-                            <TextBlock Text="20/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
-                            <TextBlock Text="21/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
-                            <TextBlock Text="22/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
-                            <TextBlock Text="23/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
-                            <TextBlock Text="24/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
-                            <TextBlock Text="25/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
-                            <TextBlock Text="26/10" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,18,0" />
+                        <UniformGrid
+                            Grid.Row="2"
+                            Columns="7"
+                            Margin="18,7,0,0">
+                            <TextBlock
+                                Text="20/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
+                            <TextBlock
+                                Text="21/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
+                            <TextBlock
+                                Text="22/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
+                            <TextBlock
+                                Text="23/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
+                            <TextBlock
+                                Text="24/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
+                            <TextBlock
+                                Text="25/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
+                            <TextBlock
+                                Text="26/10"
+                                Style="{StaticResource MutedText}"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,18,0" />
                         </UniformGrid>
                     </Grid>
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="9,0,0,0" Height="318">
+                <Border
+                    Grid.Column="1"
+                    Style="{StaticResource CardBorder}"
+                    Margin="9,0,0,0"
+                    Height="318">
                     <StackPanel>
                         <Grid>
                             <StackPanel>
-                                <TextBlock Text="Cảnh báo tồn kho" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="Ngưỡng cảnh báo: dưới 5 sản phẩm" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+                                <TextBlock
+                                    Text="Cảnh báo tồn kho"
+                                    FontSize="16"
+                                    FontWeight="SemiBold" />
+                                <TextBlock
+                                    Text="Ngưỡng cảnh báo: dưới 5 sản phẩm"
+                                    Style="{StaticResource MutedText}"
+                                    Margin="0,4,0,0" />
                             </StackPanel>
-                            <Border Background="#FFF3E6" CornerRadius="12" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                <TextBlock Text="3 mặt hàng" Foreground="{StaticResource WarningBrush}" FontSize="10" />
+                            <Border
+                                Background="#FFF3E6"
+                                CornerRadius="12"
+                                Padding="8,3"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top">
+                                <TextBlock
+                                    Text="3 mặt hàng"
+                                    Foreground="{StaticResource WarningBrush}"
+                                    FontSize="10" />
                             </Border>
                         </Grid>
                         <StackPanel Margin="0,22,0,0">
-                            <Border Padding="0,10" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1">
+                            <Border
+                                Padding="0,10"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1">
                                 <Grid>
                                     <StackPanel>
                                         <TextBlock Text="iPhone 15 Pro 256GB" FontWeight="SemiBold" />
-                                        <TextBlock Text="SP003 · Titan tự nhiên" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        <TextBlock
+                                            Text="SP003 · Titan tự nhiên"
+                                            Style="{StaticResource MutedText}"
+                                            Margin="0,3,0,0" />
                                     </StackPanel>
-                                    <TextBlock Text="Còn 3" Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock
+                                        Text="Còn 3"
+                                        Foreground="{StaticResource WarningBrush}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
-                            <Border Padding="0,10" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1">
+                            <Border
+                                Padding="0,10"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1">
                                 <Grid>
                                     <StackPanel>
                                         <TextBlock Text="OPPO Reno12 F 256GB" FontWeight="SemiBold" />
-                                        <TextBlock Text="SP006 · Xanh lá" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        <TextBlock
+                                            Text="SP006 · Xanh lá"
+                                            Style="{StaticResource MutedText}"
+                                            Margin="0,3,0,0" />
                                     </StackPanel>
-                                    <TextBlock Text="Còn 2" Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock
+                                        Text="Còn 2"
+                                        Foreground="{StaticResource WarningBrush}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
-                            <Border Padding="0,10" BorderBrush="#EEF1F5" BorderThickness="0,0,0,1">
+                            <Border
+                                Padding="0,10"
+                                BorderBrush="#EEF1F5"
+                                BorderThickness="0,0,0,1">
                                 <Grid>
                                     <StackPanel>
                                         <TextBlock Text="Samsung Galaxy A55 128GB" FontWeight="SemiBold" />
-                                        <TextBlock Text="SP007 · Xanh đậm" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                                        <TextBlock
+                                            Text="SP007 · Xanh đậm"
+                                            Style="{StaticResource MutedText}"
+                                            Margin="0,3,0,0" />
                                     </StackPanel>
-                                    <TextBlock Text="Còn 4" Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock
+                                        Text="Còn 4"
+                                        Foreground="{StaticResource WarningBrush}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </StackPanel>
-                        <Button Content="Tạo phiếu nhập hàng" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="{StaticResource PrimaryBrush}" Padding="0" Margin="0,18,0,0" />
+                        <Button
+                            Content="Tạo phiếu nhập hàng"
+                            HorizontalAlignment="Left"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="{StaticResource PrimaryBrush}"
+                            Padding="0"
+                            Margin="0,18,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
@@ -188,11 +379,24 @@
                     <ColumnDefinition Width="2.2*" />
                     <ColumnDefinition Width="1*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,9,0" Height="264">
+                <Border
+                    Grid.Column="0"
+                    Style="{StaticResource CardBorder}"
+                    Margin="0,0,9,0"
+                    Height="264">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="Hóa đơn gần đây" FontSize="16" FontWeight="SemiBold" />
-                            <Button Content="Xem tất cả →" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Foreground="{StaticResource PrimaryBrush}" Padding="0" />
+                            <TextBlock
+                                Text="Hóa đơn gần đây"
+                                FontSize="16"
+                                FontWeight="SemiBold" />
+                            <Button
+                                Content="Xem tất cả →"
+                                HorizontalAlignment="Right"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Foreground="{StaticResource PrimaryBrush}"
+                                Padding="0" />
                         </Grid>
                         <Grid Margin="0,18,0,0">
                             <Grid.RowDefinitions>
@@ -208,38 +412,139 @@
                                 <ColumnDefinition Width="1.2*" />
                                 <ColumnDefinition Width="1.1*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Row="0" Text="Mã hóa đơn" Style="{StaticResource SmallCaps}" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Khách hàng" Style="{StaticResource SmallCaps}" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="Thời gian" Style="{StaticResource SmallCaps}" />
-                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Tổng tiền" Style="{StaticResource SmallCaps}" />
-                            <TextBlock Grid.Row="0" Grid.Column="4" Text="Trạng thái" Style="{StaticResource SmallCaps}" />
-                            <TextBlock Grid.Row="1" Text="HD261026-008" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Nguyễn Minh Tuấn" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="1" Grid.Column="2" Text="14:20" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="1" Grid.Column="3" Text="17.980.000 ₫" VerticalAlignment="Center" />
-                            <Border Grid.Row="1" Grid.Column="4" Background="#E6F6EF" CornerRadius="12" Padding="8,3" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                <TextBlock Text="Đã thanh toán" Foreground="{StaticResource SuccessBrush}" FontSize="10" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Text="Mã hóa đơn"
+                                Style="{StaticResource SmallCaps}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Text="Khách hàng"
+                                Style="{StaticResource SmallCaps}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="2"
+                                Text="Thời gian"
+                                Style="{StaticResource SmallCaps}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="3"
+                                Text="Tổng tiền"
+                                Style="{StaticResource SmallCaps}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="4"
+                                Text="Trạng thái"
+                                Style="{StaticResource SmallCaps}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Text="HD261026-008"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Text="Nguyễn Minh Tuấn"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="2"
+                                Text="14:20"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="3"
+                                Text="17.980.000 ₫"
+                                VerticalAlignment="Center" />
+                            <Border
+                                Grid.Row="1"
+                                Grid.Column="4"
+                                Background="#E6F6EF"
+                                CornerRadius="12"
+                                Padding="8,3"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Left">
+                                <TextBlock
+                                    Text="Đã thanh toán"
+                                    Foreground="{StaticResource SuccessBrush}"
+                                    FontSize="10" />
                             </Border>
-                            <TextBlock Grid.Row="2" Text="HD261026-007" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="Trần Thị Hương" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="13:45" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="2" Grid.Column="3" Text="8.990.000 ₫" VerticalAlignment="Center" />
-                            <Border Grid.Row="2" Grid.Column="4" Background="#FFF3E6" CornerRadius="12" Padding="8,3" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                <TextBlock Text="Đã thanh toán" Foreground="{StaticResource WarningBrush}" FontSize="10" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Text="HD261026-007"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Text="Trần Thị Hương"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="2"
+                                Text="13:45"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="3"
+                                Text="8.990.000 ₫"
+                                VerticalAlignment="Center" />
+                            <Border
+                                Grid.Row="2"
+                                Grid.Column="4"
+                                Background="#FFF3E6"
+                                CornerRadius="12"
+                                Padding="8,3"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Left">
+                                <TextBlock
+                                    Text="Đã thanh toán"
+                                    Foreground="{StaticResource WarningBrush}"
+                                    FontSize="10" />
                             </Border>
-                            <TextBlock Grid.Row="3" Text="HD261026-006" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Lê Hoàng Nam" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="3" Grid.Column="2" Text="11:30" VerticalAlignment="Center" />
-                            <TextBlock Grid.Row="3" Grid.Column="3" Text="12.490.000 ₫" VerticalAlignment="Center" />
-                            <Border Grid.Row="3" Grid.Column="4" Background="#E9EEFF" CornerRadius="12" Padding="8,3" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                <TextBlock Text="Đã thanh toán" Foreground="{StaticResource PrimaryBrush}" FontSize="10" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Text="HD261026-006"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Text="Lê Hoàng Nam"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="2"
+                                Text="11:30"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="3"
+                                Text="12.490.000 ₫"
+                                VerticalAlignment="Center" />
+                            <Border
+                                Grid.Row="3"
+                                Grid.Column="4"
+                                Background="#E9EEFF"
+                                CornerRadius="12"
+                                Padding="8,3"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Left">
+                                <TextBlock
+                                    Text="Đã thanh toán"
+                                    Foreground="{StaticResource PrimaryBrush}"
+                                    FontSize="10" />
                             </Border>
                         </Grid>
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="9,0,0,0" Height="264">
+                <Border
+                    Grid.Column="1"
+                    Style="{StaticResource CardBorder}"
+                    Margin="9,0,0,0"
+                    Height="264">
                     <StackPanel>
-                        <TextBlock Text="Tóm tắt vận hành" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock
+                            Text="Tóm tắt vận hành"
+                            FontSize="16"
+                            FontWeight="SemiBold" />
                         <Grid Margin="0,22,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="34" />
@@ -247,14 +552,44 @@
                                 <RowDefinition Height="34" />
                                 <RowDefinition Height="52" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="Phiếu nhập chờ xác nhận" Style="{StaticResource MutedText}" />
-                            <TextBlock Grid.Row="0" Text="1 phiếu" HorizontalAlignment="Right" FontWeight="SemiBold" />
-                            <TextBlock Grid.Row="1" Text="Bảo hành đang xử lý" Style="{StaticResource MutedText}" />
-                            <TextBlock Grid.Row="1" Text="2 phiếu" HorizontalAlignment="Right" FontWeight="SemiBold" />
-                            <TextBlock Grid.Row="2" Text="Ngưỡng cảnh báo: dưới 5 sản phẩm" Style="{StaticResource MutedText}" />
-                            <TextBlock Grid.Row="2" Text="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" />
-                            <Border Grid.Row="3" Background="#FFF8EC" CornerRadius="6" Padding="10" Margin="0,10,0,0">
-                                <TextBlock Text="Có 1 thiết bị bảo hành dự kiến trả hôm nay." Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Text="Phiếu nhập chờ xác nhận"
+                                Style="{StaticResource MutedText}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Text="1 phiếu"
+                                HorizontalAlignment="Right"
+                                FontWeight="SemiBold" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Text="Bảo hành đang xử lý"
+                                Style="{StaticResource MutedText}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Text="2 phiếu"
+                                HorizontalAlignment="Right"
+                                FontWeight="SemiBold" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Text="Ngưỡng cảnh báo: dưới 5 sản phẩm"
+                                Style="{StaticResource MutedText}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Text="3"
+                                HorizontalAlignment="Right"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource WarningBrush}" />
+                            <Border
+                                Grid.Row="3"
+                                Background="#FFF8EC"
+                                CornerRadius="6"
+                                Padding="10"
+                                Margin="0,10,0,0">
+                                <TextBlock
+                                    Text="Có 1 thiết bị bảo hành dự kiến trả hôm nay."
+                                    Foreground="{StaticResource WarningBrush}"
+                                    TextWrapping="Wrap" />
                             </Border>
                         </Grid>
                     </StackPanel>

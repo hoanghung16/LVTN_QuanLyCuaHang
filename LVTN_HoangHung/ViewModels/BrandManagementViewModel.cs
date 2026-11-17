@@ -1,4 +1,4 @@
-﻿using LVTN_HoangHung.Items;
+using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -18,8 +18,14 @@ public class BrandManagementViewModel : INotifyPropertyChanged
     private const string ActiveStatus = "Đang sử dụng";
     private const string InactiveStatus = "Ngừng sử dụng";
     public ObservableCollection<BrandItem> Brands { get; } = new();
-    public ICollectionView BrandsView { get; }
-    public BrandItem? EditDraft { get; private set; }
+    public ICollectionView BrandsView
+    {
+        get;
+    }
+    public BrandItem? EditDraft
+    {
+        get; private set;
+    }
 
     private BrandItem? _selectedBrand;
     private string _selectedFilter = "Tất cả trạng thái";
@@ -51,21 +57,51 @@ public class BrandManagementViewModel : INotifyPropertyChanged
     public string SelectionSummary => SelectedBrand is null ? "Chưa chọn thương hiệu" : $"Đã chọn: {SelectedBrand.Code} · {SelectedBrand.Name}";
     public string PaginationSummary => $"Hiển thị {BrandsView?.Cast<object>().Count() ?? Brands.Count} trên {Brands.Count} bản ghi";
     // Thông tin kết nối và thời điểm cập nhật.
-    public string LastUpdatedSummary { get; private set; }
-    public string VersionSummary { get; }
+    public string LastUpdatedSummary
+    {
+        get; private set;
+    }
+    public string VersionSummary
+    {
+        get;
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<BrandFeedbackRequest>? FeedbackRequested;
     public event Action? AddRequested;
     public event Action? EditRequested;
-    public IRelayCommand AddCommand { get; }
-    public IRelayCommand EditCommand { get; }
-    public IRelayCommand SaveCommand { get; }
-    public IRelayCommand CancelCommand { get; }
-    public IRelayCommand DisableCommand { get; }
-    public IRelayCommand EnableCommand { get; }
-    public IRelayCommand DeleteCommand { get; }
-    public string[] StatusFilters { get; } =
+    public IRelayCommand AddCommand
+    {
+        get;
+    }
+    public IRelayCommand EditCommand
+    {
+        get;
+    }
+    public IRelayCommand SaveCommand
+    {
+        get;
+    }
+    public IRelayCommand CancelCommand
+    {
+        get;
+    }
+    public IRelayCommand DisableCommand
+    {
+        get;
+    }
+    public IRelayCommand EnableCommand
+    {
+        get;
+    }
+    public IRelayCommand DeleteCommand
+    {
+        get;
+    }
+    public string[] StatusFilters
+    {
+        get;
+    } =
     {
         "Tất cả trạng thái",
         ActiveStatus,
@@ -316,7 +352,7 @@ public class BrandManagementViewModel : INotifyPropertyChanged
 
         await PersistAsync(async () =>
         {
-            await _repository.SaveAsync(Id(brand), name, description, status);
+            await _repository.SaveAsync(Id(brand), name, description, status, brand.OriginalState);
         }, Id(brand), "Đã lưu thay đổi vào CSDL.");
     }
 
@@ -341,9 +377,16 @@ public class BrandManagementViewModel : INotifyPropertyChanged
     {
         if (EditDraft is not null)
             EditDraft.PropertyChanged -= EditDraft_PropertyChanged;
-        EditDraft = SelectedBrand is { } b ? new BrandItem(b.Code, b.Name, b.Description, b.ProductCount, b.StockCount, b.Status) : null;
+        EditDraft = SelectedBrand is { } b ? new BrandItem(b.Code, b.Name, b.Description, b.ProductCount, b.StockCount, b.Status) { OriginalState = b.OriginalState } : null;
         if (EditDraft is not null)
             EditDraft.PropertyChanged += EditDraft_PropertyChanged;
+        if (EditDraft is not null)
+        {
+            // Callback giữ mã của bản nhập, không đọc EditDraft sau khi Hủy.
+            var draftCode = EditDraft.Code;
+            EditDraft.NameExists = name => Brands.Any(x => x.Code != draftCode && string.Equals(x.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase));
+            EditDraft.Validate();
+        }
         _draftStatus = EditDraft?.Status;
         OnPropertyChanged(nameof(EditDraft));
         UpdateValidation();
@@ -378,7 +421,7 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         if (SelectedBrand is null)
             return;
         var brand = SelectedBrand;
-        ShowFeedback("Xác nhận ngừng sử dụng", "Thương hiệu sẽ được chuyển sang trạng thái Ngừng sử dụng.", "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.", "Ngừng sử dụng", () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus), Id(brand), "Đã ngừng sử dụng thương hiệu."));
+        ShowFeedback("Xác nhận ngừng sử dụng", "Thương hiệu sẽ được chuyển sang trạng thái Ngừng sử dụng.", "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.", "Ngừng sử dụng", () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus, brand.OriginalState), Id(brand), "Đã ngừng sử dụng thương hiệu."));
     }
 
     private void EnableBrand()
@@ -386,7 +429,7 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         if (SelectedBrand is null)
             return;
         var brand = SelectedBrand;
-        _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), ActiveStatus), Id(brand), "Đã sử dụng lại thương hiệu.");
+        _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), ActiveStatus, brand.OriginalState), Id(brand), "Đã sử dụng lại thương hiệu.");
     }
 
     private void DeleteBrand()
@@ -402,7 +445,7 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         var brand = SelectedBrand;
         ShowFeedback("Xác nhận xóa thương hiệu", $"Bạn có chắc muốn xóa thương hiệu {brand.Name} ({brand.Code})? Hành động này không thể hoàn tác.", "Thương hiệu không còn sản phẩm liên kết và đủ điều kiện xóa vĩnh viễn khỏi hệ thống.", "Xóa thương hiệu", () =>
         {
-            _ = PersistAsync(() => _repository.DeleteAsync(Id(brand)), null, "Đã xóa thương hiệu khỏi CSDL.");
+            _ = PersistAsync(() => _repository.DeleteAsync(Id(brand), brand.OriginalState), null, "Đã xóa thương hiệu khỏi CSDL.");
         });
     }
 

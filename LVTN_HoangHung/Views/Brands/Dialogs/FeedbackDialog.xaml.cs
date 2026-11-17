@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -7,7 +7,10 @@ namespace LVTN_HoangHung.Views.Brands.Dialogs;
 public partial class FeedbackDialog : UserControl
 {
     public FeedbackDialog() => InitializeComponent();
-    public Action? CancelAction { get; set; }
+    public Action? CancelAction
+    {
+        get; set;
+    }
 
     private Action? _feedbackAction;
     private IInputElement? _feedbackFocus;
@@ -17,7 +20,9 @@ public partial class FeedbackDialog : UserControl
         CancelAction = null;
         _feedbackAction = action;
         FeedbackTitle.Text = title;
-        FeedbackMessage.Text = message;
+        LVTN_HoangHung.Views.Common.Behaviors.ConfirmationText.SetIsConfirmation(FeedbackMessage, action != null);
+        LVTN_HoangHung.Views.Common.Behaviors.ConfirmationText.SetAction(FeedbackMessage, confirm);
+        LVTN_HoangHung.Views.Common.Behaviors.ConfirmationText.SetMessage(FeedbackMessage, message);
         FeedbackDetail.Text = detail;
         FeedbackConfirm.Content = confirm;
         FeedbackCancel.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;

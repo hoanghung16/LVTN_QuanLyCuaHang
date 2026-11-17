@@ -1,65 +1,48 @@
-﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using LVTN_HoangHung.Validation;
 
 namespace LVTN_HoangHung.Items;
-// Dữ liệu thương hiệu dùng để hiển thị và chỉnh sửa trên giao diện.
-public sealed class BrandItem : INotifyPropertyChanged
-{
-    public string Code { get; }
 
-    private string _name = "";
+public sealed class BrandItem : FormModel
+{
+    public string? OriginalState { get; set; }
+    public string Code { get; }
+    public int ProductCount { get; }
+    public long StockCount { get; }
+    public string ProductSummary => $"{ProductCount} sản phẩm";
+    public Func<string, bool>? NameExists { get; set; }
+
+    private string name;
+    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.Field))]
     public string Name
     {
-        get => _name;
-        set
-        {
-            value ??= "";
-            if (_name == value)
-                return;
-            _name = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
-        }
+        get => name;
+        set => SetProperty(ref name, value ?? "", true);
     }
 
-    private string _description = "";
+    private string description;
+    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.Field))]
     public string Description
     {
-        get => _description;
-        set
-        {
-            value ??= "";
-            if (_description == value)
-                return;
-            _description = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Description)));
-        }
+        get => description;
+        set => SetProperty(ref description, value ?? "", true);
     }
 
-    public int ProductCount { get; }
-    public int StockCount { get; }
-
-    private string _status;
+    private string status;
+    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.Field))]
     public string Status
     {
-        get => _status;
-        set
-        {
-            if (_status == value)
-                return;
-            _status = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
-        }
+        get => status;
+        set => SetProperty(ref status, value ?? "", true);
     }
 
-    public string ProductSummary => $"{ProductCount} sản phẩm";
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-    public BrandItem(string code, string name, string description, int productCount, int stockCount, string status)
+    public BrandItem(string code, string name, string description, int productCount, long stockCount, string status)
     {
         Code = code;
-        Name = name;
-        Description = description;
+        this.name = name;
+        this.description = description;
+        this.status = status;
         ProductCount = productCount;
         StockCount = stockCount;
-        _status = status;
     }
 }

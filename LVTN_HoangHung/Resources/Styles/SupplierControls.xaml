@@ -1,0 +1,281 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:LVTN_HoangHung.Views.Common.Converters">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary
+            Source="/LVTN_HoangHung;component/Resources/Styles/CategoryControls.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+    <BooleanToVisibilityConverter
+        x:Key="Visible" />
+    <Style
+        x:Key="Heading"
+        TargetType="TextBlock">
+        <Setter
+            Property="FontSize"
+            Value="17" />
+        <Setter
+            Property="FontWeight"
+            Value="SemiBold" />
+        <Setter
+            Property="Margin"
+            Value="0,0,0,5" />
+    </Style>
+    <Style
+        x:Key="Label"
+        TargetType="TextBlock"
+        BasedOn="{StaticResource MutedText}">
+        <Setter
+            Property="Margin"
+            Value="0,14,0,7" />
+    </Style>
+    <Style
+        x:Key="Input"
+        TargetType="TextBox"
+        BasedOn="{StaticResource FieldBox}">
+        <Setter
+            Property="Validation.ErrorTemplate"
+            Value="{x:Null}" />
+        <Setter
+            Property="ToolTip"
+            Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+        <Setter
+            Property="Margin"
+            Value="0" />
+        <Setter
+            Property="MinHeight"
+            Value="36" />
+        <Setter
+            Property="VerticalContentAlignment"
+            Value="Center" />
+    </Style>
+    <Style
+        x:Key="ContactInput"
+        TargetType="TextBox"
+        BasedOn="{StaticResource Input}">
+        <Setter
+            Property="IsReadOnly"
+            Value="{Binding IsFormReadOnly}" />
+    </Style>
+    <Style
+        TargetType="DataGrid">
+        <Setter
+            Property="AutoGenerateColumns"
+            Value="False" />
+        <Setter
+            Property="IsReadOnly"
+            Value="True" />
+        <Setter
+            Property="CanUserAddRows"
+            Value="False" />
+        <Setter
+            Property="CanUserDeleteRows"
+            Value="False" />
+        <Setter
+            Property="CanUserReorderColumns"
+            Value="False" />
+        <Setter
+            Property="SelectionMode"
+            Value="Single" />
+        <Setter
+            Property="SelectionUnit"
+            Value="FullRow" />
+        <Setter
+            Property="HeadersVisibility"
+            Value="Column" />
+        <Setter
+            Property="GridLinesVisibility"
+            Value="Horizontal" />
+        <Setter
+            Property="HorizontalGridLinesBrush"
+            Value="{StaticResource BorderBrush}" />
+        <Setter
+            Property="BorderBrush"
+            Value="{StaticResource BorderBrush}" />
+        <Setter
+            Property="BorderThickness"
+            Value="1" />
+        <Setter
+            Property="Background"
+            Value="White" />
+        <Setter
+            Property="RowBackground"
+            Value="White" />
+        <Setter
+            Property="EnableRowVirtualization"
+            Value="True" />
+        <Setter
+            Property="EnableColumnVirtualization"
+            Value="True" />
+        <Setter
+            Property="RowHeaderWidth"
+            Value="0" />
+        <Setter
+            Property="MinRowHeight"
+            Value="64" />
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style
+        TargetType="DataGridColumnHeader">
+        <Setter
+            Property="Background"
+            Value="#F4F6FA" />
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource MutedBrush}" />
+        <Setter
+            Property="Padding"
+            Value="10,13" />
+        <Setter
+            Property="BorderThickness"
+            Value="0,0,0,1" />
+        <Setter
+            Property="BorderBrush"
+            Value="{StaticResource BorderBrush}" />
+    </Style>
+    <Style
+        TargetType="DataGridCell">
+        <Setter
+            Property="BorderThickness"
+            Value="0" />
+        <Setter
+            Property="Padding"
+            Value="10,8" />
+        <Setter
+            Property="VerticalContentAlignment"
+            Value="Center" />
+        <Setter
+            Property="Template">
+            <Setter.Value>
+                <ControlTemplate
+                    TargetType="DataGridCell">
+                    <Border
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}">
+                        <ContentPresenter
+                            VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger
+                Property="IsSelected"
+                Value="True">
+                <Setter
+                    Property="Background"
+                    Value="#E9EEFF" />
+                <Setter
+                    Property="Foreground"
+                    Value="{StaticResource InkBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="SupplierBadge"
+        TargetType="Border"
+        BasedOn="{StaticResource StatusBadge}">
+        <Setter
+            Property="HorizontalAlignment"
+            Value="Left" />
+    </Style>
+    <Style
+        x:Key="SupplierStatusText"
+        TargetType="TextBlock"
+        BasedOn="{StaticResource StatusText}"></Style>
+    <Style
+        x:Key="ReceiptMoney"
+        TargetType="TextBlock">
+        <Setter
+            Property="HorizontalAlignment"
+            Value="Right" />
+        <Setter
+            Property="VerticalAlignment"
+            Value="Center" />
+        <Setter
+            Property="TextWrapping"
+            Value="Wrap" />
+        <Setter
+            Property="TextAlignment"
+            Value="Right" />
+    </Style>
+    <Style
+        x:Key="ReceiptDateText"
+        TargetType="TextBlock">
+        <Setter
+            Property="HorizontalAlignment"
+            Value="Center" />
+        <Setter
+            Property="VerticalAlignment"
+            Value="Center" />
+    </Style>
+    <Style
+        x:Key="ReceiptMoneyHeader"
+        TargetType="DataGridColumnHeader"
+        BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter
+            Property="HorizontalContentAlignment"
+            Value="Right" />
+    </Style>
+    <Style
+        x:Key="ReceiptCenterHeader"
+        TargetType="DataGridColumnHeader"
+        BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter
+            Property="HorizontalContentAlignment"
+            Value="Center" />
+    </Style>
+    <Style
+        x:Key="SupplierReceiptBadge"
+        TargetType="Border"
+        BasedOn="{StaticResource Chip}">
+        <Setter
+            Property="Background"
+            Value="{StaticResource PageBrush}" />
+        <Setter
+            Property="HorizontalAlignment"
+            Value="Left" />
+        <Style.Triggers>
+            <DataTrigger
+                Binding="{Binding Status}"
+                Value="Đã xác nhận">
+                <Setter
+                    Property="Background"
+                    Value="{StaticResource SuccessSoftBrush}" />
+            </DataTrigger>
+            <DataTrigger
+                Binding="{Binding Status}"
+                Value="Đã hủy">
+                <Setter
+                    Property="Background"
+                    Value="{StaticResource DangerSoftBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="SupplierReceiptStatusText"
+        TargetType="TextBlock"
+        BasedOn="{StaticResource ChipText}">
+        <Setter
+            Property="Foreground"
+            Value="{StaticResource MutedBrush}" />
+        <Style.Triggers>
+            <DataTrigger
+                Binding="{Binding Status}"
+                Value="Đã xác nhận">
+                <Setter
+                    Property="Foreground"
+                    Value="{StaticResource SuccessBrush}" />
+            </DataTrigger>
+            <DataTrigger
+                Binding="{Binding Status}"
+                Value="Đã hủy">
+                <Setter
+                    Property="Foreground"
+                    Value="{StaticResource DangerBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

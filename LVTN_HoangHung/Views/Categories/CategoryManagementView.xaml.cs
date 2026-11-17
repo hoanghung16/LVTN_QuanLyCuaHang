@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using LVTN_HoangHung.ViewModels;
 
@@ -57,7 +57,8 @@ public partial class CategoryManagementView : UserControl
                 Background = color,
                 CornerRadius = new CornerRadius(2),
                 Margin = new Thickness(0, 0, 2, 0),
-                ToolTip = $"{category.Name}: {category.StockCount} sản phẩm ({(double)category.StockCount / total:P0})"};
+                ToolTip = $"{category.Name}: {category.StockCount} sản phẩm ({(double)category.StockCount / total:P0})"
+            };
             Grid.SetColumn(segment, index++);
             StockChart.Children.Add(segment);
             StockLegend.Children.Add(new TextBlock { Text = $"● {category.Name}: {category.StockCount} sản phẩm ({(double)category.StockCount / total:P0})", Foreground = color, Margin = new Thickness(0, 0, 20, 8), FontSize = 12 });
@@ -94,24 +95,15 @@ public partial class CategoryManagementView : UserControl
             CategoryList.ScrollIntoView(item);
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateSearchHint();
-    private void SearchBox_FocusChanged(object sender, System.Windows.Input.KeyboardFocusChangedEventArgs e) => UpdateSearchHint();
-    private void UpdateSearchHint()
-    {
-        if (SearchHint is null || SearchBox is null)
-            return;
-        SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) && !SearchBox.IsKeyboardFocusWithin ? Visibility.Visible : Visibility.Collapsed;
-    }
-
     private void CategoryList_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (CategoryList.View is not GridView view || view.Columns.Count != 5)
             return;
         var available = Math.Max(0, CategoryList.ActualWidth - 30);
         view.Columns[0].Width = 78;
-        view.Columns[2].Width = 92;
-        view.Columns[3].Width = 80;
+        view.Columns[2].Width = 110;
+        view.Columns[3].Width = 160;
         view.Columns[4].Width = 128;
-        view.Columns[1].Width = Math.Max(110, available - 378);
+        view.Columns[1].Width = Math.Max(110, available - 476);
     }
 }

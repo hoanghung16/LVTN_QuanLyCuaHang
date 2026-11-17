@@ -1,16 +1,17 @@
-﻿using LVTN_HoangHung.Items;
+using LVTN_HoangHung.Items;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Models;
 using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Data.Repositories;
+using LVTN_HoangHung.Data;
 
 namespace LVTN_HoangHung.ViewModels;
 // Điều phối danh sách sản phẩm, ba tab chi tiết và các dialog.
 public partial class ProductManagementViewModel : ObservableObject
 {
     // Dữ liệu nguồn và trạng thái màn hình.
-    readonly ProductRepository repository = new();
+    readonly ProductRepository repository;
     List<ProductItem> products = new();
     List<THUONG_HIEU> brands = new();
     List<DANH_MUC> categories = new();
@@ -129,20 +130,37 @@ public partial class ProductManagementViewModel : ObservableObject
     public List<string> BrandFilters => new[]
     {
         "Tất cả thương hiệu"
-    }.Concat(NewBrands.Select(x => x.ten_thuong_hieu).Distinct()).ToList();
+    }.Concat(brands.Select(x => x.ten_thuong_hieu).Distinct())
+        .ToList();
     public List<string> CategoryFilters => new[]
     {
         "Tất cả danh mục"
-    }.Concat(NewCategories.Select(x => x.ten_danh_muc).Distinct()).ToList();
+    }.Concat(categories.Select(x => x.ten_danh_muc).Distinct())
+        .ToList();
     public IReadOnlyList<THUONG_HIEU> EditBrands => editBrands;
     public IReadOnlyList<DANH_MUC> EditCategories => editCategories;
     public IEnumerable<THUONG_HIEU> NewBrands => brands.Where(x => x.trang_thai == "DANG_SU_DUNG");
     public IEnumerable<DANH_MUC> NewCategories => categories.Where(x => x.trang_thai == "DANG_SU_DUNG");
-    public string VariantPrice { get => VariantDraft.PriceInput; set => VariantDraft.PriceInput = value; }
-    public string InitialPrice { get => InitialVariant.PriceInput; set => InitialVariant.PriceInput = value; }
-    public SpecificationManagementViewModel RamManager { get; }
-    public SpecificationManagementViewModel CapacityManager { get; }
-    public SpecificationManagementViewModel ColorManager { get; }
+    public string VariantPrice
+    {
+        get => VariantDraft.PriceInput; set => VariantDraft.PriceInput = value;
+    }
+    public string InitialPrice
+    {
+        get => InitialVariant.PriceInput; set => InitialVariant.PriceInput = value;
+    }
+    public SpecificationManagementViewModel RamManager
+    {
+        get;
+    }
+    public SpecificationManagementViewModel CapacityManager
+    {
+        get;
+    }
+    public SpecificationManagementViewModel ColorManager
+    {
+        get;
+    }
     public bool HasVariantSelection => SelectedVariant != null;
     public bool CanEnableVariant => IsIdle && SelectedVariant?.Status == "NGUNG_KINH_DOANH";
     public bool CanDisableVariant => SelectedVariant?.Status == "DANG_KINH_DOANH";
@@ -154,8 +172,13 @@ public partial class ProductManagementViewModel : ObservableObject
     public string VariantParent => $"SP{SelectedProduct?.Id:000} · {SelectedProduct?.Name}";
 
     // Khởi tạo.
-    public ProductManagementViewModel()
+    public ProductManagementViewModel() : this(new ProductRepository())
     {
+    }
+
+    public ProductManagementViewModel(ProductRepository repository)
+    {
+        this.repository = repository;
         RamManager = new("RAM", repository, ReloadSpecificationsAsync, Report);
         CapacityManager = new("Dung lượng", repository, ReloadSpecificationsAsync, Report);
         ColorManager = new("Màu sắc", repository, ReloadSpecificationsAsync, Report);
@@ -173,6 +196,7 @@ public partial class ProductManagementViewModel : ObservableObject
         OnPropertyChanged(nameof(EditCategories));
         EditDraft = value == null ? null : new ProductItem
         {
+            OriginalState = value.OriginalState,
             Id = value.Id,
             Name = value.Name,
             Description = value.Description,
@@ -216,6 +240,7 @@ public partial class ProductManagementViewModel : ObservableObject
 
         : new ProductVariantItem
         {
+            OriginalState = value.OriginalState,
             Id = value.Id,
             ProductId = value.ProductId,
             RamId = value.RamId,
@@ -244,6 +269,7 @@ public partial class ProductManagementViewModel : ObservableObject
 
         : new ProductImageItem
         {
+            OriginalState = value.OriginalState,
             Id = value.Id,
             ProductId = value.ProductId,
             Path = value.Path,
@@ -266,9 +292,10 @@ public partial class ProductManagementViewModel : ObservableObject
     {
         var id = SelectedProduct?.Id;
         var q = SearchText.Trim();
-        VisibleProducts = products.Where(p => (p.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || $"SP{p.Id:000}".Contains(q, StringComparison.OrdinalIgnoreCase)) && ((string.IsNullOrEmpty(SelectedBrand) || SelectedBrand == "Tất cả thương hiệu") || p.BrandName == SelectedBrand) && ((string.IsNullOrEmpty(SelectedCategory) || SelectedCategory == "Tất cả danh mục") || p.CategoryName == SelectedCategory) && (StatusFilterIndex == 0 || p.Status == (StatusFilterIndex == 1 ? "DANG_KINH_DOANH" : "NGUNG_KINH_DOANH"))).ToList();
+        VisibleProducts = products.Where(p => (p.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || $"SP{p.Id:000}".Contains(q, StringComparison.OrdinalIgnoreCase)) && ((string.IsNullOrEmpty(SelectedBrand) || SelectedBrand == "Tất cả thương hiệu") || p.BrandName == SelectedBrand) && ((string.IsNullOrEmpty(SelectedCategory) || SelectedCategory == "Tất cả danh mục") || p.CategoryName == SelectedCategory) && (StatusFilterIndex == 0 || p.Status == (StatusFilterIndex == 1 ? "DANG_KINH_DOANH" : "NGUNG_KINH_DOANH")))
+            .ToList();
         SelectedProduct = VisibleProducts.FirstOrDefault(p => p.Id == id);
-        Summary = $"{VisibleProducts.Count} / {products.Count} mã hàng · Tổng tồn {VisibleProducts.Sum(p => p.Variants.Sum(v => v.Stock))}";
+        Summary = $"{VisibleProducts.Count} / {products.Count} mã hàng · Tổng tồn {VisibleProducts.Sum(p => p.Variants.Sum(v => (long)v.Stock))}";
     }
 
     async Task RefreshAsync(int? select = null)
@@ -358,6 +385,11 @@ public partial class ProductManagementViewModel : ObservableObject
     {
         if (IsBusy || draft == null)
             return;
+        if (create && draft.Id != 0)
+        {
+            Feedback = $"Sản phẩm SP{draft.Id:000} đã được lưu. Bấm Tải lại để cập nhật danh sách.";
+            return;
+        }
         var error = ProductValidation.Validate(draft);
         if (error != null)
         {
@@ -389,21 +421,24 @@ public partial class ProductManagementViewModel : ObservableObject
             }
         }
 
+        if (create) NewError = "";
+        else DetailError = "";
         IsBusy = true;
         try
         {
             var id = await repository.SaveAsync(draft, create, create && HasInitialVariant ? InitialVariant : null, hasImage ? InitialImage : null);
+            draft.Id = id;
             if (create)
                 IsAddOpen = false;
-            await RefreshAsync(id);
-            Feedback = "Đã lưu sản phẩm.";
+            await RefreshAfterCommitAsync(id, $"Đã lưu sản phẩm SP{id:000}.");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            var message = ex is InvalidOperationException ? ex.Message : "Không lưu được. Kiểm tra dữ liệu và kết nối rồi thử lại.";
             if (create)
-                NewError = "Không lưu được. Kiểm tra dữ liệu và kết nối rồi thử lại.";
+                NewError = message;
             else
-                DetailError = "Không lưu được. Kiểm tra dữ liệu và kết nối rồi thử lại.";
+                DetailError = message;
         }
         finally
         {
@@ -417,6 +452,7 @@ public partial class ProductManagementViewModel : ObservableObject
         if (!CanDisable || IsBusy)
             return;
         var id = SelectedProduct!.Id;
+        var originalState = SelectedProduct.OriginalState;
         FeedbackRequested?.Invoke(new("Xác nhận ngừng kinh doanh sản phẩm", "Ngừng kinh doanh sản phẩm này cho giao dịch mới?", "Các biến thể, số tồn và lịch sử được giữ nguyên.", "Ngừng kinh doanh", async () =>
         {
             if (IsBusy)
@@ -424,12 +460,12 @@ public partial class ProductManagementViewModel : ObservableObject
             IsBusy = true;
             try
             {
-                await repository.DisableAsync(id);
-                await RefreshAsync(id);
+                await repository.DisableAsync(id, originalState);
+                await RefreshAfterCommitAsync(id, "Đã ngừng kinh doanh sản phẩm.");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                FeedbackRequested?.Invoke(new("Không lưu được trạng thái", "Vui lòng kiểm tra kết nối và thử lại.", "", "Đóng"));
+                FeedbackRequested?.Invoke(new("Không lưu được trạng thái", ex is InvalidOperationException ? ex.Message : "Vui lòng kiểm tra kết nối và thử lại.", "", "Đóng"));
             }
             finally
             {
@@ -447,13 +483,12 @@ public partial class ProductManagementViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            await repository.EnableAsync(id);
-            await RefreshAsync(id);
-            Feedback = "Đã sử dụng lại sản phẩm.";
+            await repository.EnableAsync(id, SelectedProduct!.OriginalState);
+            await RefreshAfterCommitAsync(id, "Đã sử dụng lại sản phẩm.");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            Report(new("Không thể sử dụng lại sản phẩm", "Kiểm tra kết nối và thử lại.", "", "Đóng"));
+            Report(new("Không thể sử dụng lại sản phẩm", ex is InvalidOperationException ? ex.Message : "Kiểm tra kết nối và thử lại.", "", "Đóng"));
         }
         finally
         {
@@ -467,7 +502,8 @@ public partial class ProductManagementViewModel : ObservableObject
         return new[]
         {
             "Mã SP,Tên sản phẩm,Thương hiệu,Danh mục,Trạng thái"
-        }.Concat(VisibleProducts.Select(p => $"SP{p.Id:000},{Q(p.Name)},{Q(p.BrandName)},{Q(p.CategoryName)},{(p.Status == "DANG_KINH_DOANH" ? "Đang kinh doanh" : "Ngừng kinh doanh")}")).ToArray();
+        }.Concat(VisibleProducts.Select(p => $"SP{p.Id:000},{Q(p.Name)},{Q(p.BrandName)},{Q(p.CategoryName)},{(p.Status == "DANG_KINH_DOANH" ? "Đang kinh doanh" : "Ngừng kinh doanh")}"))
+            .ToArray();
     }
 
     [RelayCommand]
@@ -476,7 +512,8 @@ public partial class ProductManagementViewModel : ObservableObject
         if (!HasSelection || IsBusy)
             return;
         var id = SelectedProduct!.Id;
-        Report(new("Xác nhận xóa sản phẩm", $"Xóa sản phẩm SP{id:000}? Hành động không thể hoàn tác.", "Ảnh của sản phẩm sẽ được xóa khỏi thư viện. Chỉ xóa khi không còn biến thể hay dữ liệu liên kết.", "Xóa sản phẩm", async () => await MutateAsync(() => repository.DeleteProductAsync(id))));
+        var originalState = SelectedProduct.OriginalState;
+        Report(new("Xác nhận xóa sản phẩm", $"Xóa sản phẩm SP{id:000}? Hành động không thể hoàn tác.", "Ảnh của sản phẩm sẽ được xóa khỏi thư viện. Chỉ xóa khi không còn biến thể hay dữ liệu liên kết.", "Xóa sản phẩm", async () => await MutateAsync(() => repository.DeleteProductAsync(id, originalState))));
     }
 
     // Thao tác biến thể.
@@ -486,7 +523,8 @@ public partial class ProductManagementViewModel : ObservableObject
         if (!CanEnableVariant || IsBusy)
             return;
         var id = SelectedVariant!.Id;
-        await MutateAsync(() => repository.EnableVariantAsync(id));
+        var originalState = SelectedVariant.OriginalState;
+        await MutateAsync(() => repository.EnableVariantAsync(id, originalState));
         SelectedVariant = SelectedProduct?.Variants.FirstOrDefault(v => v.Id == id);
     }
 
@@ -538,7 +576,8 @@ public partial class ProductManagementViewModel : ObservableObject
         if (!CanDisableVariant || IsBusy)
             return;
         var id = SelectedVariant!.Id;
-        Report(new("Xác nhận ngừng kinh doanh biến thể", $"Biến thể BT{id:000} sẽ ngừng kinh doanh.", "Tồn kho và lịch sử giao dịch được giữ nguyên.", "Ngừng kinh doanh", async () => await MutateAsync(() => repository.DisableVariantAsync(id))));
+        var originalState = SelectedVariant.OriginalState;
+        Report(new("Xác nhận ngừng kinh doanh biến thể", $"Biến thể BT{id:000} sẽ ngừng kinh doanh.", "Tồn kho và lịch sử giao dịch được giữ nguyên.", "Ngừng kinh doanh", async () => await MutateAsync(() => repository.DisableVariantAsync(id, originalState))));
     }
 
     [RelayCommand]
@@ -547,7 +586,8 @@ public partial class ProductManagementViewModel : ObservableObject
         if (SelectedVariant == null || IsBusy)
             return;
         var id = SelectedVariant.Id;
-        Report(new("Xác nhận xóa biến thể", $"Xóa biến thể BT{id:000}? Hành động không thể hoàn tác.", "Chỉ xóa khi không còn tồn kho, giao dịch hay thiết bị liên kết.", "Xóa biến thể", async () => await MutateAsync(() => repository.DeleteVariantAsync(id))));
+        var originalState = SelectedVariant.OriginalState;
+        Report(new("Xác nhận xóa biến thể", $"Xóa biến thể BT{id:000}? Hành động không thể hoàn tác.", "Chỉ xóa khi không còn tồn kho, giao dịch hay thiết bị liên kết.", "Xóa biến thể", async () => await MutateAsync(() => repository.DeleteVariantAsync(id, originalState))));
     }
 
     [RelayCommand]
@@ -559,6 +599,7 @@ public partial class ProductManagementViewModel : ObservableObject
 
     static ProductVariantItem CopyVariant(ProductVariantItem value) => new()
     {
+        OriginalState = value.OriginalState,
         Id = value.Id,
         ProductId = value.ProductId,
         RamId = value.RamId,
@@ -609,6 +650,7 @@ public partial class ProductManagementViewModel : ObservableObject
         else
             ImageDraft = new ProductImageItem
             {
+                OriginalState = ImageDraft.OriginalState,
                 PathRequired = ImageDraft.PathRequired,
                 Id = ImageDraft.Id,
                 ProductId = ImageDraft.ProductId,
@@ -643,6 +685,7 @@ public partial class ProductManagementViewModel : ObservableObject
             return;
         var draft = new ProductImageItem
         {
+            OriginalState = create ? null : ImageDraft.OriginalState,
             Id = create ? 0 : SelectedImage!.Id,
             ProductId = SelectedProduct!.Id,
             Path = ImageDraft.Path,
@@ -652,6 +695,9 @@ public partial class ProductManagementViewModel : ObservableObject
         await MutateAsync(async () =>
         {
             await repository.SaveImageAsync(draft);
+            SelectedImage = null;
+            ImageDraft = new ProductImageItem { PathRequired = false };
+            IsImageEditorOpen = false;
         }, message => ImageError = message);
     }
 
@@ -662,6 +708,7 @@ public partial class ProductManagementViewModel : ObservableObject
             return;
         var image = new ProductImageItem
         {
+            OriginalState = SelectedImage.OriginalState,
             Id = SelectedImage.Id,
             ProductId = SelectedImage.ProductId,
             Path = SelectedImage.Path,
@@ -680,7 +727,8 @@ public partial class ProductManagementViewModel : ObservableObject
         if (SelectedImage == null || IsBusy)
             return;
         var id = SelectedImage.Id;
-        Report(new("Xác nhận xóa ảnh", "Xóa ảnh này khỏi thư viện sản phẩm?", "Tệp ảnh trên máy được giữ nguyên.", "Xóa ảnh", async () => await MutateAsync(() => repository.DeleteImageAsync(id))));
+        var originalState = SelectedImage.OriginalState;
+        Report(new("Xác nhận xóa ảnh", "Xóa ảnh này khỏi thư viện sản phẩm?", "Tệp ảnh trên máy được giữ nguyên.", "Xóa ảnh", async () => await MutateAsync(() => repository.DeleteImageAsync(id, originalState))));
     }
 
     // Form quản lý thuộc tính.
@@ -696,9 +744,9 @@ public partial class ProductManagementViewModel : ObservableObject
         Colors = spec.Colors;
         VariantDraft = currentVariant;
         InitialVariant = currentInitial;
-        RamManager.Items = Rams.Select(x => new SpecificationItem(x.ma_ram, x.dung_luong_ram)).ToList();
-        CapacityManager.Items = Capacities.Select(x => new SpecificationItem(x.ma_dung_luong, x.ten_dung_luong)).ToList();
-        ColorManager.Items = Colors.Select(x => new SpecificationItem(x.ma_mau, x.ten_mau)).ToList();
+        RamManager.Items = Rams.Select(x => new SpecificationItem(x.ma_ram, x.dung_luong_ram, CatalogConcurrency.Capture(x))).ToList();
+        CapacityManager.Items = Capacities.Select(x => new SpecificationItem(x.ma_dung_luong, x.ten_dung_luong, CatalogConcurrency.Capture(x))).ToList();
+        ColorManager.Items = Colors.Select(x => new SpecificationItem(x.ma_mau, x.ten_mau, CatalogConcurrency.Capture(x))).ToList();
     }
 
     partial void OnSpecificationTabIndexChanged(int value) => SelectSpecificationManager(value);
@@ -737,6 +785,23 @@ public partial class ProductManagementViewModel : ObservableObject
 
     partial void OnIsImageEditorOpenChanged(bool value) => OnPropertyChanged(nameof(IsNewImage));
     void Report(ProductFeedbackRequest r) => FeedbackRequested?.Invoke(r);
+    private async Task<bool> RefreshAfterCommitAsync(int? id, string success)
+    {
+        try
+        {
+            await RefreshAsync(id);
+            Feedback = success;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            Feedback = success + " Dữ liệu đã được ghi, nhưng chưa tải lại được danh sách. Bấm Tải lại để cập nhật.";
+            Report(new("Đã lưu CSDL", Feedback, "", "Đóng"));
+            return false;
+        }
+    }
+
     async Task MutateAsync(Func<Task> action, Action<string>? error = null)
     {
         if (IsBusy)
@@ -747,10 +812,9 @@ public partial class ProductManagementViewModel : ObservableObject
         try
         {
             await action();
-            await RefreshAsync(id);
-            if (SelectedProduct?.Id == id)
+            var refreshed = await RefreshAfterCommitAsync(id, "Đã cập nhật dữ liệu.");
+            if (refreshed && SelectedProduct?.Id == id)
                 EditDraft = draft;
-            Feedback = "Đã cập nhật dữ liệu.";
         }
         catch (Exception ex)
         {

@@ -1,11 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
 
 public partial class DUNG_LUONG
 {
-    public int ma_dung_luong { get; set; }
+    public int ma_dung_luong
+    {
+        get; set;
+    }
 
     public string ten_dung_luong { get; set; } = null!;
 

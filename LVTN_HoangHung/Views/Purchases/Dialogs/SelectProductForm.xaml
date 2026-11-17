@@ -1,0 +1,96 @@
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Purchases.Dialogs.SelectProductForm">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary
+                    Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBox
+            Text="{Binding VariantSearch, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
+            Tag="Tìm sản phẩm, mã biến thể, cấu hình..."
+            Style="{StaticResource SearchField}"
+            ToolTip="Tìm tên sản phẩm, mã SP, mã BT, RAM, dung lượng, màu sắc"
+            Margin="0,0,0,14" />
+        <TextBlock
+            Text="Đánh dấu nhiều sản phẩm để thêm cùng lúc. Lựa chọn được giữ khi tìm kiếm; biến thể đã có trong phiếu sẽ không tạo dòng trùng."
+            Style="{StaticResource MutedText}"
+            TextWrapping="Wrap"
+            Margin="0,0,0,12" />
+        <DockPanel
+            Margin="0,0,0,12">
+            <StackPanel
+                Orientation="Horizontal"
+                DockPanel.Dock="Right">
+                <Button
+                    Content="Chọn tất cả kết quả"
+                    Command="{Binding SelectVisibleVariantsCommand}"
+                    Margin="0,0,8,0" />
+                <Button
+                    Content="Bỏ chọn"
+                    Command="{Binding ClearVariantSelectionCommand}" />
+            </StackPanel>
+            <TextBlock
+                Text="{Binding VariantSelectionText}"
+                Foreground="{StaticResource PrimaryBrush}"
+                VerticalAlignment="Center" />
+        </DockPanel>
+        <DataGrid
+            ItemsSource="{Binding VariantsView}"
+            SelectedItem="{Binding SelectedVariant}"
+            IsReadOnly="False"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            Style="{StaticResource PurchaseTable}"
+            Height="280"
+            SelectionMode="Single"
+            RowHeight="62">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn
+                    Header="Chọn"
+                    Width="55">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox
+                                IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                IsEnabled="{Binding IsActive}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn
+                    Header="Sản phẩm / biến thể"
+                    Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock
+                                    Text="{Binding Name}"
+                                    FontWeight="SemiBold" />
+                                <TextBlock
+                                    Text="{Binding Description}"
+                                    Style="{StaticResource MutedText}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn
+                    Header="Tồn kho"
+                    IsReadOnly="True"
+                    Binding="{Binding Stock}"
+                    Width="SizeToCells"
+                    MinWidth="110"
+                    ElementStyle="{StaticResource QuantityCellText}"
+                    CellStyle="{StaticResource QuantityCell}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </StackPanel>
+</UserControl>

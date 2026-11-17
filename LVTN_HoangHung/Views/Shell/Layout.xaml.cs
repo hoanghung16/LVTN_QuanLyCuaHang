@@ -8,6 +8,7 @@ namespace LVTN_HoangHung.Views.Shell;
 // Điều hướng các trang và thao tác thanh tiêu đề cửa sổ.
 public partial class Layout : UserControl
 {
+    private LVTN_HoangHung.Views.Purchases.PurchaseManagementView? purchaseView;
     public Layout()
     {
         InitializeComponent();
@@ -16,8 +17,10 @@ public partial class Layout : UserControl
 
     private void DashboardNavButton_Click(object sender, System.Windows.RoutedEventArgs e)
     {
+        PurchaseNavButton.Style = (Style)FindResource("NavItem");
         ProductNavButton.Style = (Style)FindResource("NavItem");
         CategoryNavButton.Style = (Style)FindResource("NavItem");
+        SupplierNavButton.Style = (Style)FindResource("NavItem");
         MainContent.Content = new DashboardView();
         DashboardNavButton.Style = (System.Windows.Style)FindResource("NavItemSelected");
         BrandNavButton.Style = (System.Windows.Style)FindResource("NavItem");
@@ -25,8 +28,10 @@ public partial class Layout : UserControl
 
     private void BrandNavButton_Click(object sender, System.Windows.RoutedEventArgs e)
     {
+        PurchaseNavButton.Style = (Style)FindResource("NavItem");
         ProductNavButton.Style = (Style)FindResource("NavItem");
         CategoryNavButton.Style = (Style)FindResource("NavItem");
+        SupplierNavButton.Style = (Style)FindResource("NavItem");
         MainContent.Content = new BrandManagementView();
         BrandNavButton.Style = (System.Windows.Style)FindResource("NavItemSelected");
         DashboardNavButton.Style = (System.Windows.Style)FindResource("NavItem");
@@ -34,7 +39,9 @@ public partial class Layout : UserControl
 
     private void CategoryNavButton_Click(object sender, RoutedEventArgs e)
     {
+        PurchaseNavButton.Style = (Style)FindResource("NavItem");
         ProductNavButton.Style = (Style)FindResource("NavItem");
+        SupplierNavButton.Style = (Style)FindResource("NavItem");
         MainContent.Content = new LVTN_HoangHung.Views.Categories.CategoryManagementView();
         CategoryNavButton.Style = (Style)FindResource("NavItemSelected");
         BrandNavButton.Style = (Style)FindResource("NavItem");
@@ -43,20 +50,36 @@ public partial class Layout : UserControl
 
     private void ProductNavButton_Click(object sender, RoutedEventArgs e)
     {
+        PurchaseNavButton.Style = (Style)FindResource("NavItem");
+        SupplierNavButton.Style = (Style)FindResource("NavItem");
         MainContent.Content = new LVTN_HoangHung.Views.Products.ProductManagementView();
         ProductNavButton.Style = (Style)FindResource("NavItemSelected");
         CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("NavItem");
     }
 
+    private void SupplierNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        PurchaseNavButton.Style = (Style)FindResource("NavItem");
+        MainContent.Content = new LVTN_HoangHung.Views.Suppliers.SupplierManagementView();
+        SupplierNavButton.Style = (Style)FindResource("NavItemSelected");
+        ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("NavItem");
+    }
+    private void PurchaseNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        MainContent.Content = purchaseView ??= new LVTN_HoangHung.Views.Purchases.PurchaseManagementView();
+        PurchaseNavButton.Style = (Style)FindResource("NavItemSelected");
+        SupplierNavButton.Style = ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("NavItem");
+    }
+
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
     {
-        if (Window.GetWindow(this)is Window window)
+        if (Window.GetWindow(this) is Window window)
             window.WindowState = WindowState.Minimized;
     }
 
     private void MaximizeButton_Click(object sender, RoutedEventArgs e)
     {
-        if (Window.GetWindow(this)is Window window)
+        if (Window.GetWindow(this) is Window window)
             window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     }
 

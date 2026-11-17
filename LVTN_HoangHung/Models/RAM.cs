@@ -1,11 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
 
 public partial class RAM
 {
-    public int ma_ram { get; set; }
+    public int ma_ram
+    {
+        get; set;
+    }
 
     public string dung_luong_ram { get; set; } = null!;
 

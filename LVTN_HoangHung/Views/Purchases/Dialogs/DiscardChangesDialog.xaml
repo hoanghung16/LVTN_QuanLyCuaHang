@@ -1,0 +1,20 @@
+<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Purchases.Dialogs.DiscardChangesDialog"
+    xmlns:confirmation="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary
+                    Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock
+            TextWrapping="Wrap"
+            confirmation:ConfirmationText.Message="Phiếu có thay đổi chưa lưu. Tiếp tục sẽ bỏ các thay đổi này."
+            confirmation:ConfirmationText.Emphasis="bỏ các thay đổi" />
+    </StackPanel>
+</UserControl>
