@@ -34,7 +34,7 @@
                 <ListBoxItem
                     Content="Thông tin chung" />
                 <ListBoxItem
-                    Content="Biến thể" />
+                    Content="{Binding StockTabTitle}" />
                 <ListBoxItem
                     Content="Hình ảnh" />
             </ListBox>
@@ -223,11 +223,12 @@
                     <Button
                         Content="＋ Thêm biến thể"
                         Command="{Binding AddVariantCommand}"
+                        IsEnabled="{Binding CanAddVariant}"
                         Style="{StaticResource PrimaryButton}"
                         DockPanel.Dock="Right"
                         HorizontalAlignment="Right" />
                     <TextBlock
-                        Text="Thông tin các biến thể"
+                        Text="{Binding StockTabTitle}"
                         FontWeight="SemiBold"
                         Margin="0"
                         FontSize="16"
@@ -322,7 +323,9 @@
                         Text="{Binding VariantEditorTitle}"
                         FontWeight="SemiBold"
                         Margin="0,20,0,0" />
-                    <UniformGrid
+                    <CheckBox Content="Không có biến thể" IsChecked="{Binding VariantDraft.IsSimple}"
+                        Visibility="{Binding IsSelectedAccessory, Converter={StaticResource BoolVisibility}}" Margin="0,8" />
+                    <UniformGrid Visibility="{Binding VariantDraft.HasConfiguration, Converter={StaticResource BoolVisibility}}"
                         Columns="3"
                         Margin="0,12,0,0">
                         <StackPanel

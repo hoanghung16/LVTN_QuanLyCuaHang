@@ -134,7 +134,7 @@ public class SupplierRepository
             .Where(x => x.ma_phieu_nhap == id)
             .OrderBy(x => x.ma_ct_pn)
             .Select(x => new SupplierReceiptLine(x.ma_btNavigation.ma_spNavigation.ten_sp,
-                x.ma_btNavigation.ma_ramNavigation.dung_luong_ram + " / " + x.ma_btNavigation.ma_dung_luongNavigation.ten_dung_luong + " / " + x.ma_btNavigation.ma_mauNavigation.ten_mau,
+                x.ma_btNavigation.ma_ram == null && x.ma_btNavigation.ma_dung_luong == null && x.ma_btNavigation.ma_mau == null ? "Không có biến thể" : (x.ma_btNavigation.ma_ramNavigation == null ? "" : x.ma_btNavigation.ma_ramNavigation.dung_luong_ram) + " / " + (x.ma_btNavigation.ma_dung_luongNavigation == null ? "" : x.ma_btNavigation.ma_dung_luongNavigation.ten_dung_luong) + " / " + (x.ma_btNavigation.ma_mauNavigation == null ? "" : x.ma_btNavigation.ma_mauNavigation.ten_mau),
                 x.so_luong, x.don_gia_nhap, x.thanh_tien ?? x.so_luong * x.don_gia_nhap))
             .ToListAsync();
     }

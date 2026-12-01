@@ -1,0 +1,194 @@
+﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Promotions.PromotionEditor">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PromotionControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="ColumnDefinition">
+                            <Setter Property="Width" Value="0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAddOpen}" Value="True">
+                                    <Setter Property="Width" Value="20"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="ColumnDefinition">
+                            <Setter Property="Width" Value="0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAddOpen}" Value="True">
+                                    <Setter Property="Width" Value="*"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock Text="Mã khuyến mãi (tự sinh, chỉ đọc)" Style="{StaticResource Label}"/>
+                <TextBox Style="{StaticResource PromotionInput}" Tag="" IsReadOnly="True" Text="{Binding Draft.Code, Mode=OneWay}"/>
+            </StackPanel>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Grid.Row" Value="1"/>
+                        <Setter Property="Grid.Column" Value="0"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAddOpen}" Value="True">
+                                <Setter Property="Grid.Row" Value="0"/>
+                                <Setter Property="Grid.Column" Value="2"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock  Style="{StaticResource Label}"><Run Text="Tên chương trình " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                <TextBox Style="{StaticResource PromotionInput}" Tag="Nhập tên chương trình" Text="{Binding Draft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
+            </StackPanel>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock  Style="{StaticResource Label}"><Run Text="Ngày bắt đầu " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                <DatePicker Style="{StaticResource ValidationDatePicker}" Language="vi-VN" IsEnabled="{Binding IsEditing}" SelectedDate="{Binding Draft.StartDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock  Style="{StaticResource Label}"><Run Text="Ngày kết thúc " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                <DatePicker Style="{StaticResource ValidationDatePicker}" Language="vi-VN" IsEnabled="{Binding IsEditing}" SelectedDate="{Binding Draft.EndDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
+            </StackPanel>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="ColumnDefinition">
+                            <Setter Property="Width" Value="0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAddOpen}" Value="True">
+                                    <Setter Property="Width" Value="20"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+                <ColumnDefinition>
+                    <ColumnDefinition.Style>
+                        <Style TargetType="ColumnDefinition">
+                            <Setter Property="Width" Value="0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAddOpen}" Value="True">
+                                    <Setter Property="Width" Value="*"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel>
+                <TextBlock  Style="{StaticResource Label}"><Run Text="Loại giảm " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                <ComboBox x:Name="PromotionKindBox" Style="{StaticResource DesignComboBox}" IsEnabled="{Binding IsEditing}" SelectedValuePath="Tag" SelectedValue="{Binding Draft.PromotionKind, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}">
+                    <ComboBoxItem Content="Giảm theo phần trăm" Tag="PHAN_TRAM"/>
+                    <ComboBoxItem Content="Giảm số tiền cố định" Tag="SO_TIEN"/>
+                    <ComboBoxItem Content="Ưu đãi đặc biệt (HSSV, ...)" Tag="DAC_BIET"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Grid.Row" Value="1"/>
+                        <Setter Property="Grid.Column" Value="0"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAddOpen}" Value="True">
+                                <Setter Property="Grid.Row" Value="0"/>
+                                <Setter Property="Grid.Column" Value="2"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock  Style="{StaticResource Label}"><Run Text="Giá trị giảm " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                <TextBox Style="{StaticResource PromotionInput}" Tag="Ví dụ: 10 hoặc 500.000" Text="{Binding Draft.ValueText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
+            </StackPanel>
+        </Grid>
+        <Border Background="#F4F7FF" BorderBrush="#D9E0EA" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,12,0,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers><DataTrigger Binding="{Binding Draft.IsSpecial}" Value="True">
+                        <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger></Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel IsEnabled="{Binding IsEditing}">
+                <TextBlock Style="{StaticResource Label}"><Run Text="Cách tính ưu đãi " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                <ComboBox Style="{StaticResource DesignComboBox}" SelectedValuePath="Tag"
+                          SelectedValue="{Binding Draft.DiscountType, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}">
+                    <ComboBoxItem Content="Giảm theo phần trăm" Tag="PHAN_TRAM" />
+                    <ComboBoxItem Content="Giảm số tiền cố định" Tag="SO_TIEN" />
+                </ComboBox>
+                <TextBlock Text="Ưu đãi đặc biệt được chọn tại khung hóa đơn khi khách đủ điều kiện. Nhập điều kiện áp dụng ở phần Mô tả."
+                           Foreground="#66758A" TextWrapping="Wrap" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+        <TextBlock Text="Dấu chấm ngăn cách hàng nghìn, dấu phẩy cho phần thập phân." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,0"/>
+        <TextBlock Text="Mô tả" Style="{StaticResource Label}"/>
+        <TextBox Style="{StaticResource PromotionInput}" Tag="Nhập mô tả chương trình (tối đa 500 ký tự)" Text="{Binding Draft.Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="78" VerticalScrollBarVisibility="Auto"/>
+        <TextBlock Text="Sản phẩm áp dụng" Style="{StaticResource Heading}" Margin="0,22,0,0"/>
+        <CheckBox x:Name="ApplyAllProductsBox" IsChecked="{Binding Draft.ApplyToAllProducts, Mode=TwoWay}"
+                  IsEnabled="{Binding CanChangeProductScope}" Margin="0,12,0,6" VerticalContentAlignment="Center">
+            <TextBlock Text="Áp dụng cho tất cả sản phẩm đang kinh doanh" TextWrapping="Wrap" />
+        </CheckBox>
+        <TextBlock Text="Sản phẩm mới đang kinh doanh cũng được áp dụng. Bỏ chọn để chỉnh danh sách riêng."
+                   Foreground="#66758A" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <TextBlock Text="{Binding ProductSelectionSummary}" Foreground="#3458FF" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <StackPanel IsEnabled="{Binding CanChangeProducts}">
+            <TextBox Style="{StaticResource FieldBox}" Tag="Tìm mã hoặc tên sản phẩm..." Text="{Binding ProductSearch, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,8"/>
+            <ComboBox x:Name="PromotionProductPicker" Style="{StaticResource DesignComboBox}" ItemsSource="{Binding AvailableProducts}"
+                      SelectedItem="{Binding SelectedProduct, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      DisplayMemberPath="Display" Tag="Chọn sản phẩm để thêm vào chương trình" MaxDropDownHeight="240"/>
+            <Button x:Name="AddPromotionProductButton" Content="+  Thêm sản phẩm" Style="{StaticResource ToolbarButton}"
+                    Command="{Binding AddProductCommand}" CommandParameter="{Binding SelectedItem, ElementName=PromotionProductPicker}"
+                    IsEnabled="{Binding CanAddProduct}" HorizontalAlignment="Left" Margin="0,8,0,10"/>
+        </StackPanel>
+        <TextBlock Text="{Binding ProductSelectionMessage}" Foreground="#17845D" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <ItemsControl ItemsSource="{Binding Draft.Products}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="#D5DDEC" BorderThickness="0,0,0,1" Padding="0,9">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Bỏ" Style="{StaticResource ToolbarButton}" IsEnabled="{Binding DataContext.CanChangeProducts, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding DataContext.RemoveProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                            <TextBlock Text="{Binding Display}" Style="{StaticResource PromotionText}"/>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Một sản phẩm có thể tham gia nhiều chương trình cùng thời điểm. Người bán chọn các ưu đãi đủ điều kiện để cộng dồn. Hóa đơn chỉ lưu tổng tiền giảm; không lưu danh sách chương trình." TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,12,0,0"/>
+        <TextBlock Text="Ghi chú" Style="{StaticResource Label}"/>
+        <TextBox Style="{StaticResource PromotionInput}" Tag="Nhập ghi chú (tối đa 500 ký tự)" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="78" VerticalScrollBarVisibility="Auto"/>
+        <TextBlock Text="Hiệu lực được xác định bởi ngày bắt đầu và ngày kết thúc." TextWrapping="Wrap" Foreground="#3458FF" Margin="0,18,0,12"/>
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="#C94747"/>
+    </StackPanel>
+</UserControl>

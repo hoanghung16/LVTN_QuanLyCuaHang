@@ -13,15 +13,15 @@ public sealed partial class ProductVariantItem : FormModel
     int productId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn RAM.")]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Configuration))]
     int ramId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn dung lượng.")]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Configuration))]
     int capacityId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn màu sắc.")]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Configuration))]
     int colorId = 0;
     [ObservableProperty]
     decimal price = 0;
@@ -38,6 +38,15 @@ public sealed partial class ProductVariantItem : FormModel
     string capacityName = "";
     [ObservableProperty]
     string colorName = "";
+    [ObservableProperty]
+    bool isSimple;
+    public bool HasConfiguration => !IsSimple;
+    partial void OnIsSimpleChanged(bool value)
+    {
+        if (value) { RamId = 0; CapacityId = 0; ColorId = 0; }
+        Validate();
+        OnPropertyChanged(nameof(HasConfiguration));
+    }
     public string Code => $"BT{Id:000}";
     [ObservableProperty]
     [NotifyDataErrorInfo]

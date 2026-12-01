@@ -23,7 +23,7 @@
                 Style="{StaticResource DesignComboBox}"
                 Margin="0,0,12,0" />
         </DockPanel>
-        <TextBlock Text="Tên nhà cung cấp *" Style="{StaticResource Label}" />
+        <TextBlock  Style="{StaticResource Label}"><Run Text="Tên nhà cung cấp " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
         <TextBox
             Text="{Binding SupplierDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
             MaxLength="200"

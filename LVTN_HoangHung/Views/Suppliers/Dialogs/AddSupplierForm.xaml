@@ -57,7 +57,7 @@
                             IsReadOnly="True"
                             IsTabStop="False"
                             Background="#F4F6FA" />
-                        <TextBlock Text="Tên nhà cung cấp *" Style="{StaticResource Label}" />
+                        <TextBlock  Style="{StaticResource Label}"><Run Text="Tên nhà cung cấp " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
                         <TextBox
                             x:Name="SupplierName"
                             Text="{Binding AddDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -102,7 +102,7 @@
                             AcceptsReturn="True"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" Tag="Ghi chú về nhà cung cấp (không bắt buộc, tối đa 500 ký tự)" />
-                        <TextBlock Text="Trạng thái *" Style="{StaticResource Label}" />
+                        <TextBlock  Style="{StaticResource Label}"><Run Text="Trạng thái " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
                         <ComboBox
                             ItemsSource="{Binding StatusOptions}"
                             SelectedItem="{Binding AddDraft.Status, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -138,9 +138,9 @@
                                 Margin="0" />
                         </StackPanel>
                         <TextBlock
-                            Text="* Bắt buộc"
+
                             Style="{StaticResource MutedText}"
-                            VerticalAlignment="Center" />
+                            VerticalAlignment="Center"><Run Text="*" Foreground="{StaticResource DangerBrush}" /><Run Text=" Bắt buộc" /></TextBlock>
                     </DockPanel>
                 </Border>
             </Grid>

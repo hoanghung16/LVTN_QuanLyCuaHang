@@ -42,6 +42,6 @@ public sealed partial class ProductItem : FormModel
     public string Code => $"SP{Id:000}";
     public long Stock => Variants.Sum(v => (long)v.Stock);
     public string StateLabel => Status == "DANG_KINH_DOANH" ? "Đang kinh doanh" : "Ngừng kinh doanh";
-    public string ConfigurationLabel => Variants.Count == 0 ? "Chưa có biến thể" : $"{Variants[0].RamName} / {Variants[0].CapacityName} · {Variants[0].ColorName}" + (Variants.Count > 1 ? $" (+{Variants.Count - 1})" : "");
+    public string ConfigurationLabel => Variants.Count == 0 ? "Chưa có mã hàng" : ProductConfiguration.Label(Variants[0].RamName, Variants[0].CapacityName, Variants[0].ColorName) + (Variants.Count > 1 ? $" (+{Variants.Count - 1})" : "");
     public string PriceLabel => Variants.Count == 0 ? "—" : Variants.Min(v => v.Price) == Variants.Max(v => v.Price) ? $"{Variants.Min(v => v.Price):N0} đ" : $"{Variants.Min(v => v.Price):N0} – {Variants.Max(v => v.Price):N0} đ";
 }

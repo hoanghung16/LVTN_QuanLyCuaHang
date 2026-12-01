@@ -13,6 +13,7 @@ public static class CatalogConcurrency
 
     private static readonly Dictionary<Type, string[]> Fields = new()
     {
+        [typeof(KHACH_HANG)] = ["ten_kh", "so_dien_thoai", "email", "dia_chi", "ghi_chu"],
         [typeof(THUONG_HIEU)] = ["ten_thuong_hieu", "mo_ta", "trang_thai"],
         [typeof(DANH_MUC)] = ["ten_danh_muc", "mo_ta", "trang_thai"],
         [typeof(SAN_PHAM)] = ["ten_sp", "mo_ta", "thuong_hieu", "ma_danh_muc", "trang_thai"],

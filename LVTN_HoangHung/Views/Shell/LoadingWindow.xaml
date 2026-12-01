@@ -1,0 +1,178 @@
+<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:settings="clr-namespace:LVTN_HoangHung.Services"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Shell.LoadingWindow"
+    Title="Đang khởi động Hưng Shop"
+    Width="600"
+    Height="550"
+    WindowStartupLocation="CenterScreen"
+    WindowStyle="None"
+    ResizeMode="NoResize"
+    AllowsTransparency="True"
+    Background="Transparent"
+    FontFamily="Segoe UI">
+    <Window.Resources><BooleanToVisibilityConverter x:Key="LoadingVisible" /></Window.Resources>
+    <Border Margin="14" CornerRadius="16" Background="{StaticResource SurfaceBrush}">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.14" Color="#182B49" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border
+                Width="64"
+                Height="4"
+                CornerRadius="0,0,3,3"
+                Background="{StaticResource PrimaryBrush}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top" />
+            <Button
+                x:Name="CloseButton"
+                Width="32"
+                Height="32"
+                Margin="0,8,8,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                Foreground="{StaticResource MutedBrush}"
+                BorderThickness="0"
+                Padding="0"
+                Cursor="Hand"
+                ToolTip="Đóng ứng dụng"
+                AutomationProperties.Name="Đóng ứng dụng"
+                Click="CloseButton_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CloseChrome" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <TextBlock
+                                Text="&#xE711;"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="10"
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CloseChrome" Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="CloseChrome" Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border
+                    Width="68"
+                    Height="72"
+                    CornerRadius="14"
+                    Background="{StaticResource PrimaryBrush}"
+                    HorizontalAlignment="Center">
+                    <Grid>
+                        <TextBlock
+                            Text="H"
+                            FontSize="44"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                        <Ellipse
+                            Width="11"
+                            Height="11"
+                            Fill="{StaticResource AccentBrush}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,7,7,0" />
+                    </Grid>
+                </Border>
+                <TextBlock
+                    Text="{Binding Current.StoreName, Source={x:Static settings:AppSettingsStore.Instance}}"
+                    Margin="0,16,0,0"
+                    FontSize="28"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource InkBrush}"
+                    HorizontalAlignment="Center" />
+                <TextBlock
+                    Text="Quản lý cửa hàng điện thoại"
+                    Margin="0,5,0,0"
+                    FontSize="14"
+                    Foreground="{StaticResource MutedBrush}"
+                    HorizontalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Row="2" Margin="36,10,36,28">
+                <TextBlock
+                    Text="{Binding Message}"
+                    TextWrapping="Wrap"
+                    FontSize="13"
+                    AutomationProperties.LiveSetting="Polite">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                        <Style.Triggers><DataTrigger Binding="{Binding IsFailed}" Value="True"><Setter Property="Foreground" Value="{StaticResource DangerBrush}" /></DataTrigger></Style.Triggers>
+                    </Style></TextBlock.Style>
+                </TextBlock>
+                <ProgressBar
+                    x:Name="LoadingProgress"
+                    Height="4"
+                    Margin="0,13,0,0"
+                    IsIndeterminate="{Binding IsChecking}"
+                    Visibility="{Binding IsChecking, Converter={StaticResource LoadingVisible}}"
+                    AutomationProperties.Name="Đang khởi động ứng dụng">
+                    <ProgressBar.Template>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="2">
+                                <Grid ClipToBounds="True">
+                                    <Border
+                                        Width="132"
+                                        CornerRadius="2"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource PrimaryBrush}">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="LoadingTranslation" X="-132" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsIndeterminate" Value="True">
+                                    <Trigger.EnterActions>
+                                        <BeginStoryboard x:Name="LoadingAnimation">
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation
+                                                    Storyboard.TargetName="LoadingTranslation"
+                                                    Storyboard.TargetProperty="X"
+                                                    From="-132"
+                                                    To="464"
+                                                    Duration="0:0:1.4" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </Trigger.EnterActions>
+                                    <Trigger.ExitActions>
+                                        <RemoveStoryboard BeginStoryboardName="LoadingAnimation" />
+                                    </Trigger.ExitActions>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ProgressBar.Template>
+                </ProgressBar>
+                <TextBlock
+                    Text="Ứng dụng chỉ mở khi kết nối CSDL thành công."
+                    Margin="0,13,0,0"
+                    FontSize="11"
+                    Foreground="{StaticResource MutedBrush}"
+                    HorizontalAlignment="Center" />
+                <WrapPanel Margin="0,18,0,0" HorizontalAlignment="Center"
+                    Visibility="{Binding IsFailed, Converter={StaticResource LoadingVisible}}">
+                    <Button x:Name="RetryButton" Content="Thử lại" Click="Retry_Click" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />
+                    <Button Content="Cấu hình CSDL" Click="Configure_Click" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />
+                    <Button Content="Thoát" Click="CloseButton_Click" MinHeight="40" Padding="16,9" />
+                </WrapPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

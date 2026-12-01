@@ -1,227 +1,170 @@
-<UserControl
+<UserControl x:Class="LVTN_HoangHung.Views.Shell.Layout" x:Name="ShellRoot"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:overview="clr-namespace:LVTN_HoangHung.Views.Overview"
-    xmlns:brands="clr-namespace:LVTN_HoangHung.Views.Brands"
-    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-    x:Class="LVTN_HoangHung.Views.Shell.Layout">
-    <!-- Khung ứng dụng: thanh điều hướng, tiêu đề và vùng nội dung. -->
+    xmlns:local="clr-namespace:LVTN_HoangHung.Views.Shell"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    xmlns:settings="clr-namespace:LVTN_HoangHung.Services"
+    xmlns:images="clr-namespace:LVTN_HoangHung.Views.Common.Converters"
+    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+    <UserControl.Resources>
+        <images:ProductImageConverter x:Key="ShellLogoPreview" />
+        <Style x:Key="SidebarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="12,0" />
+            <Setter Property="Height" Value="44" /><Setter Property="FontFamily" Value="Segoe UI" /><Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,0,4" /><Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate></Setter.Value></Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F0F4FF" /></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" /></Trigger>
+                <DataTrigger Binding="{Binding IsSidebarCompact, RelativeSource={RelativeSource AncestorType={x:Type local:Layout}}}" Value="True">
+                    <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="Padding" Value="8,0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsShortNavigation, RelativeSource={RelativeSource AncestorType={x:Type local:Layout}}}" Value="True">
+                    <Setter Property="Height" Value="40" /><Setter Property="Margin" Value="0,0,0,3" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SidebarButtonSelected" TargetType="Button" BasedOn="{StaticResource SidebarButton}">
+            <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" /><Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="SidebarText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Style.Triggers><DataTrigger Binding="{Binding IsSidebarCompact, RelativeSource={RelativeSource AncestorType={x:Type local:Layout}}}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger></Style.Triggers>
+        </Style>
+        <Style x:Key="SidebarGroup" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10" /><Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="12,18,0,8" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSidebarCompact, RelativeSource={RelativeSource AncestorType={x:Type local:Layout}}}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsShortNavigation, RelativeSource={RelativeSource AncestorType={x:Type local:Layout}}}" Value="True"><Setter Property="Margin" Value="12,10,0,6" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SidebarGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" /><Setter Property="FontSize" Value="19" />
+            <Setter Property="Width" Value="24" /><Setter Property="TextAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
     <Grid Background="{StaticResource PageBrush}">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="224" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Border
-            Grid.Column="0"
-            Background="{StaticResource SurfaceBrush}"
-            BorderBrush="{StaticResource BorderBrush}"
-            BorderThickness="0,0,1,0">
-            <DockPanel LastChildFill="True">
-                <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,20">
-                    <Button
-                        Style="{StaticResource NavItem}"
-                        Height="38"
-                        HorizontalContentAlignment="Left">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="" Style="{StaticResource IconText}" />
-                            <TextBlock
-                                Text="Hướng dẫn sử dụng"
-                                Style="{StaticResource MutedText}"
-                                VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                <ScrollViewer
-                    behaviors:MouseWheelScrollBehavior.IsEnabled="True"
-                    CanContentScroll="False"
-                    VerticalScrollBarVisibility="Auto"
-                    Padding="14,26,14,20">
+        <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="232" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <Border x:Name="SidebarBorder" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid x:Name="BrandHeader" Margin="16,20,16,14">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="40" /><ColumnDefinition x:Name="BrandGapColumn" Width="12" /><ColumnDefinition x:Name="BrandTextColumn" /></Grid.ColumnDefinitions>
+                    <Border Width="40" Height="42" CornerRadius="8" Background="{StaticResource PrimaryBrush}" ToolTip="{Binding Current.StoreName, Source={x:Static settings:AppSettingsStore.Instance}}">
+                        <Grid>
+                            <Grid><Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers><DataTrigger Binding="{Binding Source, ElementName=ShellLogoImage}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                            </Style></Grid.Style>
+                                <TextBlock Text="H" FontSize="26" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" />
+                            </Grid>
+                            <Image x:Name="ShellLogoImage" Source="{Binding Current.LogoPath, Source={x:Static settings:AppSettingsStore.Instance}, Converter={StaticResource ShellLogoPreview}}" Stretch="Uniform" />
+                        </Grid>
+                    </Border>
+                    <StackPanel x:Name="BrandNamePanel" Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock x:Name="StoreNameText" Text="{Binding Current.StoreName, Source={x:Static settings:AppSettingsStore.Instance}}" ToolTip="{Binding Current.StoreName, Source={x:Static settings:AppSettingsStore.Instance}}" TextTrimming="CharacterEllipsis" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource InkBrush}" />
+                        <TextBlock Text="Cửa hàng bán điện thoại" FontSize="10" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+                <ScrollViewer x:Name="NavigationScroller" Grid.Row="1" Margin="8,0" Padding="0,0,0,8"
+                    HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" CanContentScroll="False"
+                    behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar"><Setter Property="Width" Value="8" /></Style>
+                    </ScrollViewer.Resources>
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="8,0,8,22">
-                            <Border
-                                Width="36"
-                                Height="39"
-                                CornerRadius="7"
-                                Background="{StaticResource PrimaryBrush}">
-                                <Grid>
-                                    <TextBlock
-                                        Text="H"
-                                        Foreground="White"
-                                        FontSize="24"
-                                        FontWeight="SemiBold"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center" />
-                                    <Ellipse
-                                        Width="7"
-                                        Height="7"
-                                        Fill="{StaticResource AccentBrush}"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Top"
-                                        Margin="0,3,3,0" />
-                                </Grid>
-                            </Border>
-                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                <TextBlock
-                                    Text="HƯNG SHOP"
-                                    FontSize="17"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource InkBrush}" />
-                                <TextBlock
-                                    Text="Cửa hàng bán điện thoại"
-                                    FontSize="10"
-                                    Margin="0,3,0,0"
-                                    Foreground="{StaticResource MutedBrush}" />
-                            </StackPanel>
-                        </StackPanel>
-                        <TextBlock
-                            Text="TỔNG QUAN"
-                            Style="{StaticResource SmallCaps}"
-                            Margin="12,0,0,7" />
-                        <Button
-                            x:Name="DashboardNavButton"
-                            Style="{StaticResource NavItemSelected}"
-                            Margin="0,0,0,5"
-                            Click="DashboardNavButton_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border
-                                    Width="24"
-                                    Height="24"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center">
-                                    <Image
-                                        Width="18"
-                                        Height="18"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Stretch="Uniform"
-                                        Source="/LVTN_HoangHung;component/Resources/Icons/house_619155.png" />
-                                </Border>
-                                <TextBlock Text="Trang tổng quan" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <TextBlock Text="TỔNG QUAN" Style="{StaticResource SidebarGroup}" />
+                        <Button x:Name="DashboardNavButton" Click="DashboardNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Trang tổng quan" AutomationProperties.Name="Trang tổng quan">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <Border Width="24" Height="24"><Image Width="19" Height="19" Stretch="Uniform" Source="/LVTN_HoangHung;component/Resources/Icons/house_619155.png" /></Border>
+                                <TextBlock Grid.Column="1" Text="Trang tổng quan" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavItem}" Margin="0,0,0,20">
-                            <StackPanel Orientation="Horizontal">
-                                <Border
-                                    Width="24"
-                                    Height="24"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center">
-                                    <Image
-                                        Width="18"
-                                        Height="18"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Stretch="Uniform"
-                                        Source="/LVTN_HoangHung;component/Resources/Icons/report_2222496.png" />
-                                </Border>
-                                <TextBlock Text="Báo cáo" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="ReportNavButton" Style="{StaticResource SidebarButton}" ToolTip="Báo cáo" AutomationProperties.Name="Báo cáo">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <Border Width="24" Height="24"><Image Width="19" Height="19" Stretch="Uniform" Source="/LVTN_HoangHung;component/Resources/Icons/report_2222496.png" /></Border>
+                                <TextBlock Grid.Column="1" Text="Báo cáo" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <TextBlock
-                            Text="HÀNG HÓA"
-                            Style="{StaticResource SmallCaps}"
-                            Margin="12,0,0,7" />
-                        <Button
-                            x:Name="BrandNavButton"
-                            Style="{StaticResource NavItem}"
-                            Margin="0,0,0,5"
-                            Click="BrandNavButton_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconTextSelected}" />
-                                <TextBlock
-                                    Text="Quản lý thương hiệu"
-                                    FontWeight="SemiBold"
-                                    VerticalAlignment="Center" />
-                            </StackPanel>
+                        <TextBlock Text="HÀNG HÓA" Style="{StaticResource SidebarGroup}" />
+                        <Button x:Name="BrandNavButton" Click="BrandNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý thương hiệu" AutomationProperties.Name="Quản lý thương hiệu">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Quản lý thương hiệu" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button
-                            x:Name="CategoryNavButton"
-                            Click="CategoryNavButton_Click"
-                            Style="{StaticResource NavItem}"
-                            Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Quản lý danh mục" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="CategoryNavButton" Click="CategoryNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý danh mục" AutomationProperties.Name="Quản lý danh mục">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Quản lý danh mục" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button
-                            x:Name="ProductNavButton"
-                            Click="ProductNavButton_Click"
-                            Style="{StaticResource NavItem}"
-                            Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Quản lý sản phẩm" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="ProductNavButton" Click="ProductNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý sản phẩm" AutomationProperties.Name="Quản lý sản phẩm">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8EA;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Quản lý sản phẩm" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button
-                            x:Name="SupplierNavButton"
-                            Click="SupplierNavButton_Click"
-                            Style="{StaticResource NavItem}"
-                            Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Nhà cung cấp" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="SupplierNavButton" Click="SupplierNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Nhà cung cấp" AutomationProperties.Name="Nhà cung cấp">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8F2;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Nhà cung cấp" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button
-                            x:Name="PurchaseNavButton"
-                            Click="PurchaseNavButton_Click"
-                            Style="{StaticResource NavItem}"
-                            Margin="0,0,0,20">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Nhập hàng" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="PurchaseNavButton" Click="PurchaseNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Nhập hàng" AutomationProperties.Name="Nhập hàng">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE710;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Nhập hàng" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <TextBlock
-                            Text="KINH DOANH"
-                            Style="{StaticResource SmallCaps}"
-                            Margin="12,0,0,7" />
-                        <Button Style="{StaticResource NavItem}" Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Bán hàng" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <TextBlock Text="KINH DOANH" Style="{StaticResource SidebarGroup}" />
+                        <Button x:Name="SalesNavButton" Click="SalesNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Bán hàng" AutomationProperties.Name="Bán hàng">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE7BF;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Bán hàng" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavItem}" Margin="0,0,0,5">
-                            <StackPanel Orientation="Horizontal">
-                                <Border
-                                    Width="24"
-                                    Height="24"
-                                    Margin="0,0,10,0"
-                                    VerticalAlignment="Center">
-                                    <Image
-                                        Width="18"
-                                        Height="18"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Stretch="Uniform"
-                                        Source="/LVTN_HoangHung;component/Resources/Icons/people_16267184.png" />
-                                </Border>
-                                <TextBlock Text="Khách hàng" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="CustomerNavButton" Click="CustomerNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Khách hàng" AutomationProperties.Name="Khách hàng">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <Border Width="24" Height="24"><Image Width="19" Height="19" Stretch="Uniform" Source="/LVTN_HoangHung;component/Resources/Icons/people_16267184.png" /></Border>
+                                <TextBlock Grid.Column="1" Text="Khách hàng" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavItem}" Margin="0,0,0,20">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Khuyến mãi" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Button x:Name="PromotionNavButton" Click="PromotionNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Khuyến mãi" AutomationProperties.Name="Khuyến mãi">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8EC;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Khuyến mãi" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
-                        <TextBlock
-                            Text="HẬU MÃI"
-                            Style="{StaticResource SmallCaps}"
-                            Margin="12,0,0,7" />
-                        <Button Style="{StaticResource NavItem}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="" Style="{StaticResource IconText}" />
-                                <TextBlock Text="Bảo hành" VerticalAlignment="Center" />
-                            </StackPanel>
+                        <TextBlock Text="HẬU MÃI" Style="{StaticResource SidebarGroup}" />
+                        <Button x:Name="WarrantyNavButton" Style="{StaticResource SidebarButton}" ToolTip="Bảo hành" AutomationProperties.Name="Bảo hành">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE72E;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Bảo hành" Style="{StaticResource SidebarText}" />
+                            </Grid>
                         </Button>
                     </StackPanel>
                 </ScrollViewer>
-            </DockPanel>
+                <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="8,10,8,12">
+                        <Button x:Name="SettingsNavButton" Click="SettingsNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Cài đặt" AutomationProperties.Name="Cài đặt">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE713;" Style="{StaticResource SidebarGlyph}" />
+                                <TextBlock Grid.Column="1" Text="Cài đặt" Style="{StaticResource SidebarText}" />
+                            </Grid>
+                        </Button>
+                </Border>
+            </Grid>
         </Border>
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
@@ -234,15 +177,21 @@
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="0,0,0,1"
-                Padding="28,0,15,0"
+                Padding="8,0,8,0"
                 MouseLeftButtonDown="WindowBar_MouseLeftButtonDown">
                 <Grid>
-                    <TextBlock
-                        Text="Hưng Shop / Cửa hàng bán điện thoại"
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Button x:Name="SidebarToggleButton" Width="40" Height="36" Padding="0" Margin="0,0,8,0"
+                        Background="Transparent" BorderThickness="0" Foreground="{StaticResource MutedBrush}"
+                        Click="SidebarToggle_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
+                    </Button>
+                    <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                        Text="{Binding HeaderTitle, Source={x:Static settings:AppSettingsStore.Instance}}"
                         Style="{StaticResource MutedText}"
                         VerticalAlignment="Center"
                         FontSize="11" />
-                    <StackPanel
+                    <StackPanel Grid.Column="2"
                         Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"

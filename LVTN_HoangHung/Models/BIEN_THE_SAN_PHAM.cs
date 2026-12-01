@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
@@ -15,17 +15,17 @@ public partial class BIEN_THE_SAN_PHAM
         get; set;
     }
 
-    public int ma_mau
+    public int? ma_mau
     {
         get; set;
     }
 
-    public int ma_dung_luong
+    public int? ma_dung_luong
     {
         get; set;
     }
 
-    public int ma_ram
+    public int? ma_ram
     {
         get; set;
     }
@@ -48,11 +48,11 @@ public partial class BIEN_THE_SAN_PHAM
 
     public virtual ICollection<THIET_BI> THIET_BIs { get; set; } = new List<THIET_BI>();
 
-    public virtual DUNG_LUONG ma_dung_luongNavigation { get; set; } = null!;
+    public virtual DUNG_LUONG? ma_dung_luongNavigation { get; set; } = null!;
 
-    public virtual MAU_SAC ma_mauNavigation { get; set; } = null!;
+    public virtual MAU_SAC? ma_mauNavigation { get; set; } = null!;
 
-    public virtual RAM ma_ramNavigation { get; set; } = null!;
+    public virtual RAM? ma_ramNavigation { get; set; } = null!;
 
     public virtual SAN_PHAM ma_spNavigation { get; set; } = null!;
 }

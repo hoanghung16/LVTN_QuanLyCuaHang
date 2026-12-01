@@ -1,0 +1,153 @@
+<UserControl x:Class="LVTN_HoangHung.Views.Customers.CustomerManagementView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Customers.Dialogs"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="12">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/CustomerControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="112" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="32" />
+        </Grid.RowDefinitions>
+        <Grid Margin="28,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                <TextBlock Text="Khách hàng" FontSize="28" />
+                <TextBlock Text="Quản lý thông tin liên hệ và theo dõi lịch sử mua hàng." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,0" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="+  Thêm khách hàng" Command="{Binding AddCommand}" IsEnabled="{Binding CanBrowse}"
+                    Style="{StaticResource PrimaryButton}" Padding="16,11" VerticalAlignment="Center" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding IsPageEnabled}"
+                      behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+            <Grid Margin="28,0,28,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition x:Name="DetailsGap" Width="0" />
+                    <ColumnDefinition x:Name="DetailsColumn" Width="0" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="#E9EEFF">
+                                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource PrimaryBrush}" />
+                                </Border>
+                                <TextBlock Text="Danh sách khách hàng" Style="{StaticResource Heading}" />
+                            </DockPanel>
+                            <TextBox x:Name="SearchBox" Style="{StaticResource FieldBox}" Margin="0,18,0,16"
+                                     Tag="Tìm tên, mã hoặc số điện thoại..." IsEnabled="{Binding CanBrowse}"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            <DockPanel Margin="0,0,0,16">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Sửa" Style="{StaticResource ToolbarButton}" Command="{Binding EditCommand}" IsEnabled="{Binding CanEdit}" />
+                                    <Button Content="Xóa" Style="{StaticResource ToolbarButton}" Foreground="#C94747" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanEdit}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding SelectionSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </DockPanel>
+                            <DataGrid x:Name="CustomerList" ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanBrowse}" MaxHeight="390" MinHeight="120" CanUserSortColumns="False"
+                                      AutomationProperties.Name="Danh sách khách hàng; chọn một dòng để xem thông tin">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Khách hàng" Binding="{Binding Name}" Width="1.6*" MinWidth="110" ElementStyle="{StaticResource CustomerTableText}" />
+                                    <DataGridTextColumn Header="Điện thoại" Binding="{Binding Phone}" Width="1.1*" MinWidth="95" ElementStyle="{StaticResource CustomerTableText}" />
+                                    <DataGridTextColumn Header="Số đơn" Binding="{Binding OrderCount}" Width="65" />
+                                    <DataGridTextColumn Header="Tổng chi tiêu" Binding="{Binding TotalSpentText}" Width="1.1*" MinWidth="105" ElementStyle="{StaticResource ReceiptMoney}" HeaderStyle="{StaticResource ReceiptMoneyHeader}" />
+                                    <DataGridTextColumn Header="Mua gần nhất" Binding="{Binding LatestPurchaseText}" Width="100" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <DockPanel Margin="0,16,0,0">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Trước" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}" Style="{StaticResource ToolbarButton}" />
+                                    <Border Style="{StaticResource Chip}" Background="#E9EEFF" Margin="0,0,6,0"><TextBlock Text="{Binding PageText}" Foreground="{StaticResource PrimaryBrush}" /></Border>
+                                    <Button Content="Sau" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" Style="{StaticResource ToolbarButton}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding PaginationSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Margin="0,20,0,0" Visibility="{Binding HasCustomer, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,18">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding InvoiceSummary}" Style="{StaticResource MutedText}" />
+                                <TextBlock Text="{Binding HistoryTitle}" Style="{StaticResource Heading}" TextWrapping="Wrap" />
+                            </DockPanel>
+                            <DataGrid x:Name="InvoiceList" ItemsSource="{Binding Invoices}" SelectedItem="{Binding SelectedInvoice, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanBrowse}" MaxHeight="300" MinHeight="95" MouseDoubleClick="InvoiceList_MouseDoubleClick">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Mã hóa đơn" Binding="{Binding Code}" Width="125" />
+                                    <DataGridTextColumn Header="Ngày mua" Binding="{Binding DateText}" Width="95" />
+                                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding Products}" Width="*" MinWidth="100" ElementStyle="{StaticResource CustomerTableText}" />
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding StatusText}" Width="110" ElementStyle="{StaticResource CustomerTableText}" />
+                                    <DataGridTextColumn Header="Thanh toán" Binding="{Binding TotalText}" Width="110" ElementStyle="{StaticResource ReceiptMoney}" HeaderStyle="{StaticResource ReceiptMoneyHeader}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{Binding HistoryNotice}" Style="{StaticResource MutedText}" Margin="0,16,0,8" />
+                            <TextBlock Text="{Binding SpendingSummary}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                            <TextBlock Text="Số đơn và tổng chi tiêu được tính từ hóa đơn đã thanh toán. Hóa đơn nháp và đã hủy không được tính."
+                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,18,0,16" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Mở hóa đơn" Style="{StaticResource ToolbarButton}" Command="{Binding OpenInvoiceCommand}" IsEnabled="{Binding CanViewInvoice}" />
+                                <Button Content="In lại hóa đơn" Style="{StaticResource ToolbarButton}" Click="PrintInvoice_Click" IsEnabled="{Binding CanViewInvoice}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding Notice}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,18,0,12" />
+                    <Button Content="Tải lại" Command="{Binding ReloadCommand}" IsEnabled="{Binding CanBrowse}" Style="{StaticResource ToolbarButton}" HorizontalAlignment="Left" />
+                </StackPanel>
+                <Border x:Name="DetailsPanel" Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top"
+                        Visibility="{Binding HasDraft, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseDetailsCommand}" IsEnabled="{Binding CanBrowse}"
+                                    Style="{StaticResource ToolbarButton}" ToolTip="Đóng thông tin khách hàng" />
+                            <TextBlock Text="{Binding FormTitle}" Style="{StaticResource Heading}" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding FormSubtitle}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                        <TextBlock Text="Mã khách hàng (tự sinh)" Style="{StaticResource Label}" />
+                        <TextBox Style="{StaticResource FieldBox}" Text="{Binding Draft.Code, Mode=OneWay}" IsReadOnly="True" />
+                        <TextBlock  Style="{StaticResource Label}"><Run Text="Họ và tên " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
+                        <TextBox x:Name="EditName" Style="{StaticResource CustomerInput}" Tag="Nhập họ và tên..."
+                                 Text="{Binding Draft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
+                        <TextBlock Text="Số điện thoại" Style="{StaticResource Label}" />
+                        <TextBox Style="{StaticResource CustomerInput}" Tag="Nhập số điện thoại..."
+                                 Text="{Binding Draft.Phone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
+                        <TextBlock Text="Địa chỉ" Style="{StaticResource Label}" />
+                        <TextBox Style="{StaticResource CustomerInput}" Tag="Nhập địa chỉ..." MinHeight="72" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding Draft.Address, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
+                        <TextBlock Text="Email" Style="{StaticResource Label}" />
+                        <TextBox Style="{StaticResource CustomerInput}" Tag="Nhập email..."
+                                 Text="{Binding Draft.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
+                        <TextBlock Text="Ghi chú" Style="{StaticResource Label}" />
+                        <TextBox Style="{StaticResource CustomerInput}" Tag="Nhập ghi chú..." MinHeight="72" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
+                        <TextBlock Text="{Binding Error}" Foreground="#C94747" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding IsEditing, Converter={StaticResource Visible}}">
+                            <Button Content="Lưu thay đổi" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButton}" Padding="14,10" Margin="0,0,8,0" />
+                            <Button Content="Hủy" Command="{Binding CancelCommand}" IsEnabled="{Binding IsIdle}" Style="{StaticResource ToolbarButton}" />
+                        </StackPanel>
+                        <TextBlock
+                                   Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,18,0,0"><Run Text="*" Foreground="{StaticResource DangerBrush}" /><Run Text=" Chỉ họ tên bắt buộc. Điện thoại, email, địa chỉ và ghi chú là tùy chọn. Mã khách hàng tự sinh, chỉ đọc." /></TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="28,6">
+            <DockPanel>
+                <TextBlock Text="{Binding LastUpdated}" DockPanel.Dock="Right" Style="{StaticResource MutedText}" />
+                <TextBlock Text="{Binding ConnectionSummary}" Style="{StaticResource MutedText}" />
+            </DockPanel>
+        </Border>
+        <dialogs:AddCustomerForm x:Name="AddOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}}" />
+        <dialogs:InvoiceDetailsDialog x:Name="InvoiceOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="{Binding IsInvoiceOpen, Converter={StaticResource Visible}}" />
+        <dialogs:FeedbackDialog x:Name="FeedbackOverlay" Grid.RowSpan="3" Panel.ZIndex="20" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}}" />
+    </Grid>
+</UserControl>

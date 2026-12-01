@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Models;
 using LVTN_HoangHung.Validation;
@@ -11,6 +11,7 @@ public sealed class PurchaseRepository
     public async Task<List<PurchaseVariantItem>> LoadVariantsAsync()
     {
         await using var db = DbConnection.CreateContext();
+        await AccessoryStockItems.EnsureAsync(db);
         var rows = await db.BIEN_THE_SAN_PHAMs.AsNoTracking()
             .OrderBy(x => x.ma_bien_the)
             .Select(x => new
@@ -18,9 +19,9 @@ public sealed class PurchaseRepository
                 x.ma_bien_the,
                 x.ma_sp,
                 Name = x.ma_spNavigation.ten_sp,
-                Color = x.ma_mauNavigation.ten_mau,
-                Ram = x.ma_ramNavigation.dung_luong_ram,
-                Capacity = x.ma_dung_luongNavigation.ten_dung_luong,
+                Color = x.ma_mauNavigation == null ? null : x.ma_mauNavigation.ten_mau,
+                Ram = x.ma_ramNavigation == null ? null : x.ma_ramNavigation.dung_luong_ram,
+                Capacity = x.ma_dung_luongNavigation == null ? null : x.ma_dung_luongNavigation.ten_dung_luong,
                 x.so_luong_ton,
                 x.trang_thai,
                 ProductStatus = x.ma_spNavigation.trang_thai
@@ -30,7 +31,7 @@ public sealed class PurchaseRepository
         {
             Id = x.ma_bien_the,
             Name = x.Name,
-            Description = $"BT{x.ma_bien_the:D3} · SP{x.ma_sp:D3} · {x.Ram} / {x.Capacity} · {x.Color}",
+            Description = $"BT{x.ma_bien_the:D3} · SP{x.ma_sp:D3} · {ProductConfiguration.Label(x.Ram, x.Capacity, x.Color)}",
             Stock = x.so_luong_ton,
             IsActive = x.trang_thai == "DANG_KINH_DOANH" && x.ProductStatus == "DANG_KINH_DOANH"
         })
@@ -69,7 +70,7 @@ public sealed class PurchaseRepository
         {
             VariantId = l.ma_bt,
             Name = l.ma_btNavigation.ma_spNavigation.ten_sp,
-            Description = $"BT{l.ma_bt:D3} · SP{l.ma_btNavigation.ma_sp:D3} · {l.ma_btNavigation.ma_ramNavigation.dung_luong_ram} / {l.ma_btNavigation.ma_dung_luongNavigation.ten_dung_luong} · {l.ma_btNavigation.ma_mauNavigation.ten_mau}",
+            Description = $"BT{l.ma_bt:D3} · SP{l.ma_btNavigation.ma_sp:D3} · {ProductConfiguration.Label(l.ma_btNavigation)}",
             Quantity = l.so_luong,
             Price = l.don_gia_nhap
         })

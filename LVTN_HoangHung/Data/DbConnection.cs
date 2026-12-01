@@ -1,21 +1,22 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using LVTN_HoangHung.Services;
 
 namespace LVTN_HoangHung.Data;
 // Tạo DbContext theo cấu hình kết nối của ứng dụng.
 public static class DbConnection
 {
+    private static string? activeConnectionString;
+
+    // Pin the verified database for this session: cached drafts must never switch databases.
+    public static void UseForSession(string connectionString)
+    {
+        _ = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+        activeConnectionString = connectionString;
+    }
+
     public static AppDbContext CreateContext()
     {
-        var configuration = new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
-            .Build();
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            throw new InvalidOperationException("Không tìm thấy ConnectionStrings:DefaultConnection trong appsettings.json.");
-        }
-
+        var connectionString = activeConnectionString ?? DatabaseSettingsStore.Instance.GetConfiguredOptions().ToConnectionString();
         var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connectionString).Options;
         return new AppDbContext(options);
     }

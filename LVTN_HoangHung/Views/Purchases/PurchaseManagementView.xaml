@@ -111,8 +111,8 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock
-                                            Text="Nhà cung cấp *"
-                                            Style="{StaticResource Label}" />
+
+                                            Style="{StaticResource Label}"><Run Text="Nhà cung cấp " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
                                         <ComboBox
                                             ItemsSource="{Binding SupplierChoices}"
                                             SelectedItem="{Binding SelectedSupplier, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -123,8 +123,8 @@
                                     <StackPanel
                                         Grid.Column="2">
                                         <TextBlock
-                                            Text="Ngày nhập *"
-                                            Style="{StaticResource Label}" />
+
+                                            Style="{StaticResource Label}"><Run Text="Ngày nhập " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
                                         <StackPanel>
                                             <DatePicker
                                                 x:Name="ReceiptDateField0"
@@ -312,8 +312,8 @@
                                         Style="{StaticResource MutedText}" />
                                 </DockPanel>
                                 <TextBlock
-                                    Text="Trạng thái thanh toán *"
-                                    Style="{StaticResource Label}" />
+
+                                    Style="{StaticResource Label}"><Run Text="Trạng thái thanh toán " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
                                 <ComboBox
                                     SelectedIndex="{Binding Paid, Converter={StaticResource PaidIndex}}"
                                     IsEnabled="{Binding CanEditInitialPayment}"

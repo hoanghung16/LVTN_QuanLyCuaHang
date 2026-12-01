@@ -201,13 +201,18 @@
                             Content="Ảnh đại diện"
                             IsChecked="{Binding InitialImage.IsCover}"
                             Margin="0,8,0,12" />
+                        <CheckBox Content="Không có biến thể"
+                            IsChecked="{Binding InitialVariant.IsSimple}"
+                            Visibility="{Binding IsNewAccessory, Converter={StaticResource BoolVisibility}}"
+                            Margin="0,18,0,8" />
                         <CheckBox
                             Content="Tạo biến thể ban đầu (tùy chọn)"
                             IsChecked="{Binding HasInitialVariant}"
+                            Visibility="{Binding CanChooseInitialVariant, Converter={StaticResource BoolVisibility}}"
                             Margin="0,18,0,8" />
                         <StackPanel
-                            Visibility="{Binding HasInitialVariant, Converter={StaticResource BoolVisibility}}">
-                            <UniformGrid Columns="3" Margin="0,12,0,0">
+                            Visibility="{Binding NeedsInitialStockItem, Converter={StaticResource BoolVisibility}}">
+                            <UniformGrid Columns="3" Margin="0,12,0,0" Visibility="{Binding InitialVariant.HasConfiguration, Converter={StaticResource BoolVisibility}}">
                                 <StackPanel Margin="0,0,12,0">
                                     <TextBlock Style="{StaticResource FieldLabel}">
                                         <Run Text="RAM "/>
@@ -266,7 +271,7 @@
                                 Tag="Ví dụ: 17990000 hoặc 17990000.50"
                                 ToolTip="Ví dụ: 17990000 hoặc 17990000.50" />
                             <TextBlock Style="{StaticResource FieldLabel}">
-                                <Run Text="Trạng thái biến thể "/>
+                                <Run Text="Trạng thái kinh doanh "/>
                                 <Run Text="*" Foreground="{StaticResource DangerBrush}"/>
                                 <Run Text=""/>
                             </TextBlock>

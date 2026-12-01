@@ -1,7 +1,8 @@
-﻿using LVTN_HoangHung.Validation;
+using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Models;
 using Microsoft.EntityFrameworkCore;
 using LVTN_HoangHung.Items;
+using LVTN_HoangHung.Services;
 
 namespace LVTN_HoangHung.Data.Repositories;
 // Đọc/ghi sản phẩm, biến thể, ảnh và thuộc tính; ánh xạ entity sang Item.
@@ -11,6 +12,7 @@ public class ProductRepository
     public virtual async Task<List<ProductItem>> LoadAsync()
     {
         using var db = DbConnection.CreateContext();
+        await AccessoryStockItems.EnsureAsync(db);
         var rows = await ProductsQuery(db).ToListAsync();
         return rows.Select(ToItem).ToList();
     }
@@ -48,11 +50,18 @@ public class ProductRepository
             throw new InvalidOperationException("Danh mục không còn sử dụng.");
         var p = create ? new SAN_PHAM() : await db.SAN_PHAMs.FindAsync(draft.ma_sp) ?? throw new InvalidOperationException("Sản phẩm không còn tồn tại.");
         if (!create) CatalogConcurrency.EnsureUnchanged(p, originalState);
+        var categoryName = await db.DANH_MUCs.Where(x => x.ma_danh_muc == draft.ma_danh_muc).Select(x => x.ten_danh_muc).SingleAsync();
+        if (initialVariant != null) EnsureConfiguration(initialVariant, categoryName);
+        if (!create && !ProductConfiguration.IsAccessory(categoryName) &&
+            await db.BIEN_THE_SAN_PHAMs.AnyAsync(x => x.ma_sp == p.ma_sp && x.ma_ram == null && x.ma_dung_luong == null && x.ma_mau == null))
+            throw new InvalidOperationException("Sản phẩm không có biến thể chỉ được thuộc danh mục phụ kiện.");
         p.ten_sp = draft.ten_sp.Trim();
         p.mo_ta = draft.mo_ta?.Trim();
         p.thuong_hieu = draft.thuong_hieu;
         p.ma_danh_muc = draft.ma_danh_muc;
         p.trang_thai = draft.trang_thai;
+        if (create && initialVariant == null && ProductConfiguration.IsAccessory(categoryName))
+            initialVariant = AccessoryStockItems.Create(0, draft.trang_thai);
         if (create)
         {
             if (initialVariant != null)
@@ -82,11 +91,24 @@ public class ProductRepository
 
     public virtual async Task<int> SaveAsync(ProductItem draft, bool create, ProductVariantItem? initialVariant = null, ProductImageItem? initialImage = null)
     {
-        var result = await SaveEntityAsync(new SAN_PHAM { ma_sp = draft.Id, ten_sp = draft.Name, mo_ta = draft.Description, thuong_hieu = draft.BrandId, ma_danh_muc = draft.CategoryId, trang_thai = draft.Status }, create, draft.OriginalState,
-            initialVariant == null ? null : ToEntity(initialVariant), initialImage == null ? null : ToEntity(initialImage));
-        draft.Id = result.Id;
-        draft.OriginalState = result.State;
-        return result.Id;
+        string? copiedImage = null;
+        var image = initialImage == null ? null : ToEntity(initialImage);
+        try
+        {
+            if (image != null)
+            {
+                image.duong_dan_anh = ImageStorage.Instance.Import(image.duong_dan_anh, "products", out var copied);
+                if (copied) copiedImage = image.duong_dan_anh;
+            }
+            var result = await SaveEntityAsync(new SAN_PHAM { ma_sp = draft.Id, ten_sp = draft.Name, mo_ta = draft.Description, thuong_hieu = draft.BrandId, ma_danh_muc = draft.CategoryId, trang_thai = draft.Status }, create, draft.OriginalState,
+                initialVariant == null ? null : ToEntity(initialVariant), image);
+            copiedImage = null;
+            if (image != null) initialImage!.Path = image.duong_dan_anh;
+            draft.Id = result.Id;
+            draft.OriginalState = result.State;
+            return result.Id;
+        }
+        finally { ImageStorage.Discard(copiedImage); }
     }
 
     public async Task DeleteProductAsync(int id, string? originalState)
@@ -124,6 +146,13 @@ public class ProductRepository
         using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
         if (!await db.SAN_PHAMs.AnyAsync(p => p.ma_sp == draft.ma_sp))
             throw new InvalidOperationException("Sản phẩm không còn tồn tại.");
+        var categoryName = await db.SAN_PHAMs.Where(p => p.ma_sp == draft.ma_sp)
+            .Select(p => p.ma_danh_mucNavigation.ten_danh_muc).SingleAsync();
+        EnsureConfiguration(draft, categoryName);
+        if (await db.BIEN_THE_SAN_PHAMs.AnyAsync(v => v.ma_sp == draft.ma_sp && v.ma_bien_the != draft.ma_bien_the &&
+            (draft.ma_ram == null && draft.ma_dung_luong == null && draft.ma_mau == null ||
+             v.ma_ram == null && v.ma_dung_luong == null && v.ma_mau == null)))
+            throw new InvalidOperationException("Sản phẩm không có biến thể chỉ sử dụng một mã hàng. Hãy sửa mã hàng hiện tại.");
         if (await db.BIEN_THE_SAN_PHAMs.AnyAsync(v => v.ma_sp == draft.ma_sp && v.ma_bien_the != draft.ma_bien_the && v.ma_ram == draft.ma_ram && v.ma_dung_luong == draft.ma_dung_luong && v.ma_mau == draft.ma_mau))
             throw new InvalidOperationException("Sản phẩm đã có biến thể cùng RAM, dung lượng và màu sắc.");
         var v = draft.ma_bien_the == 0 ? new BIEN_THE_SAN_PHAM
@@ -191,10 +220,19 @@ public class ProductRepository
     // Thư viện ảnh và ảnh đại diện.
     public virtual async Task<int> SaveImageAsync(ProductImageItem i)
     {
-        var result = await SaveImageEntityAsync(ToEntity(i), i.OriginalState);
-        i.Id = result.Id;
-        i.OriginalState = result.State;
-        return result.Id;
+        var image = ToEntity(i);
+        image.duong_dan_anh = ImageStorage.Instance.Import(image.duong_dan_anh, "products", out var copied);
+        string? copiedImage = copied ? image.duong_dan_anh : null;
+        try
+        {
+            var result = await SaveImageEntityAsync(image, i.OriginalState);
+            copiedImage = null;
+            i.Path = image.duong_dan_anh;
+            i.Id = result.Id;
+            i.OriginalState = result.State;
+            return result.Id;
+        }
+        finally { ImageStorage.Discard(copiedImage); }
     }
     private async Task<(int Id, string State)> SaveImageEntityAsync(ANH_SAN_PHAM draft, string? originalState)
     {
@@ -300,13 +338,26 @@ public class ProductRepository
     }
 
     // Ánh xạ entity CSDL và Item giao diện.
+    static void EnsureConfiguration(BIEN_THE_SAN_PHAM value, string category)
+    {
+        if (ProductConfiguration.IsSimple(value))
+        {
+            if (!ProductConfiguration.IsAccessory(category))
+                throw new InvalidOperationException("Chỉ phụ kiện được chọn không có biến thể.");
+        }
+        else if (value.ma_ram is not > 0 || value.ma_dung_luong is not > 0 || value.ma_mau is not > 0)
+            throw new InvalidOperationException("Vui lòng chọn đầy đủ RAM, dung lượng và màu sắc.");
+        if (value.gia_ban < 0 || decimal.Round(value.gia_ban, 2) != value.gia_ban)
+            throw new InvalidOperationException("Giá bán không hợp lệ.");
+    }
+
     static BIEN_THE_SAN_PHAM ToEntity(ProductVariantItem v) => new()
     {
         ma_bien_the = v.Id,
         ma_sp = v.ProductId,
-        ma_ram = v.RamId,
-        ma_dung_luong = v.CapacityId,
-        ma_mau = v.ColorId,
+        ma_ram = v.IsSimple ? null : v.RamId,
+        ma_dung_luong = v.IsSimple ? null : v.CapacityId,
+        ma_mau = v.IsSimple ? null : v.ColorId,
         gia_ban = v.Price,
         so_luong_ton = v.Stock,
         trang_thai = v.Status
@@ -331,7 +382,7 @@ public class ProductRepository
         BrandName = p.thuong_hieuNavigation.ten_thuong_hieu,
         CategoryName = p.ma_danh_mucNavigation.ten_danh_muc,
         Variants = p.BIEN_THE_SAN_PHAMs.OrderBy(v => v.ma_bien_the)
-            .Select(v => new ProductVariantItem { OriginalState = CatalogConcurrency.Capture(v), Id = v.ma_bien_the, ProductId = v.ma_sp, RamId = v.ma_ram, CapacityId = v.ma_dung_luong, ColorId = v.ma_mau, Price = v.gia_ban, Stock = v.so_luong_ton, Status = v.trang_thai, RamName = v.ma_ramNavigation.dung_luong_ram, CapacityName = v.ma_dung_luongNavigation.ten_dung_luong, ColorName = v.ma_mauNavigation.ten_mau })
+            .Select(v => new ProductVariantItem { OriginalState = CatalogConcurrency.Capture(v), Id = v.ma_bien_the, ProductId = v.ma_sp, IsSimple = ProductConfiguration.IsSimple(v), RamId = v.ma_ram ?? 0, CapacityId = v.ma_dung_luong ?? 0, ColorId = v.ma_mau ?? 0, Price = v.gia_ban, Stock = v.so_luong_ton, Status = v.trang_thai, RamName = v.ma_ramNavigation?.dung_luong_ram ?? "", CapacityName = v.ma_dung_luongNavigation?.ten_dung_luong ?? "", ColorName = v.ma_mauNavigation?.ten_mau ?? "" })
             .ToList(),
         Images = p.ANH_SAN_PHAMs.OrderBy(i => i.ma_anh)
             .Select(i => new ProductImageItem { OriginalState = CatalogConcurrency.Capture(i), Id = i.ma_anh, ProductId = i.ma_sp, Path = i.duong_dan_anh, Description = i.mo_ta ?? "", IsCover = i.la_anh_dai_dien })

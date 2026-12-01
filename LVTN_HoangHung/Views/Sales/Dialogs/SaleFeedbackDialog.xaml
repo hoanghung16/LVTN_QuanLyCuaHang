@@ -1,0 +1,17 @@
+<UserControl x:Class="LVTN_HoangHung.Views.Sales.Dialogs.SaleFeedbackDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:confirmation="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SaleControls.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <Grid Background="#B30F192B" KeyboardNavigation.TabNavigation="Cycle">
+        <Border Width="510" MaxHeight="600" Margin="20" Background="White" CornerRadius="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Border Background="#F4F6FA" Padding="22,18" CornerRadius="8,8,0,0"><TextBlock Text="{Binding DialogTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" /></Border>
+                <ScrollViewer Grid.Row="1" Padding="22" VerticalScrollBarVisibility="Auto"><TextBlock TextWrapping="Wrap" FontSize="14" confirmation:ConfirmationText.Message="{Binding DialogMessage}" confirmation:ConfirmationText.IsConfirmation="{Binding HasConfirmAction}" confirmation:ConfirmationText.Action="{Binding ConfirmText}" /></ScrollViewer>
+                <Border Grid.Row="2" Padding="22,14" BorderBrush="#D9E0EA" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
+                    <Button Content="Quay lại" Command="{Binding CloseDialogCommand}" Style="{StaticResource SaleToolbarButton}" Margin="0,0,8,0" />
+                    <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource SalePrimaryButton}"><Style.Triggers><DataTrigger Binding="{Binding IsDestructive}" Value="True"><Setter Property="Background" Value="#D92D20" /><Setter Property="BorderBrush" Value="#D92D20" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                </StackPanel></Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

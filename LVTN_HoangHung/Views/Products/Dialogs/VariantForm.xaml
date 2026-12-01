@@ -71,7 +71,9 @@
                             Text="{Binding VariantCodeDisplay, Mode=OneWay}"
                             IsReadOnly="True"
                             Style="{StaticResource ProductReadOnlyField}" />
-                        <UniformGrid Columns="3" Margin="0,12,0,0">
+                        <CheckBox Content="Không có biến thể" IsChecked="{Binding VariantDraft.IsSimple}"
+                            Visibility="{Binding IsSelectedAccessory, Converter={StaticResource BoolVisibility}}" Margin="0,12" />
+                        <UniformGrid Columns="3" Margin="0,12,0,0" Visibility="{Binding VariantDraft.HasConfiguration, Converter={StaticResource BoolVisibility}}">
                             <StackPanel Margin="0,0,12,0">
                                 <TextBlock Style="{StaticResource FieldLabel}">
                                     <Run Text="RAM "/>

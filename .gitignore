@@ -23,3 +23,13 @@ build-check/
 .tmp/
 verification/**/out/
 verification/**/*.png
+
+# Logs, test results and temporary backups
+*.log
+*.tmp
+*.bak
+*.orig
+TestResults/
+
+# WPF temporary projects generated during build
+*_wpftmp.csproj

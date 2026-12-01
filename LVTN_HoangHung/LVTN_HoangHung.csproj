@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -42,4 +42,15 @@
     <Resource Include="Resources\Icons\report_2222496.png" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Resources\Images\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CreateImageFolders" AfterTargets="Build">
+    <MakeDir Directories="$(TargetDir)Resources\Images\logo;$(TargetDir)Resources\Images\products" />
+  </Target>
+
+  <Target Name="CreatePublishedImageFolders" AfterTargets="Publish">
+    <MakeDir Directories="$(PublishDir)Resources\Images\logo;$(PublishDir)Resources\Images\products" />
+  </Target>
 </Project>

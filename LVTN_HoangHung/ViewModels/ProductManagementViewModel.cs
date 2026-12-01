@@ -113,9 +113,17 @@ public partial class ProductManagementViewModel : ObservableObject
         }
     }
 
+    public bool IsNewAccessory => ProductConfiguration.IsAccessory(categories.FirstOrDefault(x => x.ma_danh_muc == NewDraft.CategoryId)?.ten_danh_muc);
+    public bool IsSelectedAccessory => ProductConfiguration.IsAccessory(SelectedProduct?.CategoryName);
+    public bool HasNoInitialConfiguration => InitialVariant.IsSimple;
+    public bool NeedsInitialStockItem => HasInitialVariant || HasNoInitialConfiguration;
+    public bool CanChooseInitialVariant => !HasNoInitialConfiguration;
+    public string StockTabTitle => SelectedProduct?.Variants.Any(v => v.IsSimple) == true ? "Giá bán và tồn kho" : "Biến thể";
+    public bool CanAddVariant => HasSelection && SelectedProduct?.Variants.Any(v => v.IsSimple) != true;
+
     public bool IsIdle => !IsBusy;
     public bool CanSaveProduct => IsIdle && EditDraft != null && !EditDraft.HasErrors;
-    public bool CanSaveNewProduct => IsIdle && !NewDraft.HasErrors && (!HasInitialVariant || !InitialVariant.HasErrors) && !InitialImage.HasErrors;
+    public bool CanSaveNewProduct => IsIdle && !NewDraft.HasErrors && (!NeedsInitialStockItem || !InitialVariant.HasErrors) && !InitialImage.HasErrors;
     public bool CanSaveVariant => IsIdle && HasSelection && !VariantDraft.HasErrors && VariantConfigurationError == "";
     public bool CanUpdateImage => CanSaveImage && HasImageSelection;
     public bool CanSaveImage => IsIdle && HasSelection && !string.IsNullOrWhiteSpace(ImageDraft.Path) && !ImageDraft.HasErrors;
@@ -124,7 +132,7 @@ public partial class ProductManagementViewModel : ObservableObject
     public bool CanEnable => IsIdle && SelectedProduct?.Status == "NGUNG_KINH_DOANH";
     public bool CanDisable => SelectedProduct?.Status == "DANG_KINH_DOANH";
     public bool HasNoImages => SelectedProduct?.Images.Count == 0;
-    public string VariantEditorTitle => $"Chỉnh sửa biến thể · BT{SelectedVariant?.Id:000}";
+    public string VariantEditorTitle => VariantDraft.IsSimple ? "Giá bán và trạng thái kinh doanh" : $"Chỉnh sửa biến thể · BT{SelectedVariant?.Id:000}";
     public bool HasNoVariants => SelectedProduct?.Variants.Count == 0;
     public string DetailTitle => $"Thông tin sản phẩm · SP{SelectedProduct?.Id:000}";
     public List<string> BrandFilters => new[]
@@ -167,7 +175,7 @@ public partial class ProductManagementViewModel : ObservableObject
     public bool HasImageSelection => SelectedImage != null;
     public bool IsNewImage => IsImageEditorOpen && !HasImageSelection;
     public bool CanSetCover => SelectedImage != null && !SelectedImage.IsCover;
-    public string VariantTitle => VariantDraft.Id == 0 ? "Thêm biến thể" : $"Sửa biến thể · BT{VariantDraft.Id:000}";
+    public string VariantTitle => VariantDraft.IsSimple ? "Thông tin hàng hóa" : VariantDraft.Id == 0 ? "Thêm biến thể" : $"Sửa biến thể · BT{VariantDraft.Id:000}";
     public string VariantCodeDisplay => VariantDraft.Id == 0 ? "Mặc định (Ví dụ BT001)" : $"BT{VariantDraft.Id:000}";
     public string VariantParent => $"SP{SelectedProduct?.Id:000} · {SelectedProduct?.Name}";
 
@@ -223,6 +231,9 @@ public partial class ProductManagementViewModel : ObservableObject
             nameof(CanEnable),
             nameof(HasNoVariants),
             nameof(HasNoImages),
+            nameof(StockTabTitle),
+            nameof(IsSelectedAccessory),
+            nameof(CanAddVariant),
             nameof(DetailTitle)
         }
 
@@ -240,6 +251,7 @@ public partial class ProductManagementViewModel : ObservableObject
 
         : new ProductVariantItem
         {
+            IsSimple = value.IsSimple,
             OriginalState = value.OriginalState,
             Id = value.Id,
             ProductId = value.ProductId,
@@ -400,7 +412,7 @@ public partial class ProductManagementViewModel : ObservableObject
             return;
         }
 
-        if (create && HasInitialVariant)
+        if (create && NeedsInitialStockItem)
         {
             var issue = ProductManagementValidation.Variant(InitialVariant, InitialPrice);
             if (issue != null)
@@ -426,7 +438,7 @@ public partial class ProductManagementViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var id = await repository.SaveAsync(draft, create, create && HasInitialVariant ? InitialVariant : null, hasImage ? InitialImage : null);
+            var id = await repository.SaveAsync(draft, create, create && NeedsInitialStockItem ? InitialVariant : null, hasImage ? InitialImage : null);
             draft.Id = id;
             if (create)
                 IsAddOpen = false;
@@ -533,8 +545,10 @@ public partial class ProductManagementViewModel : ObservableObject
     {
         if (!HasSelection || IsBusy)
             return;
+        if (!CanAddVariant) return;
         SelectedVariant = null;
         OnSelectedVariantChanged(null);
+        VariantDraft.IsSimple = IsSelectedAccessory && HasNoVariants;
         IsVariantOpen = true;
     }
 
@@ -599,6 +613,7 @@ public partial class ProductManagementViewModel : ObservableObject
 
     static ProductVariantItem CopyVariant(ProductVariantItem value) => new()
     {
+        IsSimple = value.IsSimple,
         OriginalState = value.OriginalState,
         Id = value.Id,
         ProductId = value.ProductId,
@@ -849,7 +864,27 @@ public partial class ProductManagementViewModel : ObservableObject
     }
 
     void DraftErrorsChanged(object? sender, System.ComponentModel.DataErrorsChangedEventArgs e) => RefreshValidationState();
-    void DraftPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshValidationState();
+    void DraftPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (ReferenceEquals(sender, NewDraft) && e.PropertyName == nameof(ProductItem.CategoryId))
+        {
+            InitialVariant.IsSimple = IsNewAccessory;
+            OnPropertyChanged(nameof(IsNewAccessory));
+        }
+        if (ReferenceEquals(sender, InitialVariant) && e.PropertyName == nameof(ProductVariantItem.IsSimple))
+        {
+            if (InitialVariant.IsSimple) HasInitialVariant = false;
+            OnPropertyChanged(nameof(HasNoInitialConfiguration));
+            OnPropertyChanged(nameof(NeedsInitialStockItem));
+            OnPropertyChanged(nameof(CanChooseInitialVariant));
+        }
+        if (ReferenceEquals(sender, VariantDraft) && e.PropertyName == nameof(ProductVariantItem.IsSimple))
+        {
+            OnPropertyChanged(nameof(VariantEditorTitle));
+            OnPropertyChanged(nameof(VariantTitle));
+        }
+        RefreshValidationState();
+    }
     void WireValidation(ObservableValidator? oldValue, ObservableValidator? newValue)
     {
         if (oldValue != null)
@@ -890,10 +925,24 @@ public partial class ProductManagementViewModel : ObservableObject
     }
 
     partial void OnEditDraftChanged(ProductItem? oldValue, ProductItem? newValue) => WireValidation(oldValue, newValue);
-    partial void OnNewDraftChanged(ProductItem? oldValue, ProductItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnNewDraftChanged(ProductItem? oldValue, ProductItem newValue)
+    {
+        WireValidation(oldValue, newValue);
+        OnPropertyChanged(nameof(IsNewAccessory));
+    }
     partial void OnVariantDraftChanged(ProductVariantItem? oldValue, ProductVariantItem newValue) => WireValidation(oldValue, newValue);
-    partial void OnInitialVariantChanged(ProductVariantItem? oldValue, ProductVariantItem newValue) => WireValidation(oldValue, newValue);
+    partial void OnInitialVariantChanged(ProductVariantItem? oldValue, ProductVariantItem newValue)
+    {
+        WireValidation(oldValue, newValue);
+        OnPropertyChanged(nameof(HasNoInitialConfiguration));
+        OnPropertyChanged(nameof(NeedsInitialStockItem));
+        OnPropertyChanged(nameof(CanChooseInitialVariant));
+    }
     partial void OnImageDraftChanged(ProductImageItem? oldValue, ProductImageItem newValue) => WireValidation(oldValue, newValue);
     partial void OnInitialImageChanged(ProductImageItem? oldValue, ProductImageItem newValue) => WireValidation(oldValue, newValue);
-    partial void OnHasInitialVariantChanged(bool value) => RefreshValidationState();
+    partial void OnHasInitialVariantChanged(bool value)
+    {
+        OnPropertyChanged(nameof(NeedsInitialStockItem));
+        RefreshValidationState();
+    }
 }

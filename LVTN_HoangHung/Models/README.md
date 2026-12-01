@@ -12,3 +12,5 @@ Các lớp trong thư mục này mô tả bảng và quan hệ của SQL Server.
 | Thiết bị và bảo hành | `THIET_BI`, `PHIEU_BAO_HANH` |
 
 Dữ liệu phục vụ giao diện đặt trong `Items/`; xử lý đọc/ghi và ánh xạ đặt trong `Data/Repositories/`. Khi thay đổi model, kiểm tra đồng thời schema, DbContext và Repository. Không đưa code hiển thị hoặc truy vấn trực tiếp vào các entity.
+
+Cộng dồn khuyến mãi giữ nguyên 18 bảng: chương trình được chọn trong phiên bán, chỉ tổng tiền giảm được lưu vào `CT_HOA_DON.giam_gia`. Không lưu lịch sử tên/mã chương trình trên hóa đơn. Mở lại nháp có tiền giảm cần chọn lại ưu đãi trước khi xác nhận bán.

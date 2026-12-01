@@ -2,6 +2,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:settings="clr-namespace:LVTN_HoangHung.Services"
+    xmlns:converters="clr-namespace:LVTN_HoangHung.Views.Common.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:products="clr-namespace:LVTN_HoangHung.Views.Products"
@@ -19,6 +21,7 @@
                 <ResourceDictionary
                     Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <converters:LowStockVisibilityConverter x:Key="LowStockVisibility" />
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
@@ -210,14 +213,18 @@
                                         Header="Giá bán"
                                         Binding="{Binding PriceLabel}"
                                         Width="160" />
-                                    <DataGridTextColumn
-                                        Header="Tồn"
-                                        Binding="{Binding Stock}"
-                                        Width="SizeToCells"
-                                        MinWidth="110"
-                                        ElementStyle="{StaticResource QuantityCellText}"
-                                        CellStyle="{StaticResource QuantityCell}"
-                                        IsReadOnly="True" />
+                                    <DataGridTemplateColumn Header="Tồn" MinWidth="110" Width="SizeToCells" IsReadOnly="True">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                            <StackPanel Margin="8,4" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding Stock}" TextAlignment="Right" />
+                                                <TextBlock Text="Tồn kho thấp" Foreground="#B86B00" FontSize="10" Margin="0,3,0,0">
+                                                    <TextBlock.Visibility><MultiBinding Converter="{StaticResource LowStockVisibility}">
+                                                        <Binding Path="Stock" /><Binding Path="Current.LowStockThreshold" Source="{x:Static settings:AppSettingsStore.Instance}" />
+                                                    </MultiBinding></TextBlock.Visibility>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTemplateColumn
                                         Header="Trạng thái KD"
                                         Width="165"
