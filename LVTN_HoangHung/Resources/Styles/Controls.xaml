@@ -2,7 +2,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="clr-namespace:LVTN_HoangHung.Views.Common.Converters">
-    <!-- Màu, style và control template dùng cho các thành phần giao diện. -->
     <SolidColorBrush x:Key="PageBrush" Color="#F4F6FA" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="BorderBrush" Color="#D9E0EA" />
@@ -212,7 +211,6 @@
             Property="Foreground"
             Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Style>
-    <!-- Màu nền và chữ trạng thái dùng chung ở mọi module. -->
     <Style x:Key="UnifiedStatusBadge" TargetType="Border">
         <Setter Property="Background" Value="{Binding Status, Converter={StaticResource StatusBackgroundBrush}}" />
         <Setter Property="Padding" Value="9,5" />

@@ -2,7 +2,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.Views.Brands.Dialogs.FeedbackDialog">
-    <!-- Hộp thông báo và xác nhận thao tác của trang. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

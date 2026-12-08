@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using LVTN_HoangHung.Models;
 
 namespace LVTN_HoangHung.Data.Repositories;
-// Đọc/ghi danh mục, đếm sản phẩm và tổng hợp tồn kho.
 public class CategoryRepository
 {
     public async Task<List<CategoryItem>> LoadAsync()

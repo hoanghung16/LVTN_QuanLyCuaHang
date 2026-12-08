@@ -56,7 +56,7 @@ public partial class SaleManagementViewModel : ObservableObject
     [ObservableProperty] private CustomerItem addDraft = new();
     [ObservableProperty] private string notice = "Chọn biến thể để bắt đầu bán hàng.";
     [ObservableProperty] private string error = "";
-    [ObservableProperty] private string scanMessage = "Quét sê-ri và nhấn Enter để nhận mã; có thể nhập tay.";
+    [ObservableProperty] private string scanMessage = "Nhập hoặc quét sê-ri, Enter để xác nhận.";
     [ObservableProperty] private string connectionSummary = "Chưa tải dữ liệu";
     [ObservableProperty] private string dialogTitle = "";
     [ObservableProperty] private string dialogMessage = "";
@@ -116,7 +116,7 @@ public partial class SaleManagementViewModel : ObservableObject
     public bool HasCustomerMatches => CustomerMatches.Count > 0;
     public string CustomerSearchSummary => HasCustomerMatches
         ? "Chọn khách hàng bên dưới · ↑ ↓ để di chuyển, Enter để chọn"
-        : "Không tìm thấy khách hàng. Bạn có thể bấm + Thêm để tạo mới.";
+        : "Không tìm thấy khách hàng.";
     public bool HasChanges => PendingSerials.Count > 0 || !string.IsNullOrWhiteSpace(SerialInput) ||
         (persisted.Id == 0 ? Lines.Count > 0 || SelectedCustomer?.Id > 0 : Snapshot().Fingerprint != expected);
 

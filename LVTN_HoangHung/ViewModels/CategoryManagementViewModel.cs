@@ -56,7 +56,6 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     public string ActiveSummary => $"{Categories.Count(b => b.Status == ActiveStatus)} đang sử dụng";
     public string SelectionSummary => SelectedCategory is null ? "Chưa chọn danh mục" : $"Đã chọn: {SelectedCategory.Code} · {SelectedCategory.Name}";
     public string PaginationSummary => $"Hiển thị {CategoriesView?.Cast<object>().Count() ?? Categories.Count} trên {Categories.Count} bản ghi";
-    // Thông tin kết nối và thời điểm cập nhật.
     public string LastUpdatedSummary
     {
         get; private set;
@@ -168,7 +167,6 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     public string ConnectionSummary { get; private set; } = "Chưa tải dữ liệu CSDL";
 
     private static int Id(CategoryItem brand) => int.Parse(brand.Code[2..]);
-    // Tải lại danh sách và trạng thái kết nối.
     public async Task LoadAsync()
     {
         if (IsBusy)
@@ -358,7 +356,6 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     public string StatusError => EditDraft is null ? "" : CategoryValidation.Status(EditDraft.Status);
     public bool CanSave => !IsBusy && EditDraft is not null && NameError == "" && DescriptionError == "" && StatusError == "";
 
-    // Validation và điều kiện bật nút.
     private void UpdateValidation()
     {
         OnPropertyChanged(nameof(NameError));
@@ -399,7 +396,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         if (previous == next)
             return;
         _draftStatus = next;
-        ShowFeedback(next == InactiveStatus ? "Xác nhận ngừng sử dụng" : "Xác nhận sử dụng lại", $"Chuyển danh mục {draft.Name} sang trạng thái {next}?", next == InactiveStatus ? "Dữ liệu lịch sử và sản phẩm liên kết được giữ nguyên. Danh mục sẽ không thể chọn cho sản phẩm mới. Bấm Lưu thay đổi để áp dụng." : "Danh mục có thể được chọn cho sản phẩm mới sau khi bạn bấm Lưu thay đổi.", "Xác nhận", () =>
+        ShowFeedback(next == InactiveStatus ? "Xác nhận ngừng sử dụng" : "Xác nhận sử dụng lại", $"Chuyển danh mục {draft.Name} sang trạng thái {next}?", next == InactiveStatus ? "Danh mục ngừng sử dụng không áp dụng cho sản phẩm mới. Thay đổi có hiệu lực sau khi lưu; dữ liệu liên kết được giữ nguyên." : "Danh mục có thể áp dụng cho sản phẩm mới sau khi lưu.", "Xác nhận", () =>
         {
         }, cancel: () =>
         {

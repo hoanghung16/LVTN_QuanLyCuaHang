@@ -4,7 +4,7 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/WarrantyControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="Visible" />
         </ResourceDictionary>
@@ -28,7 +28,7 @@
                     <StackPanel>
                         <Border Style="{StaticResource CardBorder}">
                             <StackPanel>
-                                <TextBlock Text="Danh sách phiếu bảo hành" Style="{StaticResource Heading}" />
+                                <TextBlock Text="Danh sách phiếu bảo hành" Style="{StaticResource WarrantyHeading}" />
                                 <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}" Margin="0,8,0,16" />
                                 <Grid IsEnabled="{Binding CanBrowse}">
                                     <Grid.ColumnDefinitions>
@@ -36,7 +36,7 @@
                                         <ColumnDefinition Width="12" />
                                         <ColumnDefinition Width="175" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBox Style="{StaticResource FieldBox}" Tag="Tìm mã phiếu, sê-ri, tên hoặc SĐT..." Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBox Style="{StaticResource WarrantyInput}" Tag="Tìm mã phiếu, sê-ri, tên hoặc SĐT..." Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                                     <ComboBox Grid.Column="2" Style="{StaticResource DesignComboBox}" ItemsSource="{Binding Filters}" DisplayMemberPath="Name" SelectedValuePath="Code" SelectedValue="{Binding StatusFilter}" />
                                 </Grid>
                                 <WrapPanel Margin="0,16,0,16">
@@ -101,7 +101,7 @@
                         </Border>
                         <Border Style="{StaticResource CardBorder}" Margin="0,20,0,0">
                             <StackPanel>
-                                <TextBlock Text="{Binding HistoryTitle}" Style="{StaticResource Heading}" Margin="0,0,0,18" />
+                                <TextBlock Text="{Binding HistoryTitle}" Style="{StaticResource WarrantyHeading}" Margin="0,0,0,18" />
                                 <DataGrid ItemsSource="{Binding History}" MinHeight="120" MaxHeight="260">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Mã phiếu" Binding="{Binding Code}" Width="*" />
@@ -127,8 +127,8 @@
                     </StackPanel>
                     <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="Chi tiết bảo hành" Style="{StaticResource Heading}" Margin="0,0,0,18" />
-                            <TextBlock Text="Chọn một phiếu để xem thông tin. Nhấn Sửa để cập nhật." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,16" />
+                            <TextBlock Text="Chi tiết bảo hành" Style="{StaticResource WarrantyHeading}" Margin="0,0,0,18" />
+                            <TextBlock Text="Chưa chọn phiếu bảo hành." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,16" />
                             <local:WarrantyEditor Visibility="{Binding HasDraft, Converter={StaticResource Visible}}" />
                         </StackPanel>
                     </Border>

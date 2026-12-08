@@ -3,7 +3,6 @@
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.Views.Products.Dialogs.VariantForm">
-    <!-- Form thêm/sửa biến thể; tồn kho không nhập trực tiếp. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

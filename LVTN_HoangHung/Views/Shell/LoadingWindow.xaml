@@ -12,7 +12,14 @@
     AllowsTransparency="True"
     Background="Transparent"
     FontFamily="Segoe UI">
-    <Window.Resources><BooleanToVisibilityConverter x:Key="LoadingVisible" /></Window.Resources>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/LoadingControls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="LoadingVisible" />
+        </ResourceDictionary>
+    </Window.Resources>
     <Border Margin="14" CornerRadius="16" Background="{StaticResource SurfaceBrush}">
         <Border.Effect>
             <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.14" Color="#182B49" />
@@ -119,48 +126,11 @@
                 </TextBlock>
                 <ProgressBar
                     x:Name="LoadingProgress"
-                    Height="4"
+                    Style="{StaticResource LoadingSpinner}"
                     Margin="0,12,0,0"
-                    IsIndeterminate="{Binding IsChecking}"
-                    Visibility="{Binding IsChecking, Converter={StaticResource LoadingVisible}}"
-                    AutomationProperties.Name="Đang khởi động ứng dụng">
-                    <ProgressBar.Template>
-                        <ControlTemplate TargetType="ProgressBar">
-                            <Border Background="{StaticResource PrimarySoftBrush}" CornerRadius="2">
-                                <Grid ClipToBounds="True">
-                                    <Border
-                                        Width="132"
-                                        CornerRadius="2"
-                                        HorizontalAlignment="Left"
-                                        Background="{StaticResource PrimaryBrush}">
-                                        <Border.RenderTransform>
-                                            <TranslateTransform x:Name="LoadingTranslation" X="-132" />
-                                        </Border.RenderTransform>
-                                    </Border>
-                                </Grid>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsIndeterminate" Value="True">
-                                    <Trigger.EnterActions>
-                                        <BeginStoryboard x:Name="LoadingAnimation">
-                                            <Storyboard RepeatBehavior="Forever">
-                                                <DoubleAnimation
-                                                    Storyboard.TargetName="LoadingTranslation"
-                                                    Storyboard.TargetProperty="X"
-                                                    From="-132"
-                                                    To="464"
-                                                    Duration="0:0:1.4" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </Trigger.EnterActions>
-                                    <Trigger.ExitActions>
-                                        <RemoveStoryboard BeginStoryboardName="LoadingAnimation" />
-                                    </Trigger.ExitActions>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </ProgressBar.Template>
-                </ProgressBar>
+                    IsIndeterminate="{Binding IsLoading}"
+                    Visibility="{Binding IsLoading, Converter={StaticResource LoadingVisible}}"
+                    AutomationProperties.Name="Đang kết nối cơ sở dữ liệu" />
                 <TextBlock
                     Text="Ứng dụng chỉ mở khi kết nối CSDL thành công."
                     Margin="0,12,0,0"

@@ -8,19 +8,9 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SaleControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SettingsControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <images:ProductImageConverter x:Key="LogoPreview" />
-            <Style x:Key="SettingsLabel" TargetType="TextBlock">
-                <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,12,0,7" />
-            </Style>
-            <Style x:Key="SettingsInput" TargetType="TextBox" BasedOn="{StaticResource FieldBox}">
-                <Setter Property="FontSize" Value="14" /><Setter Property="MinHeight" Value="42" />
-                <Setter Property="Margin" Value="0" /><Setter Property="Padding" Value="12,9" />
-            </Style>
-            <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
-                <Setter Property="Padding" Value="20" />
-            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid Margin="28,24,28,20">
@@ -54,8 +44,8 @@
                                 </Grid>
                             </Border>
                             <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
-                                <WrapPanel><Button Content="Thay logo" Command="{Binding ChooseLogoCommand}" Style="{StaticResource SaleToolbarButton}" />
-                                    <Button Content="Bỏ logo" Command="{Binding RemoveLogoCommand}" Style="{StaticResource SaleToolbarButton}" /></WrapPanel>
+                                <WrapPanel><Button Content="Thay logo" Command="{Binding ChooseLogoCommand}" Style="{StaticResource ToolbarButton}" />
+                                    <Button Content="Bỏ logo" Command="{Binding RemoveLogoCommand}" Style="{StaticResource ToolbarButton}" /></WrapPanel>
                                 <TextBlock Text="PNG, JPG · Tối đa 2 MB" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
@@ -88,7 +78,7 @@
                                 </StackPanel>
                             </Border>
                             <TextBlock Text="Hóa đơn in lại sử dụng thông tin cửa hàng hiện tại." Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0" />
-                            <Button Content="Xem/in hóa đơn mẫu" Command="{Binding PreviewInvoiceCommand}" Style="{StaticResource SaleToolbarButton}" HorizontalAlignment="Left" Margin="0,14,0,0" />
+                            <Button Content="Xem/in hóa đơn mẫu" Command="{Binding PreviewInvoiceCommand}" Style="{StaticResource ToolbarButton}" HorizontalAlignment="Left" Margin="0,14,0,0" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource SettingsCard}" Margin="0,20,0,0">
@@ -119,8 +109,8 @@
                 <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <TextBlock Text="Thay đổi được áp dụng sau khi lưu." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,18,0" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
-                    <Button Content="Hủy thay đổi" Command="{Binding CancelCommand}" Style="{StaticResource SaleToolbarButton}" />
-                    <Button Content="Lưu cài đặt" Command="{Binding SaveCommand}" Style="{StaticResource SalePrimaryButton}" />
+                    <Button Content="Hủy thay đổi" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}" />
+                    <Button Content="Lưu cài đặt" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" />
                 </StackPanel>
                 <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite">
                     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />

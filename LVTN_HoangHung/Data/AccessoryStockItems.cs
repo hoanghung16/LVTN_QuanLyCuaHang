@@ -38,10 +38,8 @@ internal static class AccessoryStockItems
                 """).SingleAsync();
             if (optionalColumns != 3)
             {
-                var connection = db.Database.GetDbConnection();
                 throw new InvalidOperationException(
-                    $"CSDL '{connection.Database}' trên máy chủ '{connection.DataSource}' hiện chỉ có {optionalColumns}/3 cột cấu hình cho phép để trống. " +
-                    "Hãy chạy toàn bộ file 04_Optional_Accessory_Configuration.sql trên đúng máy chủ này; kết quả phải có 3 dòng AllowsNull = 1, sau đó bấm Tải lại.");
+                    "Cơ sở dữ liệu chưa hỗ trợ cấu hình phụ kiện. Liên hệ người cài đặt để cập nhật cơ sở dữ liệu.");
             }
         }
         foreach (var product in accessories)

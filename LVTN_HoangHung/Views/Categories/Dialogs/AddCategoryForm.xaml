@@ -3,7 +3,6 @@
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.Views.Categories.Dialogs.AddCategoryForm">
-    <!-- Form thêm mới: trường nhập, validation và nút lưu/hủy. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

@@ -33,7 +33,7 @@ public partial class CustomerManagementViewModel : ObservableObject
     [ObservableProperty] private bool isDialogOpen;
     [ObservableProperty] private string searchText = "";
     [ObservableProperty] private string error = "";
-    [ObservableProperty] private string notice = "Bấm vào một khách hàng để xem thông tin và lịch sử mua hàng.";
+    [ObservableProperty] private string notice = "Thông tin khách hàng và lịch sử mua hàng.";
     [ObservableProperty] private string connectionSummary = "Chưa tải dữ liệu CSDL";
     [ObservableProperty] private string lastUpdated = "";
     [ObservableProperty] private string dialogTitle = "";

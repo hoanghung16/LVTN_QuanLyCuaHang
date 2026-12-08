@@ -2,7 +2,7 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/WarrantyControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -18,7 +18,7 @@
                 <ColumnDefinition Width="8" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox x:Name="SerialBox" Style="{StaticResource FieldBox}" Margin="0" VerticalAlignment="Top"
+            <TextBox x:Name="SerialBox" Style="{StaticResource WarrantyInput}" Margin="0" VerticalAlignment="Top"
                      Tag="Nhập / quét mã sê-ri" MaxLength="100" IsEnabled="{Binding CanEditSerial}"
                      Text="{Binding Draft.Serial, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
             <Button Grid.Column="2" Content="Tra cứu" Style="{StaticResource ToolbarButton}"
@@ -41,7 +41,7 @@
                 <Run Text="Lỗi / tình trạng tiếp nhận " />
                 <Run Text="*" Foreground="{StaticResource DangerBrush}" />
             </TextBlock>
-            <TextBox Style="{StaticResource FieldBox}" Text="{Binding Draft.Problem, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" Tag="Mô tả lỗi và tình trạng thiết bị khi nhận..." MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="85" VerticalScrollBarVisibility="Auto" />
+            <TextBox Style="{StaticResource WarrantyInput}" Text="{Binding Draft.Problem, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" Tag="Mô tả lỗi và tình trạng thiết bị khi nhận..." MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="85" VerticalScrollBarVisibility="Auto" />
             <Grid Margin="0,14,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
@@ -66,9 +66,9 @@
             </TextBlock>
             <ComboBox Style="{StaticResource DesignComboBox}" ItemsSource="{Binding Statuses}" DisplayMemberPath="Name" SelectedValuePath="Code" SelectedValue="{Binding Draft.Status, UpdateSourceTrigger=PropertyChanged}" />
             <TextBlock Text="Ghi chú (tối đa 500 ký tự)" Style="{StaticResource FieldLabel}" Margin="0,14,0,6" />
-            <TextBox Style="{StaticResource FieldBox}" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="65" VerticalScrollBarVisibility="Auto" />
+            <TextBox Style="{StaticResource WarrantyInput}" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" MaxLength="500" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="65" VerticalScrollBarVisibility="Auto" />
             <TextBlock Text="Nội dung xử lý (tối đa 1000 ký tự)" Style="{StaticResource FieldLabel}" Margin="0,14,0,6" />
-            <TextBox Style="{StaticResource FieldBox}" Text="{Binding Draft.Resolution, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="85" VerticalScrollBarVisibility="Auto" />
+            <TextBox Style="{StaticResource WarrantyInput}" Text="{Binding Draft.Resolution, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" MaxLength="1000" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="85" VerticalScrollBarVisibility="Auto" />
             <TextBlock Text="Ngày trả thực tế (khi Đã trả)" Style="{StaticResource FieldLabel}" Margin="0,14,0,6" />
             <DatePicker Style="{StaticResource ValidationDatePicker}" SelectedDate="{Binding Draft.ReturnedDate, UpdateSourceTrigger=PropertyChanged}" />
         </StackPanel>

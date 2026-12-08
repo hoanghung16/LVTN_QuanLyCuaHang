@@ -3,7 +3,6 @@ using LVTN_HoangHung.Validation;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace LVTN_HoangHung.Items;
-// Thông tin sản phẩm và số liệu tổng hợp phục vụ binding.
 public sealed partial class ProductItem : FormModel
 {
     public string? OriginalState { get; set; }

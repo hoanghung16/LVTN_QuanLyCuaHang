@@ -3,23 +3,9 @@
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="13">
     <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SaleControls.xaml" />
+        <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/DashboardControls.xaml" />
     </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="DashboardVisible" />
-        <Style x:Key="DashboardMuted" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="FontSize" Value="12" /></Style>
-        <Style x:Key="DashboardHeading" TargetType="TextBlock"><Setter Property="FontSize" Value="18" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
-        <Style x:Key="DashboardCard" TargetType="Border" BasedOn="{StaticResource CardBorder}"><Setter Property="Padding" Value="20" /></Style>
-        <Style x:Key="DashboardLink" TargetType="Button" BasedOn="{StaticResource SaleToolbarButton}"><Setter Property="Margin" Value="0" /></Style>
-        <Style x:Key="DashboardViewButton" TargetType="Button" BasedOn="{StaticResource DashboardLink}">
-            <Setter Property="Width" Value="72" />
-            <Setter Property="Height" Value="40" />
-            <Setter Property="Padding" Value="12,8" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style x:Key="DashboardActionCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-            <Setter Property="Padding" Value="8,4" />
-        </Style>
     </ResourceDictionary></UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" behaviors:MouseWheelScrollBehavior.IsEnabled="True">
         <StackPanel Margin="28,24,28,28">
@@ -28,8 +14,8 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <StackPanel><TextBlock Text="Trang tổng quan" FontSize="28" FontWeight="SemiBold" /><TextBlock Text="{Binding Subtitle}" Style="{StaticResource DashboardMuted}" Margin="0,7,12,0" /></StackPanel>
                 <WrapPanel x:Name="HeaderActions" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Button Content="Bán hàng" Command="{Binding OpenSalesCommand}" Style="{StaticResource SalePrimaryButton}" Margin="0,0,8,8" />
-                    <Button Content="Nhập hàng" Command="{Binding OpenPurchasesCommand}" Style="{StaticResource SaleToolbarButton}" Margin="0,0,0,8" />
+                    <Button Content="Bán hàng" Command="{Binding OpenSalesCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" />
+                    <Button Content="Nhập hàng" Command="{Binding OpenPurchasesCommand}" Style="{StaticResource ToolbarButton}" Margin="0,0,0,8" />
                 </WrapPanel>
             </Grid>
             <WrapPanel VerticalAlignment="Center" Margin="0,0,0,14">

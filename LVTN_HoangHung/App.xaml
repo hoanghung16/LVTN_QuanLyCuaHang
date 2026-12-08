@@ -3,7 +3,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.App"
     ShutdownMode="OnExplicitShutdown">
-    <!-- Tài nguyên dùng chung và cửa sổ khởi động. -->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

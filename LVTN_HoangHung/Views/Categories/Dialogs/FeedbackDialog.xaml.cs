@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 
 namespace LVTN_HoangHung.Views.Categories.Dialogs;
-// Hiển thị thông báo, xác nhận thao tác và khôi phục focus sau khi đóng.
 public partial class FeedbackDialog : UserControl
 {
     public FeedbackDialog() => InitializeComponent();

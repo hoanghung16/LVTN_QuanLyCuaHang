@@ -49,7 +49,7 @@ public partial class ReportViewModel : ObservableObject
     public List<ReportBrand> BrandRevenue => Data?.Brands ?? new();
     public string ChartTitle => Data != null && (Data.Filter.To - Data.Filter.From).Days > 30 ? "Doanh thu theo tháng" : "Doanh thu theo ngày";
     public string DetailTitle => $"Chi tiết {Kind.ToLower()}";
-    public string EmptyText => Data == null ? "Chọn bộ lọc và bấm Xem báo cáo." : Kind == "Doanh thu" && Data.Sales.Count == 0 || Detail?.Count == 0 ? "Không có giao dịch phù hợp trong kỳ." : "";
+    public string EmptyText => Data == null ? "Chưa có dữ liệu báo cáo." : Kind == "Doanh thu" && Data.Sales.Count == 0 || Detail?.Count == 0 ? "Không có giao dịch phù hợp trong kỳ." : "";
     public string StockCaption => Data == null ? "Tồn hiện tại" : $"{Data.Stock.Count:N0} biến thể • Tồn hiện tại lúc {Data.Updated:HH:mm dd/MM/yyyy} • Không phải tồn cuối kỳ";
     public string StockTotal => Data == null ? "—" : $"Tổng theo bộ lọc: {Data.CurrentStock:N0} sản phẩm";
     public string WarrantyText => Data?.WarrantySummary ?? "Chưa tải dữ liệu";

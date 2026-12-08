@@ -45,7 +45,7 @@ public partial class SupplierManagementViewModel : ObservableObject
     [ObservableProperty] private string confirmText = "Đóng";
     [ObservableProperty] private string reason = "";
     [ObservableProperty] private string error = "";
-    [ObservableProperty] private string notice = "Chọn nhà cung cấp để xem thông tin và phiếu nhập liên kết.";
+    [ObservableProperty] private string notice = "Thông tin nhà cung cấp và phiếu nhập liên kết.";
     [ObservableProperty] private string connectionSummary = "Chưa tải dữ liệu CSDL";
     [ObservableProperty] private string lastUpdated = "";
     public bool IsIdle => !IsBusy;

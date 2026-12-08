@@ -2,7 +2,6 @@
 using LVTN_HoangHung.ViewModels;
 
 namespace LVTN_HoangHung.Views.Products;
-// View chi tiết kế thừa DataContext; hỗ trợ chuyển tab và focus ô tên.
 public partial class ProductDetailView : UserControl
 {
     public ProductDetailView() => InitializeComponent();

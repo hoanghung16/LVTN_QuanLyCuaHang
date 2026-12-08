@@ -5,7 +5,6 @@
     FontFamily="Inter"
     FontSize="12"
     Foreground="{StaticResource InkBrush}">
-    <!-- Chi tiết sản phẩm: ba tab dùng chung ViewModel của trang quản lý. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -38,7 +37,6 @@
                 <ListBoxItem
                     Content="Hình ảnh" />
             </ListBox>
-            <!-- Tab Thông tin chung -->
             <StackPanel>
                 <StackPanel.Style>
                     <Style
@@ -193,7 +191,6 @@
                     TextWrapping="Wrap"
                     Margin="0,8,0,8" />
             </StackPanel>
-            <!-- Tab Biến thể: danh sách ở trên, khung sửa ở dưới -->
             <StackPanel>
                 <StackPanel.Style>
                     <Style
@@ -460,7 +457,6 @@
                     </TextBlock>
                 </StackPanel>
             </StackPanel>
-            <!-- Tab Hình ảnh: danh sách ảnh và editor theo lựa chọn -->
             <StackPanel>
                 <StackPanel.Style>
                     <Style

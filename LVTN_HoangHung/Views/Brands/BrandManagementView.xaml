@@ -9,7 +9,6 @@
     Foreground="{StaticResource InkBrush}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
-    <!-- Bố cục trang quản lý: danh sách, bộ lọc, bản chỉnh sửa và dialog. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -27,7 +26,6 @@
             <RowDefinition
                 Height="32" />
         </Grid.RowDefinitions>
-        <!-- ===== Tiêu đề trang ===== -->
         <Grid
             Grid.Row="0"
             Margin="28,0,28,0">
@@ -58,7 +56,6 @@
                 </StackPanel>
             </Button>
         </Grid>
-        <!-- ===== Nội dung ===== -->
         <ScrollViewer
             behaviors:MouseWheelScrollBehavior.IsEnabled="True"
             CanContentScroll="False"
@@ -110,7 +107,6 @@
                         </ColumnDefinition.Style>
                     </ColumnDefinition>
                 </Grid.ColumnDefinitions>
-                <!-- Cột trái: card danh sách + thanh thông tin (thanh này chỉ rộng bằng card, như ảnh) -->
                 <StackPanel
                     Grid.Column="0"
                     VerticalAlignment="Top">
@@ -185,7 +181,6 @@
                                     ItemsSource="{Binding StatusFilters}"
                                     SelectedItem="{Binding SelectedFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
                             </Grid>
-                            <!-- Thanh công cụ: bật/tắt theo dòng đang chọn -->
                             <Grid
                                 Grid.Row="2"
                                 Margin="20,0,20,0">
@@ -231,7 +226,6 @@
                                         Content="Sử dụng lại" />
                                 </StackPanel>
                             </Grid>
-                            <!-- Bảng có viền bo góc bao quanh cả header + dòng -->
                             <Border
                                 Grid.Row="3"
                                 Margin="20,0,20,0"
@@ -311,7 +305,6 @@
                                     </ListView.View>
                                 </ListView>
                             </Border>
-                            <!-- Phân trang: "Trước" [1] "Sau" -->
                             <Grid
                                 Grid.Row="4"
                                 Margin="20,0,20,0">
@@ -340,7 +333,6 @@
                         </Grid>
                     </Border>
                 </StackPanel>
-                <!-- Cột phải: thông tin thương hiệu (cao theo nội dung, có thêm ghi chú cuối panel) -->
                 <Border
                     Grid.Column="2"
                     VerticalAlignment="Top"
@@ -502,7 +494,6 @@
                 </Border>
             </Grid>
         </ScrollViewer>
-        <!-- ===== Footer: trái / giữa / phải như ảnh ===== -->
         <Border
             Grid.Row="2"
             Background="{StaticResource SurfaceBrush}"

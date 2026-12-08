@@ -8,7 +8,13 @@ public partial class StartupConnectionViewModel : ObservableObject
 {
     private readonly Func<DatabaseConnectionOptions> getOptions;
     private readonly IDatabaseConnectionTester tester;
-    [ObservableProperty] private bool isChecking;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLoading))]
+    private bool isChecking;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLoading))]
+    private bool isOpening;
+    public bool IsLoading => IsChecking || IsOpening;
     [ObservableProperty] private bool isFailed;
     [ObservableProperty] private string message = "Đang kiểm tra kết nối CSDL…";
     public string? VerifiedConnectionString { get; private set; }
@@ -20,7 +26,7 @@ public partial class StartupConnectionViewModel : ObservableObject
     public async Task<bool> VerifyAsync(CancellationToken cancellationToken = default)
     {
         if (IsChecking) return false;
-        IsChecking = true; IsFailed = false; VerifiedConnectionString = null;
+        IsChecking = true; IsOpening = false; IsFailed = false; VerifiedConnectionString = null;
         Message = "Đang kiểm tra kết nối CSDL…";
         try
         {
@@ -30,6 +36,7 @@ public partial class StartupConnectionViewModel : ObservableObject
             if (result.Success)
             {
                 VerifiedConnectionString = options.ToConnectionString();
+                IsOpening = true;
                 Message = "Kết nối thành công. Đang mở ứng dụng…";
                 return true;
             }

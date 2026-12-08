@@ -14,7 +14,6 @@
     FontSize="12"
     Foreground="{StaticResource InkBrush}"
     Background="{StaticResource PageBrush}">
-    <!-- Danh sách sản phẩm và các lớp dialog; form mặc định ẩn. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

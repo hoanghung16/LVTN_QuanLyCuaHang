@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
 namespace LVTN_HoangHung.Views.Shell;
-// Khởi tạo cửa sổ chính.
 public partial class MainWindow : Window
 {
     private readonly double normalMinWidth;

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using LVTN_HoangHung.Models;
 
 namespace LVTN_HoangHung.Data.Repositories;
-// Đọc/ghi thương hiệu và kiểm tra dữ liệu liên kết trước khi xóa.
 public class BrandRepository
 {
     public async Task<List<BrandItem>> LoadAsync()

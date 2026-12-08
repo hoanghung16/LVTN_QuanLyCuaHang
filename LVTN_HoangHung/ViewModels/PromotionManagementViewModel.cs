@@ -33,7 +33,7 @@ public partial class PromotionManagementViewModel : ObservableObject
     [ObservableProperty] private string productSelectionMessage = "";
     [ObservableProperty] private string statusFilter = "Tất cả trạng thái";
     [ObservableProperty] private string error = "";
-    [ObservableProperty] private string notice = "Bấm vào chương trình để xem thông tin khuyến mãi.";
+    [ObservableProperty] private string notice = "Thông tin chương trình khuyến mãi.";
     [ObservableProperty] private string connectionSummary = "Chưa tải dữ liệu CSDL";
     [ObservableProperty] private string lastUpdated = "";
     [ObservableProperty] private string dialogTitle = "";

@@ -2,19 +2,19 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/WarrantyControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid Background="#990F1D2F" KeyboardNavigation.TabNavigation="Cycle">
         <Border Background="White" CornerRadius="10" MaxWidth="560" VerticalAlignment="Center" Margin="24" Padding="26">
             <StackPanel IsEnabled="{Binding CanInteract}">
-                <TextBlock Text="{Binding DialogTitle}" Style="{StaticResource Heading}" />
+                <TextBlock Text="{Binding DialogTitle}" Style="{StaticResource WarrantyHeading}" />
                 <TextBlock Text="{Binding DialogDescription}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,20" />
                 <TextBlock Text="{Binding Draft.Code}" FontWeight="SemiBold" Margin="0,0,0,16" />
                 <StackPanel Visibility="{Binding IsCancelDialog, Converter={StaticResource Visible}}">
                     <TextBlock Text="Ghi chú / lý do hủy (tối đa 500 ký tự)" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource FieldBox}" MaxLength="500" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged}" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap" />
+                    <TextBox Style="{StaticResource WarrantyInput}" MaxLength="500" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged}" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel>
                     <StackPanel.Style>

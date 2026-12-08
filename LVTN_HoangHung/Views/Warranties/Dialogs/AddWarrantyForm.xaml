@@ -2,7 +2,7 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/WarrantyControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -16,7 +16,7 @@
                 </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,20">
                     <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource AppIconButton}" Command="{Binding CancelEditCommand}" IsEnabled="{Binding CanSave}"  Padding="0" />
-                    <TextBlock Text="Tiếp nhận bảo hành" Style="{StaticResource Heading}" VerticalAlignment="Center" />
+                    <TextBlock Text="Tiếp nhận bảo hành" Style="{StaticResource WarrantyHeading}" VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" behaviors:MouseWheelScrollBehavior.IsEnabled="True">
                     <StackPanel>

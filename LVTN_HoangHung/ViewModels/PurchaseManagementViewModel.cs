@@ -577,7 +577,7 @@ public partial class PurchaseManagementViewModel : FormModel
     private void UpdateLine()
     {
         if (ApplyLineInput())
-            Feedback = "Đã cập nhật dòng. Bấm Lưu nháp hoặc Xác nhận nhập để lưu phiếu.";
+            Feedback = "Đã cập nhật dòng. Phiếu chưa được lưu.";
     }
     private bool ApplyLineInput()
     {

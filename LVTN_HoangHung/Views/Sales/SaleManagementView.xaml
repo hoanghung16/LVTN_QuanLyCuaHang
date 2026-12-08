@@ -203,7 +203,7 @@
                                                     Style="{StaticResource SaleToolbarButton}" Margin="8,0,0,0" />
                                             <TextBlock Text="Khuyến mãi hóa đơn" FontWeight="SemiBold" VerticalAlignment="Center" />
                                         </DockPanel>
-                                        <TextBlock Text="Tích chọn chương trình muốn áp dụng. Có thể cộng dồn; ưu đãi đặc biệt cần đáp ứng điều kiện."
+                                        <TextBlock Text="Khuyến mãi có thể cộng dồn. Ưu đãi đặc biệt áp dụng theo điều kiện."
                                                    Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,6" />
                                         <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto"
                                                       behaviors:MouseWheelScrollBehavior.IsEnabled="True">

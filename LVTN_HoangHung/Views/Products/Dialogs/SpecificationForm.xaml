@@ -5,7 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.Views.Products.Dialogs.SpecificationForm"
     KeyDown="Form_KeyDown">
-    <!-- Form thuộc tính dùng chung: RAM, dung lượng và màu sắc. -->
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -70,7 +69,7 @@
                             <ListBoxItem Content="Màu sắc" />
                         </ListBox>
                         <TextBlock
-                            Text="Chọn một dòng để sửa hoặc xóa; nhập giá trị mới rồi bấm Thêm."
+                            Text="Danh sách giá trị cấu hình."
                             Style="{StaticResource MutedText}"
                             TextWrapping="Wrap"
                             Margin="0,0,0,16" />

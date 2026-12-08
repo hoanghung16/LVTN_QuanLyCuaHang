@@ -57,7 +57,7 @@ public partial class DatabaseSettingsViewModel : ObservableObject
             if (result.Success && save)
             {
                 await store.SaveAsync(options);
-                Message = "Đã lưu kết nối. Khi đang trong ứng dụng, hãy khởi động lại để áp dụng kết nối mới.";
+                Message = "Đã lưu kết nối. Kết nối mới áp dụng sau khi khởi động lại ứng dụng.";
                 Saved?.Invoke();
             }
         }

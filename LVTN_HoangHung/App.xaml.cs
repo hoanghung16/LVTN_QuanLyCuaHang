@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Threading;
 using LVTN_HoangHung.Views.Shell;
 using LVTN_HoangHung.Data;
@@ -29,8 +29,7 @@ public partial class App : System.Windows.Application
             if (!loadingWindow.IsVisible)
                 return;
 
-            // Giữ loading tối thiểu một giây để tránh chớp cửa sổ trên máy nhanh.
-            var minimumDisplay = Task.Delay(TimeSpan.FromSeconds(1));
+            var minimumDisplay = Task.Delay(TimeSpan.FromSeconds(5));
             var verifiedConnection = await loadingWindow.WaitForDatabaseAsync();
             if (verifiedConnection == null || !loadingWindow.IsVisible)
                 return;
@@ -55,9 +54,9 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
-            System.Diagnostics.Trace.TraceError("Không thể khởi động Hưng Shop: {0}", exception);
+            System.Diagnostics.Trace.TraceError("Không thể khởi động : {0}", exception);
             System.Windows.MessageBox.Show(
-                "Không thể mở giao diện ứng dụng. Vui lòng khởi động lại Hưng Shop.",
+                "Không thể mở ứng dụng. Vui lòng khởi động lại.",
                 "Không thể khởi động",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

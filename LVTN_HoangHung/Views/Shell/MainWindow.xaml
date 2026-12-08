@@ -12,7 +12,6 @@
     WindowState="Normal"
     WindowStyle="None"
     ResizeMode="CanResize">
-    <!-- Cửa sổ chứa giao diện chính của ứng dụng. -->
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome
             CaptionHeight="44"

@@ -4,7 +4,6 @@ using System.Windows.Input;
 using LVTN_HoangHung.ViewModels;
 
 namespace LVTN_HoangHung.Views.Products.Dialogs;
-// Form quản lý thuộc tính; xử lý đóng và focus ô nhập.
 public partial class SpecificationForm : UserControl
 {
     public event RoutedEventHandler? CloseRequested;

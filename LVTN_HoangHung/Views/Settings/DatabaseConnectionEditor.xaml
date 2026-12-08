@@ -2,13 +2,9 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     FontFamily="Segoe UI" FontSize="14" Foreground="{StaticResource InkBrush}">
     <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SaleControls.xaml" />
+        <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SettingsControls.xaml" />
     </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="DatabaseVisible" />
-        <Style x:Key="DatabaseLabel" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,12,0,6" /></Style>
-        <Style x:Key="DatabaseInput" TargetType="TextBox" BasedOn="{StaticResource FieldBox}">
-            <Setter Property="MinHeight" Value="42" /><Setter Property="FontSize" Value="14" /><Setter Property="Margin" Value="0" />
-        </Style>
     </ResourceDictionary></UserControl.Resources>
     <StackPanel>
         <StackPanel IsEnabled="{Binding IsIdle}">
@@ -27,9 +23,9 @@
             <CheckBox Content="Tin cậy chứng chỉ máy chủ nội bộ" IsChecked="{Binding TrustServerCertificate}" Margin="0,0,0,12" />
             <TextBlock Text="Cấu hình được lưu riêng trên máy này. Mật khẩu SQL được bảo vệ theo tài khoản Windows hiện tại. Kết nối mới áp dụng ở lần khởi động tiếp theo." Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
             <WrapPanel Margin="0,16,0,0">
-                <Button Content="Kiểm tra kết nối" Command="{Binding TestCommand}" Style="{StaticResource SaleToolbarButton}" Margin="0,0,8,8" />
-                <Button Content="Lưu kết nối" Command="{Binding SaveCommand}" Style="{StaticResource SalePrimaryButton}" Margin="0,0,8,8" />
-                <Button Content="Hủy thay đổi" Command="{Binding ResetCommand}" Style="{StaticResource SaleToolbarButton}" Margin="0,0,0,8" />
+                <Button Content="Kiểm tra kết nối" Command="{Binding TestCommand}" Style="{StaticResource ToolbarButton}" Margin="0,0,8,8" />
+                <Button Content="Lưu kết nối" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" />
+                <Button Content="Hủy thay đổi" Command="{Binding ResetCommand}" Style="{StaticResource ToolbarButton}" Margin="0,0,0,8" />
             </WrapPanel>
         </StackPanel>
         <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite">
