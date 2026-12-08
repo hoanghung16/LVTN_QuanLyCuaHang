@@ -1,8 +1,8 @@
+using LVTN_HoangHung.Configuration;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using LVTN_HoangHung.Items;
-using LVTN_HoangHung.Models;
 using LVTN_HoangHung.Services;
 
 namespace LVTN_HoangHung.Views.Settings;

@@ -44,7 +44,7 @@
             Value="0" />
         <Setter
             Property="MinHeight"
-            Value="36" />
+            Value="40" />
         <Setter
             Property="VerticalContentAlignment"
             Value="Center" />
@@ -227,55 +227,6 @@
             Property="HorizontalContentAlignment"
             Value="Center" />
     </Style>
-    <Style
-        x:Key="SupplierReceiptBadge"
-        TargetType="Border"
-        BasedOn="{StaticResource Chip}">
-        <Setter
-            Property="Background"
-            Value="{StaticResource PageBrush}" />
-        <Setter
-            Property="HorizontalAlignment"
-            Value="Left" />
-        <Style.Triggers>
-            <DataTrigger
-                Binding="{Binding Status}"
-                Value="Đã xác nhận">
-                <Setter
-                    Property="Background"
-                    Value="{StaticResource SuccessSoftBrush}" />
-            </DataTrigger>
-            <DataTrigger
-                Binding="{Binding Status}"
-                Value="Đã hủy">
-                <Setter
-                    Property="Background"
-                    Value="{StaticResource DangerSoftBrush}" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-    <Style
-        x:Key="SupplierReceiptStatusText"
-        TargetType="TextBlock"
-        BasedOn="{StaticResource ChipText}">
-        <Setter
-            Property="Foreground"
-            Value="{StaticResource MutedBrush}" />
-        <Style.Triggers>
-            <DataTrigger
-                Binding="{Binding Status}"
-                Value="Đã xác nhận">
-                <Setter
-                    Property="Foreground"
-                    Value="{StaticResource SuccessBrush}" />
-            </DataTrigger>
-            <DataTrigger
-                Binding="{Binding Status}"
-                Value="Đã hủy">
-                <Setter
-                    Property="Foreground"
-                    Value="{StaticResource DangerBrush}" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+    <Style x:Key="SupplierReceiptBadge" TargetType="Border" BasedOn="{StaticResource UnifiedStatusBadge}" />
+    <Style x:Key="SupplierReceiptStatusText" TargetType="TextBlock" BasedOn="{StaticResource UnifiedStatusText}" />
 </ResourceDictionary>

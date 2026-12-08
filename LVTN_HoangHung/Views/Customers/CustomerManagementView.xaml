@@ -3,7 +3,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Customers.Dialogs"
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
-    Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="12">
+    Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="12"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -24,7 +26,7 @@
                 <TextBlock Text="Quản lý thông tin liên hệ và theo dõi lịch sử mua hàng." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,0" />
             </StackPanel>
             <Button Grid.Column="1" Content="+  Thêm khách hàng" Command="{Binding AddCommand}" IsEnabled="{Binding CanBrowse}"
-                    Style="{StaticResource PrimaryButton}" Padding="16,11" VerticalAlignment="Center" />
+                    Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" />
         </Grid>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding IsPageEnabled}"
                       behaviors:MouseWheelScrollBehavior.IsEnabled="True">
@@ -49,7 +51,7 @@
                             <DockPanel Margin="0,0,0,16">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button Content="Sửa" Style="{StaticResource ToolbarButton}" Command="{Binding EditCommand}" IsEnabled="{Binding CanEdit}" />
-                                    <Button Content="Xóa" Style="{StaticResource ToolbarButton}" Foreground="#C94747" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanEdit}" />
+                                    <Button Content="Xóa" Style="{StaticResource AppDangerButton}" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanEdit}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding SelectionSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </DockPanel>
@@ -66,9 +68,11 @@
                             </DataGrid>
                             <DockPanel Margin="0,16,0,0">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Content="Trước" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}" Style="{StaticResource ToolbarButton}" />
-                                    <Border Style="{StaticResource Chip}" Background="#E9EEFF" Margin="0,0,6,0"><TextBlock Text="{Binding PageText}" Foreground="{StaticResource PrimaryBrush}" /></Border>
-                                    <Button Content="Sau" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" Style="{StaticResource ToolbarButton}" />
+                                    <Button Content="Trước" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}" Style="{StaticResource PaginationButton}" />
+                                    <Border Style="{StaticResource CurrentPageBadge}">
+                                        <TextBlock Text="{Binding PageText}" Style="{StaticResource CurrentPageText}" />
+                                    </Border>
+                                    <Button Content="Sau" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" Style="{StaticResource PaginationButton}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding PaginationSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </DockPanel>
@@ -86,7 +90,13 @@
                                     <DataGridTextColumn Header="Mã hóa đơn" Binding="{Binding Code}" Width="125" />
                                     <DataGridTextColumn Header="Ngày mua" Binding="{Binding DateText}" Width="95" />
                                     <DataGridTextColumn Header="Sản phẩm" Binding="{Binding Products}" Width="*" MinWidth="100" ElementStyle="{StaticResource CustomerTableText}" />
-                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding StatusText}" Width="110" ElementStyle="{StaticResource CustomerTableText}" />
+                                    <DataGridTemplateColumn Header="Trạng thái" Width="110">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <Border Style="{StaticResource UnifiedStatusBadge}">
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource UnifiedStatusText}" />
+                    </Border>
+                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="Thanh toán" Binding="{Binding TotalText}" Width="110" ElementStyle="{StaticResource ReceiptMoney}" HeaderStyle="{StaticResource ReceiptMoneyHeader}" />
                                 </DataGrid.Columns>
                             </DataGrid>
@@ -108,7 +118,7 @@
                     <StackPanel>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseDetailsCommand}" IsEnabled="{Binding CanBrowse}"
-                                    Style="{StaticResource ToolbarButton}" ToolTip="Đóng thông tin khách hàng" />
+                                    Style="{StaticResource AppIconButton}" ToolTip="Đóng thông tin khách hàng"  Padding="0" />
                             <TextBlock Text="{Binding FormTitle}" Style="{StaticResource Heading}" TextWrapping="Wrap" />
                         </DockPanel>
                         <TextBlock Text="{Binding FormSubtitle}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
@@ -129,9 +139,9 @@
                         <TextBlock Text="Ghi chú" Style="{StaticResource Label}" />
                         <TextBox Style="{StaticResource CustomerInput}" Tag="Nhập ghi chú..." MinHeight="72" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
                                  Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
-                        <TextBlock Text="{Binding Error}" Foreground="#C94747" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
                         <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding IsEditing, Converter={StaticResource Visible}}">
-                            <Button Content="Lưu thay đổi" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButton}" Padding="14,10" Margin="0,0,8,0" />
+                            <Button Content="Lưu thay đổi" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" />
                             <Button Content="Hủy" Command="{Binding CancelCommand}" IsEnabled="{Binding IsIdle}" Style="{StaticResource ToolbarButton}" />
                         </StackPanel>
                         <TextBlock
@@ -146,8 +156,8 @@
                 <TextBlock Text="{Binding ConnectionSummary}" Style="{StaticResource MutedText}" />
             </DockPanel>
         </Border>
-        <dialogs:AddCustomerForm x:Name="AddOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}}" />
-        <dialogs:InvoiceDetailsDialog x:Name="InvoiceOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="{Binding IsInvoiceOpen, Converter={StaticResource Visible}}" />
-        <dialogs:FeedbackDialog x:Name="FeedbackOverlay" Grid.RowSpan="3" Panel.ZIndex="20" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}}" />
+        <dialogs:AddCustomerForm x:Name="AddOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
+        <dialogs:InvoiceDetailsDialog x:Name="InvoiceOverlay" Grid.RowSpan="3" Panel.ZIndex="10" Visibility="{Binding IsInvoiceOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
+        <dialogs:FeedbackDialog x:Name="FeedbackOverlay" Grid.RowSpan="3" Panel.ZIndex="20" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
     </Grid>
 </UserControl>

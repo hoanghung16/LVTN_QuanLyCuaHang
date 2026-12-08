@@ -3,7 +3,9 @@
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Sales.Dialogs"
     xmlns:customers="clr-namespace:LVTN_HoangHung.Views.Customers.Dialogs"
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
-    Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="12">
+    Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="12"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
     <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SaleControls.xaml" />
     </ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
@@ -72,7 +74,7 @@
                                             <StackPanel>
                                                 <DockPanel><Button DockPanel.Dock="Right" Content="Xóa danh sách" Command="{Binding ClearSerialsCommand}" Style="{StaticResource SaleToolbarButton}" /><TextBlock Text="{Binding PendingSummary}" FontWeight="SemiBold" VerticalAlignment="Center" /></DockPanel>
                                                 <ScrollViewer MaxHeight="130" VerticalScrollBarVisibility="Auto"><ItemsControl ItemsSource="{Binding PendingSerials}"><ItemsControl.ItemTemplate><DataTemplate>
-                                                    <DockPanel Margin="0,6,0,0"><Button DockPanel.Dock="Right" Content="×" Foreground="{StaticResource DangerBrush}" Style="{StaticResource SaleToolbarButton}" Padding="10,6" Command="{Binding DataContext.RemoveSerialCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" /><TextBlock Text="{Binding}" VerticalAlignment="Center" /></DockPanel>
+                                                    <DockPanel Margin="0,6,0,0"><Button DockPanel.Dock="Right" Content="×" Foreground="{StaticResource DangerBrush}" Style="{StaticResource AppIconButton}" Padding="0" Command="{Binding DataContext.RemoveSerialCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" /><TextBlock Text="{Binding}" VerticalAlignment="Center" /></DockPanel>
                                                 </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
                                             </StackPanel>
                                         </Border>
@@ -92,7 +94,7 @@
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                             <StackPanel>
-                                <DockPanel><Border DockPanel.Dock="Right" Background="#E9EEFF" CornerRadius="4" Padding="8,5"><TextBlock Text="{Binding InvoiceStatus}" Foreground="{StaticResource PrimaryBrush}" /></Border><TextBlock Text="{Binding InvoiceTitle}" Style="{StaticResource Heading}" TextWrapping="Wrap" /></DockPanel>
+                                <DockPanel><Border DockPanel.Dock="Right" Background="{Binding InvoiceStatus, Converter={StaticResource StatusBackgroundBrush}}" CornerRadius="2" Padding="9,5"><TextBlock Text="{Binding InvoiceStatus}" Foreground="{Binding InvoiceStatus, Converter={StaticResource StatusForegroundBrush}}" /></Border><TextBlock Text="{Binding InvoiceTitle}" Style="{StaticResource Heading}" TextWrapping="Wrap" /></DockPanel>
                                 <TextBlock Text="{Binding InvoiceSubtitle}" Style="{StaticResource MutedText}" Margin="0,6,0,12" />
                                 <StackPanel x:Name="CustomerSearchArea" IsEnabled="{Binding CanEdit}"
                                             LostKeyboardFocus="CustomerSearchArea_LostKeyboardFocus">
@@ -183,7 +185,7 @@
                                         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <StackPanel Margin="0,0,6,0"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0" /><TextBlock Text="{Binding SerialText}" FontSize="10" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" /><TextBlock Text="{Binding PriceText, StringFormat=Đơn giá: {0}}" Style="{StaticResource MutedText}" Margin="0,4,0,0" /><TextBlock Text="{Binding PromotionText}" Foreground="{StaticResource SuccessBrush}" FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" /></StackPanel>
                                             <StackPanel Grid.Column="1" HorizontalAlignment="Right"><TextBlock Text="{Binding Quantity, StringFormat=SL: {0}}" HorizontalAlignment="Right" /><TextBlock Text="{Binding TotalText}" FontWeight="SemiBold" Margin="0,8,0,8" />
-                                                <StackPanel Orientation="Horizontal"><Button Content="Sửa" Style="{StaticResource SaleToolbarButton}" Command="{Binding DataContext.EditLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}" /><Button Content="×" Foreground="{StaticResource DangerBrush}" Style="{StaticResource SaleToolbarButton}" Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}" /></StackPanel>
+                                                <StackPanel Orientation="Horizontal"><Button Content="Sửa" Style="{StaticResource SaleToolbarButton}" Command="{Binding DataContext.EditLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}" /><Button Content="×" Foreground="{StaticResource DangerBrush}" Style="{StaticResource AppIconButton}" Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}"  Padding="0" /></StackPanel>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -275,7 +277,7 @@
                                 <DataGridTextColumn Header="Khách hàng" Binding="{Binding CustomerName}" Width="1.5*" />
                                 <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TotalText}" Width="1.1*" ElementStyle="{StaticResource ReceiptMoney}" />
                                 <DataGridTextColumn Header="Ngày lập" Binding="{Binding DateText}" Width="1.2*" />
-                                <DataGridTemplateColumn Header="Trạng thái" Width="130"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource SaleStatus}" HorizontalAlignment="Left"><TextBlock Text="{Binding StatusText}" /></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Trạng thái" Width="130"><DataGridTemplateColumn.CellTemplate><DataTemplate><Border Style="{StaticResource SaleStatus}" HorizontalAlignment="Left"><TextBlock Text="{Binding StatusText}"  Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}" /></Border></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                         <TextBlock Grid.Row="2" Text="Không có hóa đơn phù hợp với bộ lọc."
@@ -299,8 +301,8 @@
             </TabItem>
         </TabControl>
         <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="28,6"><TextBlock Text="{Binding ConnectionSummary}" Style="{StaticResource MutedText}" /></Border>
-        <customers:AddCustomerForm x:Name="AddOverlay" Grid.RowSpan="4" Panel.ZIndex="10" Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}}" />
-        <dialogs:InvoiceDetailsDialog x:Name="DetailsOverlay" Grid.RowSpan="4" Panel.ZIndex="20" Visibility="{Binding IsDetailsOpen, Converter={StaticResource Visible}}" />
-        <dialogs:SaleFeedbackDialog x:Name="FeedbackOverlay" Grid.RowSpan="4" Panel.ZIndex="30" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}}" />
+        <customers:AddCustomerForm x:Name="AddOverlay" Grid.RowSpan="4" Panel.ZIndex="10" Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
+        <dialogs:InvoiceDetailsDialog x:Name="DetailsOverlay" Grid.RowSpan="4" Panel.ZIndex="20" Visibility="{Binding IsDetailsOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
+        <dialogs:SaleFeedbackDialog x:Name="FeedbackOverlay" Grid.RowSpan="4" Panel.ZIndex="30" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
     </Grid>
 </UserControl>

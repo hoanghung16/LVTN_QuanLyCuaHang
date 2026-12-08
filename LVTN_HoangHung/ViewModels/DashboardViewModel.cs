@@ -30,7 +30,9 @@ public partial class DashboardViewModel : ObservableObject
     public string Subtitle => $"Theo dõi hoạt động cửa hàng {settings.Current.StoreName}.";
     public string RevenueText => HasData ? SaleInvoiceItem.Money(RevenueAt(Data!.Day)) : "—";
     public string InvoiceCountText => HasData ? $"{N(Data!.CompletedInvoices)} hóa đơn" : "—";
-    public string AverageText => !HasData ? "Chưa có dữ liệu" : Data!.CompletedInvoices == 0 ? "Chưa có hóa đơn thanh toán trong ngày" : $"Trung bình {SaleInvoiceItem.Money(RevenueAt(Data.Day) / Data.CompletedInvoices)}";
+    public string AverageText => !HasData ? "Chưa có dữ liệu" : Data!.CompletedInvoices == 0
+        ? $"Ngày {Data.Day:dd/MM/yyyy} chưa có hóa đơn hoàn tất"
+        : $"Trung bình {SaleInvoiceItem.Money(RevenueAt(Data.Day) / Data.CompletedInvoices)}";
     public string TotalStockText => HasData ? $"{N(Data!.TotalStock)} sản phẩm" : "—";
     public string StockSummary => HasData ? $"{N(Data!.ProductCount)} sản phẩm · {N(Data.StockItemCount)} mã hàng" : "Tồn kho hiện tại";
     public string LowCountText => HasData ? $"{N(Data!.LowStockCount)} tồn thấp" : "—";

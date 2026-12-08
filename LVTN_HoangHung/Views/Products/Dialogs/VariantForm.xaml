@@ -30,7 +30,7 @@
                             DockPanel.Dock="Right"
                             Content="×"
                             HorizontalAlignment="Right"
-                            Command="{Binding CloseVariantCommand}" />
+                            Command="{Binding CloseVariantCommand}"  Style="{StaticResource AppIconButton}"  Padding="0" />
                         <TextBlock
                             Text="{Binding VariantTitle}"
                             FontSize="22"

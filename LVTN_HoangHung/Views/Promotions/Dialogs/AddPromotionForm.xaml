@@ -15,7 +15,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,12">
-                    <Button DockPanel.Dock="Right" Content="×" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}"/>
+                    <Button DockPanel.Dock="Right" Content="×" Command="{Binding CancelCommand}" Style="{StaticResource AppIconButton}" Padding="0" />
                     <TextBlock Text="Thêm khuyến mãi" FontSize="24" FontWeight="SemiBold"/>
                 </DockPanel>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" behaviors:MouseWheelScrollBehavior.IsEnabled="True">
@@ -26,7 +26,7 @@
                 </ScrollViewer>
                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
                     <Button Content="Hủy" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}"/>
-                    <Button Content="Lưu" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" Padding="22,10"/>
+                    <Button Content="Lưu" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}"/>
                 </StackPanel>
             </Grid>
         </Border>

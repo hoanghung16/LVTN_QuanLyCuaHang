@@ -1,3 +1,4 @@
+using LVTN_HoangHung.Configuration;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -7,7 +8,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using LVTN_HoangHung.Items;
-using LVTN_HoangHung.Models;
 using LVTN_HoangHung.Services;
 using LVTN_HoangHung.ViewModels;
 using LVTN_HoangHung.Views.Common.Converters;

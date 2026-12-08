@@ -13,7 +13,7 @@
                     <TextBlock Text="{Binding ViewedInvoice.Code}" FontSize="22" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding SelectedCustomer.Name}" Margin="0,8,0,0" />
                     <TextBlock Text="{Binding ViewedInvoice.DateText}" Style="{StaticResource MutedText}" />
-                    <TextBlock Text="{Binding ViewedInvoice.StatusText}" Style="{StaticResource MutedText}" />
+                    <TextBlock Text="{Binding ViewedInvoice.StatusText}" Style="{StaticResource MutedText}"  Foreground="{Binding ViewedInvoice.StatusText, Converter={StaticResource StatusForegroundBrush}}" />
                 </StackPanel>
                 <DataGrid Grid.Row="1" ItemsSource="{Binding ViewedInvoice.Lines}" MaxHeight="350" MinHeight="100">
                     <DataGrid.Columns>

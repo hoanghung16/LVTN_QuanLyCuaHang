@@ -1,4 +1,4 @@
-namespace LVTN_HoangHung.Models;
+namespace LVTN_HoangHung.Configuration;
 
 public sealed record StoreSettings
 {

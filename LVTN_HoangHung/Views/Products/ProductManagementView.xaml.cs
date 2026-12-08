@@ -8,9 +8,11 @@ namespace LVTN_HoangHung.Views.Products;
 // Nối sự kiện của ViewModel với chọn tệp, thông báo và focus giao diện.
 public partial class ProductManagementView : UserControl
 {
-    readonly ProductManagementViewModel viewModel = new();
-    public ProductManagementView()
+    readonly ProductManagementViewModel viewModel;
+    public ProductManagementView() : this(new ProductManagementViewModel()) { }
+    public ProductManagementView(ProductManagementViewModel viewModel, bool loadOnOpen = true)
     {
+        this.viewModel = viewModel;
         InitializeComponent();
         DataContext = viewModel;
         viewModel.ChooseImageRequested += initial =>
@@ -28,7 +30,7 @@ public partial class ProductManagementView : UserControl
             DetailView.FocusName();
         };
         viewModel.FeedbackRequested += r => FeedbackOverlay.Show(r.Title, r.Message, r.Detail, r.Confirm, r.Action, r.Blocked);
-        Loaded += async (_, _) => await viewModel.LoadAsync();
+        if (loadOnOpen) Loaded += async (_, _) => await viewModel.LoadAsync();
     }
 
     void CloseSpecification_Click(object sender, RoutedEventArgs e) => viewModel.CloseSpecificationCommand.Execute(null);

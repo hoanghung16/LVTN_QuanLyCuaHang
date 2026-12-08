@@ -22,6 +22,20 @@
                     Source="/LVTN_HoangHung;component/Resources/Styles/ProductControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <converters:LowStockVisibilityConverter x:Key="LowStockVisibility" />
+            <DataTemplate x:Key="ProductFilterOptionTemplate">
+                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                          MinHeight="32" Margin="0,2" VerticalContentAlignment="Center"
+                          HorizontalContentAlignment="Stretch" FontSize="13" Cursor="Hand">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                </CheckBox>
+            </DataTemplate>
+            <Style x:Key="ProductFilterGroup" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="2" />
+                <Setter Property="Padding" Value="12" />
+                <Setter Property="Margin" Value="6,0" />
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
@@ -86,71 +100,68 @@
                                 FontSize="16"
                                 FontWeight="SemiBold" />
                         </DockPanel>
-                        <Grid
-                            Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition
-                                    Width="1.4*" />
-                                <ColumnDefinition
-                                    Width="*" />
-                                <ColumnDefinition
-                                    Width="*" />
-                                <ColumnDefinition
-                                    Width="1.1*" />
-                                <ColumnDefinition
-                                    Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Grid
-                                Margin="0,0,10,0"
-                                Height="36"
-                                VerticalAlignment="Center">
-                                <TextBox
-                                    x:Name="search"
-                                    Style="{StaticResource SearchField}"
-                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                                    ToolTip="Tìm theo mã hoặc tên sản phẩm"
-                                    Margin="0"
-                                    Tag="Tìm theo mã, tên sản phẩm..." />
+                        <Grid Margin="0,0,0,16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="search" Style="{StaticResource SearchField}" Margin="0"
+                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Tìm theo mã hoặc tên sản phẩm" Tag="Tìm theo mã, tên sản phẩm..." />
+                                <Button Grid.Column="2" Content="Bỏ bộ lọc" Style="{StaticResource ToolbarButton}"
+                                        Command="{Binding ClearFiltersCommand}" Margin="0" />
                             </Grid>
-                            <ComboBox
-                                ItemsSource="{Binding BrandFilters}"
-                                SelectedItem="{Binding SelectedBrand, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                                Grid.Column="1"
-                                Margin="0,0,10,0"
-                                Style="{StaticResource DesignComboBox}"
-                                Height="34"
-                                VerticalAlignment="Center" />
-                            <ComboBox
-                                ItemsSource="{Binding CategoryFilters}"
-                                SelectedItem="{Binding SelectedCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                                Grid.Column="2"
-                                Margin="0,0,10,0"
-                                Style="{StaticResource DesignComboBox}"
-                                Height="34"
-                                VerticalAlignment="Center" />
-                            <ComboBox
-                                SelectedIndex="{Binding StatusFilterIndex, Mode=TwoWay}"
-                                Grid.Column="3"
-                                Margin="0,0,10,0"
-                                Style="{StaticResource DesignComboBox}"
-                                Height="34"
-                                VerticalAlignment="Center">
-                                <ComboBoxItem
-                                    Content="Tất cả trạng thái" />
-                                <ComboBoxItem
-                                    Content="Đang kinh doanh" />
-                                <ComboBoxItem
-                                    Content="Ngừng kinh doanh" />
-                            </ComboBox>
+                            <StackPanel Grid.Row="1">
+                                <UniformGrid Columns="3" Margin="-6,12,-6,0">
+                                    <Border Style="{StaticResource ProductFilterGroup}">
+                                        <StackPanel>
+                                            <TextBlock Text="Thương hiệu" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <ScrollViewer MaxHeight="144" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                          behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+                                                <ItemsControl x:Name="BrandFilterList" ItemsSource="{Binding BrandFilterOptions}"
+                                                              ItemTemplate="{StaticResource ProductFilterOptionTemplate}" />
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource ProductFilterGroup}">
+                                        <StackPanel>
+                                            <TextBlock Text="Danh mục" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <ScrollViewer MaxHeight="144" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                          behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+                                                <ItemsControl x:Name="CategoryFilterList" ItemsSource="{Binding CategoryFilterOptions}"
+                                                              ItemTemplate="{StaticResource ProductFilterOptionTemplate}" />
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource ProductFilterGroup}">
+                                        <StackPanel>
+                                            <TextBlock Text="Trạng thái" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <ItemsControl x:Name="StatusFilterList" ItemsSource="{Binding StatusFilterOptions}"
+                                                          ItemTemplate="{StaticResource ProductFilterOptionTemplate}" />
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+                                <TextBlock Text="Có thể tích nhiều mục. Không tích mục nào trong một nhóm = tất cả mục của nhóm đó."
+                                           Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
                             <StackPanel
-                                Grid.Column="4"
+                                Grid.Row="2"
+                                HorizontalAlignment="Right"
+                                Margin="0,12,0,0"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
                                 <Button
                                     IsEnabled="{Binding CanDisable}"
                                     Content="Ngừng kinh doanh"
                                     Command="{Binding DisableCommand}"
-                                    Style="{StaticResource DangerButton}"
+                                    Style="{StaticResource AppDangerButton}"
                                     VerticalAlignment="Center" />
                                 <Button
                                     Content="Sử dụng lại"
@@ -217,7 +228,7 @@
                                         <DataGridTemplateColumn.CellTemplate><DataTemplate>
                                             <StackPanel Margin="8,4" HorizontalAlignment="Right">
                                                 <TextBlock Text="{Binding Stock}" TextAlignment="Right" />
-                                                <TextBlock Text="Tồn kho thấp" Foreground="#B86B00" FontSize="10" Margin="0,3,0,0">
+                                                <TextBlock Text="Tồn kho thấp" Foreground="{StaticResource WarningBrush}" FontSize="10" Margin="0,3,0,0">
                                                     <TextBlock.Visibility><MultiBinding Converter="{StaticResource LowStockVisibility}">
                                                         <Binding Path="Stock" /><Binding Path="Current.LowStockThreshold" Source="{x:Static settings:AppSettingsStore.Instance}" />
                                                     </MultiBinding></TextBlock.Visibility>
@@ -287,7 +298,7 @@
             Panel.ZIndex="25">
             <dialogs:SpecificationForm
                 DataContext="{Binding ActiveSpecification}"
-                CloseRequested="CloseSpecification_Click" />
+                CloseRequested="CloseSpecification_Click" d:Visibility="Collapsed" />
         </Grid>
     </Grid>
 </UserControl>

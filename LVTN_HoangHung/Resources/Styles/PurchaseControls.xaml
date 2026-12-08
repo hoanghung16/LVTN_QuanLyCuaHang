@@ -19,7 +19,7 @@
             Value="0" />
         <Setter
             Property="MinHeight"
-            Value="38" />
+            Value="40" />
     </Style>
     <Style
         x:Key="SectionTitle"
@@ -81,34 +81,8 @@
             Property="FontSize"
             Value="13" />
     </Style>
-    <Style
-        x:Key="Badge"
-        TargetType="Border">
-        <Setter
-            Property="Background"
-            Value="#F4F6FA" />
-        <Setter
-            Property="Padding"
-            Value="9,5" />
-        <Setter
-            Property="CornerRadius"
-            Value="4" />
-        <Style.Triggers>
-            <DataTrigger
-                Binding="{Binding StatusText}"
-                Value="Đã xác nhận">
-                <Setter
-                    Property="Background"
-                    Value="{StaticResource SuccessSoftBrush}" />
-            </DataTrigger>
-            <DataTrigger
-                Binding="{Binding StatusText}"
-                Value="Đã hủy">
-                <Setter
-                    Property="Background"
-                    Value="{StaticResource DangerSoftBrush}" />
-            </DataTrigger>
-        </Style.Triggers>
+    <Style x:Key="Badge" TargetType="Border" BasedOn="{StaticResource UnifiedStatusBadge}">
+        <Setter Property="Background" Value="{Binding StatusText, Converter={StaticResource StatusBackgroundBrush}}" />
     </Style>
     <DataTemplate
         x:Key="StatusTemplate">
@@ -116,7 +90,8 @@
             Style="{StaticResource Badge}"
             HorizontalAlignment="Left">
             <TextBlock
-                Text="{Binding StatusText}" />
+                Text="{Binding StatusText}" Style="{StaticResource UnifiedStatusText}"
+                Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}" />
         </Border>
     </DataTemplate>
 </ResourceDictionary>

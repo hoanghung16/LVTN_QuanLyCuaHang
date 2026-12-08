@@ -72,7 +72,7 @@
             Value="0,0,0,16" />
         <Setter
             Property="MinHeight"
-            Value="36" />
+            Value="40" />
         <Setter
             Property="VerticalContentAlignment"
             Value="Center" />
@@ -404,7 +404,7 @@
         TargetType="DatePicker">
         <Setter
             Property="MinHeight"
-            Value="36" />
+            Value="40" />
         <Setter
             Property="FontFamily"
             Value="Segoe UI" />
@@ -484,6 +484,7 @@
                                     Style="{StaticResource DateEntryText}" />
                                 <Button
                                     x:Name="PART_Button"
+                                    Style="{StaticResource EmbeddedButton}"
                                     Grid.Column="1"
                                     Background="Transparent"
                                     BorderThickness="0"
@@ -543,10 +544,10 @@
         BasedOn="{StaticResource FieldBox}">
         <Setter
             Property="Height"
-            Value="36" />
+            Value="40" />
         <Setter
             Property="MinHeight"
-            Value="36" />
+            Value="40" />
         <Setter
             Property="Margin"
             Value="0" />

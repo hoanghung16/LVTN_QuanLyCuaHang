@@ -303,7 +303,7 @@
                             Content="Ngừng kinh doanh"
                             IsEnabled="{Binding CanDisableVariant}"
                             Command="{Binding DisableVariantCommand}"
-                            Style="{StaticResource DangerButton}" />
+                            Style="{StaticResource AppDangerButton}" />
                         <Button
                             Content="Sử dụng lại"
                             Command="{Binding EnableVariantCommand}"

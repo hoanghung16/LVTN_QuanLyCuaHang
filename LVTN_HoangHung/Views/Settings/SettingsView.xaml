@@ -99,7 +99,7 @@
                             <DockPanel><TextBlock DockPanel.Dock="Right" Text="sản phẩm" VerticalAlignment="Center" Margin="12,0,0,0" />
                                 <TextBox Text="{Binding Draft.LowStockInput, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" MaxLength="6" Style="{StaticResource SettingsInput}" /></DockPanel>
                             <Border Background="#FFF5DF" CornerRadius="5" Padding="10" Margin="0,14,0,0">
-                                <TextBlock Text="{Binding StockExample}" Foreground="#A65C00" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding StockExample}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
                     </Border>

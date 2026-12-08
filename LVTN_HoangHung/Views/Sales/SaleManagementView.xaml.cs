@@ -1,3 +1,4 @@
+using LVTN_HoangHung.Configuration;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -5,7 +6,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Services;
-using LVTN_HoangHung.Models;
 using LVTN_HoangHung.ViewModels;
 
 namespace LVTN_HoangHung.Views.Sales;

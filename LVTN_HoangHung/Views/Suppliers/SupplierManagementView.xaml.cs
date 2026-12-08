@@ -12,12 +12,13 @@ public partial class SupplierManagementView : UserControl
     private IInputElement? addFocus;
     private IInputElement? receiptFocus;
 
-    public SupplierManagementView()
+    public SupplierManagementView() : this(new SupplierManagementViewModel()) { }
+    public SupplierManagementView(SupplierManagementViewModel viewModel, bool loadOnOpen = true)
     {
         InitializeComponent();
-        viewModel = new SupplierManagementViewModel();
+        this.viewModel = viewModel;
         DataContext = viewModel;
-        Loaded += async (_, _) => await viewModel.LoadAsync();
+        if (loadOnOpen) Loaded += async (_, _) => await viewModel.LoadAsync();
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(viewModel.IsEditing) && viewModel.IsEditing)
@@ -81,15 +82,6 @@ public partial class SupplierManagementView : UserControl
         if (sender is not DataGrid table)
             return;
         var available = Math.Max(0, table.ActualWidth - 22);
-        if (ReferenceEquals(table, ReceiptList))
-        {
-            double[] minimums = { 110, 80, 100, 95, 115, 100 };
-            double[] ratios = { 0.23, 0.14, 0.19, 0.16, 0.17, 0.11 };
-            var extra = Math.Max(0, available - minimums.Sum());
-            for (var index = 0; index < ratios.Length; index++)
-                table.Columns[index].Width = new DataGridLength(minimums[index] + extra * ratios[index]);
-            return;
-        }
         if (table.Columns.Count != 5)
             return;
         var fixedWidth = table.Columns.Where((_, index) => index != 1).Sum(column => column.Width.Value);

@@ -95,7 +95,7 @@
                         <Button
                             Content="Xác nhận hủy phiếu"
                             Command="{Binding CancelReceiptCommand}"
-                            Style="{StaticResource PrimaryButton}"
+                            Style="{StaticResource AppDestructiveButton}"
                             Visibility="{Binding IsCancel, Converter={StaticResource BoolVisibility}}" />
                         <Button
                             Content="{Binding AddSelectedText}"
@@ -112,7 +112,7 @@
                         <Button
                             Content="Bỏ thay đổi"
                             Command="{Binding DiscardCommand}"
-                            Style="{StaticResource PrimaryButton}"
+                            Style="{StaticResource AppDestructiveButton}"
                             Visibility="{Binding IsDiscard, Converter={StaticResource BoolVisibility}}" />
                     </StackPanel>
                 </Border>

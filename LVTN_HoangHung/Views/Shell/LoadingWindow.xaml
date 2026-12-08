@@ -32,8 +32,8 @@
                 VerticalAlignment="Top" />
             <Button
                 x:Name="CloseButton"
-                Width="32"
-                Height="32"
+                Width="40"
+                Height="40"
                 Margin="0,8,8,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
@@ -47,7 +47,7 @@
                 Click="CloseButton_Click">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="CloseChrome" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <Border x:Name="CloseChrome" Background="{TemplateBinding Background}" CornerRadius="2">
                             <TextBlock
                                 Text="&#xE711;"
                                 FontFamily="Segoe MDL2 Assets"
@@ -110,6 +110,7 @@
                 <TextBlock
                     Text="{Binding Message}"
                     TextWrapping="Wrap"
+                    TextAlignment="Center"
                     FontSize="13"
                     AutomationProperties.LiveSetting="Polite">
                     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
@@ -119,7 +120,7 @@
                 <ProgressBar
                     x:Name="LoadingProgress"
                     Height="4"
-                    Margin="0,13,0,0"
+                    Margin="0,12,0,0"
                     IsIndeterminate="{Binding IsChecking}"
                     Visibility="{Binding IsChecking, Converter={StaticResource LoadingVisible}}"
                     AutomationProperties.Name="Đang khởi động ứng dụng">
@@ -162,10 +163,12 @@
                 </ProgressBar>
                 <TextBlock
                     Text="Ứng dụng chỉ mở khi kết nối CSDL thành công."
-                    Margin="0,13,0,0"
+                    Margin="0,12,0,0"
+                    TextWrapping="Wrap"
+                    TextAlignment="Center"
                     FontSize="11"
                     Foreground="{StaticResource MutedBrush}"
-                    HorizontalAlignment="Center" />
+                    HorizontalAlignment="Stretch" />
                 <WrapPanel Margin="0,18,0,0" HorizontalAlignment="Center"
                     Visibility="{Binding IsFailed, Converter={StaticResource LoadingVisible}}">
                     <Button x:Name="RetryButton" Content="Thử lại" Click="Retry_Click" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />

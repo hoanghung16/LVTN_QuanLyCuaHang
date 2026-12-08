@@ -14,16 +14,25 @@ public partial class Layout : UserControl
         nameof(IsShortNavigation), typeof(bool), typeof(Layout), new PropertyMetadata(false));
     public bool IsSidebarCompact { get => (bool)GetValue(IsSidebarCompactProperty); private set => SetValue(IsSidebarCompactProperty, value); }
     public bool IsShortNavigation { get => (bool)GetValue(IsShortNavigationProperty); private set => SetValue(IsShortNavigationProperty, value); }
+    private LVTN_HoangHung.Views.Reports.ReportView? reportView;
     private bool? manualCompact;
     private readonly bool loadDashboardData;
     private LVTN_HoangHung.Views.Settings.SettingsView? settingsView;
     private LVTN_HoangHung.Views.Purchases.PurchaseManagementView? purchaseView;
     private LVTN_HoangHung.Views.Sales.SaleManagementView? salesView;
+    private LVTN_HoangHung.Views.Warranties.WarrantyManagementView? warrantyView;
     public Layout() : this(true) { }
     public Layout(bool loadDashboardData)
     {
         this.loadDashboardData = loadDashboardData;
         InitializeComponent();
+        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ContentControl.ContentProperty, typeof(ContentControl))
+            .AddValueChanged(MainContent, (_, _) =>
+        {
+            ReportNavButton.Style = (Style)FindResource(MainContent.Content is LVTN_HoangHung.Views.Reports.ReportView ? "SidebarButtonSelected" : "SidebarButton");
+            WarrantyNavButton.Style = (Style)FindResource(MainContent.Content is LVTN_HoangHung.Views.Warranties.WarrantyManagementView
+                ? "SidebarButtonSelected" : "SidebarButton");
+        });
         SizeChanged += (_, _) => UpdateSidebarLayout();
         Loaded += (_, _) => UpdateSidebarLayout();
         DashboardNavButton_Click(this, new RoutedEventArgs());
@@ -184,6 +193,23 @@ public partial class Layout : UserControl
             button.Style = (Style)FindResource("SidebarButton");
         SettingsNavButton.Style = (Style)FindResource("SidebarButtonSelected");
         MainContent.Content = settingsView ??= new LVTN_HoangHung.Views.Settings.SettingsView();
+    }
+
+    private void WarrantyNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var button in new[] { DashboardNavButton, BrandNavButton, CategoryNavButton, ProductNavButton,
+            SupplierNavButton, PurchaseNavButton, CustomerNavButton, PromotionNavButton, SalesNavButton, SettingsNavButton })
+            button.Style = (Style)FindResource("SidebarButton");
+        MainContent.Content = warrantyView ??= new LVTN_HoangHung.Views.Warranties.WarrantyManagementView();
+        WarrantyNavButton.Style = (Style)FindResource("SidebarButtonSelected");
+    }
+
+    private void ReportNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var button in new[] { DashboardNavButton, BrandNavButton, CategoryNavButton, ProductNavButton,
+            SupplierNavButton, PurchaseNavButton, CustomerNavButton, PromotionNavButton, SalesNavButton, SettingsNavButton })
+            button.Style = (Style)FindResource("SidebarButton");
+        MainContent.Content = reportView ??= new LVTN_HoangHung.Views.Reports.ReportView();
     }
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)

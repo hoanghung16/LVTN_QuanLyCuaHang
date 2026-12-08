@@ -138,7 +138,7 @@ internal static class Program
         vm.LoadAsync().GetAwaiter().GetResult();
         vm.SelectedProduct = vm.VisibleProducts.Single();
         Check(vm.VisibleProducts.Count == 1 && vm.SelectedProduct.Stock == 5, "Existing product and stock remain visible");
-        Check(vm.BrandFilters.Contains("Old brand") && vm.CategoryFilters.Contains("Old category"), "Search filters include inactive parents");
+        Check(vm.BrandFilterOptions.Any(x => x.Name == "Old brand") && vm.CategoryFilterOptions.Any(x => x.Name == "Old category"), "Search filters include inactive parents");
         Check(!vm.NewBrands.Any() && !vm.NewCategories.Any(), "Inactive parents are excluded from new-product choices");
         Check(vm.EditBrands.Count == 1 && vm.EditCategories.Count == 1, "Existing product retains inactive parent selections");
         Check(vm.EditDraft!.OriginalState == "product-original" && vm.VariantDraft.OriginalState == "variant-original", "Product and variant drafts preserve snapshots");

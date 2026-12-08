@@ -9,7 +9,17 @@
         <Style x:Key="DashboardMuted" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="FontSize" Value="12" /></Style>
         <Style x:Key="DashboardHeading" TargetType="TextBlock"><Setter Property="FontSize" Value="18" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
         <Style x:Key="DashboardCard" TargetType="Border" BasedOn="{StaticResource CardBorder}"><Setter Property="Padding" Value="20" /></Style>
-        <Style x:Key="DashboardLink" TargetType="Button" BasedOn="{StaticResource SaleToolbarButton}"><Setter Property="FontSize" Value="12" /><Setter Property="Padding" Value="10,6" /><Setter Property="MinHeight" Value="36" /><Setter Property="Margin" Value="0" /></Style>
+        <Style x:Key="DashboardLink" TargetType="Button" BasedOn="{StaticResource SaleToolbarButton}"><Setter Property="Margin" Value="0" /></Style>
+        <Style x:Key="DashboardViewButton" TargetType="Button" BasedOn="{StaticResource DashboardLink}">
+            <Setter Property="Width" Value="72" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="DashboardActionCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
     </ResourceDictionary></UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" behaviors:MouseWheelScrollBehavior.IsEnabled="True">
         <StackPanel Margin="28,24,28,28">
@@ -39,8 +49,9 @@
                     <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,6"><TextBlock Text="{Binding RevenueText}" FontSize="25" FontWeight="SemiBold" /></Viewbox>
                     <TextBlock Text="{Binding ChangeText}" Style="{StaticResource DashboardMuted}" />
                 </StackPanel></Border>
-                <Border Style="{StaticResource DashboardCard}" Margin="6,0,6,12"><StackPanel>
-                    <TextBlock Text="HÓA ĐƠN HOÀN TẤT" Style="{StaticResource DashboardMuted}" />
+                <Border Style="{StaticResource DashboardCard}" Margin="6,0,6,12"
+                        ToolTip="Chỉ tính hóa đơn đã xác nhận và thanh toán trong ngày thống kê. Không tính hóa đơn nháp hoặc đã hủy."><StackPanel>
+                    <TextBlock Text="HÓA ĐƠN HOÀN TẤT TRONG NGÀY" Style="{StaticResource DashboardMuted}" />
                     <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,6"><TextBlock Text="{Binding InvoiceCountText}" FontSize="25" FontWeight="SemiBold" /></Viewbox>
                     <TextBlock Text="{Binding AverageText}" Style="{StaticResource DashboardMuted}" />
                 </StackPanel></Border>
@@ -51,7 +62,7 @@
                 </StackPanel></Border>
                 <Border Style="{StaticResource DashboardCard}" Margin="6,0,6,12"><StackPanel>
                     <TextBlock Text="CẦN CHÚ Ý HIỆN TẠI" Style="{StaticResource DashboardMuted}" />
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,6"><TextBlock Text="{Binding LowCountText}" FontSize="25" FontWeight="SemiBold" Foreground="#B86A00" /></Viewbox>
+                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,12,0,6"><TextBlock Text="{Binding LowCountText}" FontSize="25" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" /></Viewbox>
                     <TextBlock Text="{Binding WarrantySummary}" Style="{StaticResource DashboardMuted}" />
                 </StackPanel></Border>
             </UniformGrid>
@@ -76,11 +87,11 @@
                 </Border>
                 <Border x:Name="LowStockCard" Grid.Column="2" Style="{StaticResource DashboardCard}" Margin="0,0,0,20">
                     <StackPanel><TextBlock Text="Cảnh báo tồn kho hiện tại" Style="{StaticResource DashboardHeading}" /><TextBlock Text="{Binding ThresholdText}" Style="{StaticResource DashboardMuted}" Margin="0,6,0,0" />
-                        <TextBlock Text="{Binding LowStockSummary}" Foreground="#B86A00" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,12" />
+                        <TextBlock Text="{Binding LowStockSummary}" Foreground="{StaticResource WarningBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,12" />
                         <ItemsControl ItemsSource="{Binding Data.LowStock}"><ItemsControl.ItemTemplate><DataTemplate>
                             <Border BorderBrush="#EDF0F5" BorderThickness="0,0,0,1" Padding="0,10"><Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Margin="0,0,10,0"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" /><TextBlock Text="{Binding Code}" Style="{StaticResource DashboardMuted}" Margin="0,4,0,0" /></StackPanel>
-                                <TextBlock Grid.Column="1" Text="{Binding StockText}" Foreground="#B86A00" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="{Binding StockText}" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" FontWeight="SemiBold" />
                             </Grid></Border>
                         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                         <TextBlock Text="Không có sản phẩm tồn thấp." Style="{StaticResource DashboardMuted}" Margin="0,12,0,0" Visibility="{Binding NoLowStock, Converter={StaticResource DashboardVisible}}" />
@@ -90,19 +101,19 @@
                 <Border x:Name="RecentCard" Grid.Row="1" Style="{StaticResource DashboardCard}" Margin="0,0,0,20">
                     <StackPanel><DockPanel><Button DockPanel.Dock="Right" Content="Xem tất cả" Command="{Binding OpenHistoryCommand}" Style="{StaticResource DashboardLink}" Margin="8,0,0,0" /><TextBlock Text="Hóa đơn gần đây" Style="{StaticResource DashboardHeading}" VerticalAlignment="Center" /></DockPanel>
                         <TextBlock Text="Tối đa 8 hóa đơn, tính đến hết ngày thống kê. Bấm Xem để mở chi tiết." Style="{StaticResource DashboardMuted}" Margin="0,6,0,14" />
-                        <DataGrid x:Name="RecentList" ItemsSource="{Binding Data.RecentInvoices}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" RowHeight="46" HeadersVisibility="Column" MaxHeight="395" HorizontalScrollBarVisibility="Auto" MinHeight="80">
+                        <DataGrid x:Name="RecentList" ItemsSource="{Binding Data.RecentInvoices}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" RowHeight="56" MinRowHeight="56" HeadersVisibility="Column" MaxHeight="395" HorizontalScrollBarVisibility="Auto" MinHeight="80">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Hóa đơn" Binding="{Binding Code}" Width="135" />
                                 <DataGridTextColumn Header="Khách hàng" Binding="{Binding Customer}" Width="*" MinWidth="110" />
                                 <DataGridTextColumn Header="Ngày lập" Binding="{Binding DateText}" Width="105" />
                                 <DataGridTextColumn Header="Thanh toán" Binding="{Binding TotalText}" Width="135" />
                                 <DataGridTemplateColumn Header="Trạng thái" Width="120"><DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                    <TextBlock Text="{Binding StateLabel}" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-                                        <Style.Triggers><DataTrigger Binding="{Binding StateLabel}" Value="Đã thanh toán"><Setter Property="Foreground" Value="{StaticResource SuccessBrush}" /></DataTrigger><DataTrigger Binding="{Binding StateLabel}" Value="Đã hủy"><Setter Property="Foreground" Value="{StaticResource DangerBrush}" /></DataTrigger></Style.Triggers>
-                                    </Style></TextBlock.Style></TextBlock>
+                                    <Border Style="{StaticResource UnifiedStatusBadge}" Background="{Binding StateLabel, Converter={StaticResource StatusBackgroundBrush}}"><TextBlock Text="{Binding StateLabel}" Style="{StaticResource UnifiedStatusText}" Foreground="{Binding StateLabel, Converter={StaticResource StatusForegroundBrush}}" /></Border>
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-                                <DataGridTemplateColumn Width="58"><DataGridTemplateColumn.CellTemplate><DataTemplate>
-                                    <Button Content="Xem" Padding="6,4" MinHeight="30" Margin="0" Command="{Binding DataContext.ViewInvoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                <DataGridTemplateColumn Header="Thao tác" Width="100" CellStyle="{StaticResource DashboardActionCell}"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <Button Content="Xem" Style="{StaticResource DashboardViewButton}"
+                                            ToolTip="{Binding Code, StringFormat=Xem chi tiết hóa đơn {0}}"
+                                            Command="{Binding DataContext.ViewInvoiceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                 </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
@@ -116,7 +127,7 @@
                             <TextBlock Grid.Row="1" Text="Hóa đơn nháp" Style="{StaticResource DashboardMuted}" Margin="0,0,12,14" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Data.DraftSales, TargetNullValue=—, FallbackValue=—}" FontWeight="SemiBold" />
                             <TextBlock Grid.Row="2" Text="Bảo hành chưa trả" Style="{StaticResource DashboardMuted}" Margin="0,0,12,0" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Data.OpenWarranties, TargetNullValue=—, FallbackValue=—}" FontWeight="SemiBold" />
                         </Grid>
-                        <Border Background="#FFF5E5" CornerRadius="6" Padding="12" Margin="0,18,0,0"><TextBlock Text="{Binding OperationalNotice}" Foreground="#A65C00" TextWrapping="Wrap" /></Border>
+                        <Border Background="{StaticResource WarningSoftBrush}" CornerRadius="6" Padding="12" Margin="0,18,0,0"><TextBlock Text="{Binding OperationalNotice}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" /></Border>
                         <Button Content="Xem hóa đơn nháp / lịch sử" Command="{Binding OpenHistoryCommand}" Style="{StaticResource DashboardLink}" HorizontalAlignment="Left" Margin="0,14,0,0" />
                     </StackPanel>
                 </Border>

@@ -38,7 +38,7 @@
                             IsEnabled="{Binding CanEditNew}"
                             Background="Transparent"
                             BorderThickness="0"
-                            Padding="4,0" />
+                            Padding="0"  Style="{StaticResource AppIconButton}" />
                         <TextBlock
                             Text="Thêm nhà cung cấp"
                             FontSize="20"
@@ -128,13 +128,13 @@
                                 Content="Hủy"
                                 Command="{Binding CancelAddCommand}"
                                 Style="{StaticResource ToolbarButton}"
-                                Padding="14,10" />
+                                />
                             <Button
                                 Content="Lưu nhà cung cấp"
                                 Command="{Binding SaveNewCommand}"
                                 IsEnabled="{Binding CanSaveNew}"
                                 Style="{StaticResource PrimaryButton}"
-                                Padding="14,10"
+
                                 Margin="0" />
                         </StackPanel>
                         <TextBlock

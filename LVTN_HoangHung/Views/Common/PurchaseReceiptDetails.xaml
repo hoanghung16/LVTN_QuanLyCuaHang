@@ -50,7 +50,7 @@
                 VerticalAlignment="Top">
                 <TextBlock
                     Text="{Binding StatusText}"
-                    Foreground="{StaticResource PrimaryBrush}"
+                    Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}"
                     FontWeight="SemiBold" />
             </Border>
             <StackPanel>
@@ -102,7 +102,7 @@
                     <TextBlock
                         Text="{Binding PaidText}"
                         FontWeight="SemiBold"
-                        Style="{StaticResource ValueText}" />
+                        Style="{StaticResource ValueText}"  Foreground="{Binding PaidText, Converter={StaticResource StatusForegroundBrush}}" />
                     <TextBlock
                         Text="{Binding SupplierPhone}"
                         Style="{StaticResource ValueText}" />

@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using LVTN_HoangHung.Validation;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
@@ -43,8 +43,6 @@ public partial class PromotionItem : FormModel
     public string DiscountText => (IsSpecial ? "Ưu đãi đặc biệt · " : "") +
         (DiscountType == "PHAN_TRAM" ? $"{Value:0.##}%" : Value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " đ");
     public string Status => StartDate?.Date > DateTime.Today ? "Sắp diễn ra" : EndDate?.Date < DateTime.Today ? "Đã kết thúc" : "Đang áp dụng";
-    public string StatusBackground => Status == "Đang áp dụng" ? "#E8F6EF" : Status == "Sắp diễn ra" ? "#E9EDFF" : "#F4F6FA";
-    public string StatusForeground => Status == "Đang áp dụng" ? "#00885D" : Status == "Sắp diễn ra" ? "#3458FF" : "#708098";
     public string ProductSummary => Code + " · " + (ApplyToAllProducts ? "Tất cả sản phẩm đang kinh doanh"
         : Products.Count == 0 ? "Chưa có sản phẩm" : string.Join(", ", Products.Select(x => x.Name)));
     public string Period => $"{StartDate:dd/MM/yyyy}\nđến {EndDate:dd/MM/yyyy}";

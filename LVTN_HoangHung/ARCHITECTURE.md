@@ -1,5 +1,13 @@
 # Bản đồ mã nguồn và hướng dẫn tra cứu
 
+## Nút và màu trạng thái dùng chung
+
+- `Resources/Styles/Controls.xaml` định nghĩa `AppButton`, `AppPrimaryButton`, `AppDangerButton`, `AppDestructiveButton` và `AppIconButton`. Nút thao tác dùng Segoe UI 14, cao tối thiểu 40 px, bo góc 2 px. Các style `ToolbarButton`, `PrimaryButton`, `DangerButton`, `SaleToolbarButton`, `SalePrimaryButton` chỉ kế thừa các style chung.
+- Thao tác chính dùng xanh dương; thao tác phụ dùng nền trắng; xóa/ngừng/hủy phiếu dùng đỏ; nút đóng hoặc hủy chỉnh sửa dùng màu trung tính. Nút xác nhận thao tác phá hủy dùng nền đỏ và chữ trắng. Hiệu ứng rê chuột/nhấn giữ màu vai trò và độ rõ của chữ.
+- `Views/Common/Converters/StatusBrushConverter.cs` chọn màu từ bộ brush chung theo mã CSDL hoặc nhãn hiển thị. Đang sử dụng/đang kinh doanh/hoàn tất dùng xanh lá; đang xử lý/chưa thanh toán dùng cam; hủy/hỏng dùng đỏ; sắp diễn ra dùng xanh dương; nháp/tiếp nhận/tồn kho/ngừng/đã kết thúc dùng xám.
+- Dùng `UnifiedStatusBadge` và `UnifiedStatusText` hoặc hai converter `StatusBackgroundBrush` / `StatusForegroundBrush` khi đường dẫn binding khác `Status`. Không đặt mã màu trạng thái trong Item.
+- `verification/AppearanceSmoke` kiểm tra độ tương phản chữ, kích thước và góc nút, nạp các trang/hộp thoại ở hai chiều rộng, và xuất ảnh kiểm tra. Bộ kiểm tra không kết nối CSDL.
+
 ## Chạy và kiểm tra
 
 Chạy tại thư mục gốc của workspace, với Windows, .NET 9 SDK và SQL Server:
@@ -76,6 +84,8 @@ Các đường dẫn sau tính từ `LVTN_HoangHung/LVTN_HoangHung/`.
 
 ## Luồng trang sản phẩm
 
+Bộ lọc dùng `Items/ProductFilterOption` với CheckBox cho thương hiệu, danh mục và trạng thái. Chọn nhiều mục trong một nhóm dùng HOẶC; giữa các nhóm và ô tìm tên/mã dùng VÀ. Nhóm không tích mục nào có nghĩa là tất cả. `ProductManagementViewModel.ClearFiltersCommand` bỏ toàn bộ lựa chọn và từ khóa; khi tải lại, các lựa chọn thương hiệu/danh mục được giữ theo ID. `verification/ProductFilterSmoke` kiểm tra kết hợp bộ lọc, đổi tên thương hiệu, tải lại, bỏ lọc và binding CheckBox bằng dữ liệu giả lập.
+
 1. Repository đọc entity và ánh xạ sang `ProductItem`, `ProductVariantItem`, `ProductImageItem`.
 2. Chọn dòng tạo `EditDraft` riêng; danh sách thương hiệu/danh mục được cập nhật trước bản chỉnh sửa để không mất giá trị chọn.
 3. `ProductDetailView` kế thừa DataContext của trang chính. Chuyển tab giữ bản chỉnh sửa; nút Sửa chuyển về tab Thông tin chung và focus tên.
@@ -124,7 +134,7 @@ Bảng sản phẩm giới hạn chiều cao 420; các bảng sản phẩm/biế
 ## Cài đặt cửa hàng
 
 - `Views/Settings/SettingsView` và `ViewModels/SettingsViewModel` quản lý bản nháp riêng, xem trước hóa đơn, chọn logo, lưu và hủy thay đổi. Menu Cài đặt giữ bản nháp khi đổi trang.
-- `Items/SettingsDraft` dùng validation theo trường; `Validation/SettingsValidation` kiểm tra điện thoại và email. `Models/StoreSettings` là cấu hình ứng dụng, không phải entity EF.
+- `Items/SettingsDraft` dùng validation theo trường; `Validation/SettingsValidation` kiểm tra điện thoại và email. `Configuration/StoreSettings` chứa thông tin cửa hàng; `Configuration/DatabaseConnectionOptions` chứa tùy chọn kết nối. `Models/` chỉ chứa các entity ánh xạ bảng CSDL.
 - `Services/AppSettingsStore` lưu JSON tại `%LOCALAPPDATA%/HungShop/settings.json` theo tài khoản Windows trên từng máy. Ghi qua tệp tạm rồi thay thế tệp chính; chỉ công bố cấu hình sau khi ghi thành công. Logo PNG/JPG ≤ 2 MB được sao chép riêng để không phụ thuộc tệp nguồn. Chưa đồng bộ cấu hình giữa các máy qua SQL Server.
 - Tên/logo áp dụng lên thanh điều hướng, tiêu đề và bản in. Hóa đơn in lại dùng thông tin cửa hàng hiện tại, chưa lưu ảnh chụp cấu hình theo thời điểm bán.
 - Ngưỡng tồn thấp là điều kiện `Stock <= LowStockThreshold`, hiển thị ở danh sách sản phẩm. Trang Tổng quan đọc dữ liệu thật và dùng ngưỡng này cho cảnh báo tồn kho.

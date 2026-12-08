@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Promotions.PromotionEditor">
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Promotions.PromotionEditor">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -149,7 +149,7 @@
                     <ComboBoxItem Content="Giảm số tiền cố định" Tag="SO_TIEN" />
                 </ComboBox>
                 <TextBlock Text="Ưu đãi đặc biệt được chọn tại khung hóa đơn khi khách đủ điều kiện. Nhập điều kiện áp dụng ở phần Mô tả."
-                           Foreground="#66758A" TextWrapping="Wrap" Margin="0,8,0,0" />
+                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
             </StackPanel>
         </Border>
         <TextBlock Text="Dấu chấm ngăn cách hàng nghìn, dấu phẩy cho phần thập phân." Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,0"/>
@@ -161,8 +161,8 @@
             <TextBlock Text="Áp dụng cho tất cả sản phẩm đang kinh doanh" TextWrapping="Wrap" />
         </CheckBox>
         <TextBlock Text="Sản phẩm mới đang kinh doanh cũng được áp dụng. Bỏ chọn để chỉnh danh sách riêng."
-                   Foreground="#66758A" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
-        <TextBlock Text="{Binding ProductSelectionSummary}" Foreground="#3458FF" TextWrapping="Wrap" Margin="0,0,0,8" />
+                   Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <TextBlock Text="{Binding ProductSelectionSummary}" Foreground="{StaticResource PrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
         <StackPanel IsEnabled="{Binding CanChangeProducts}">
             <TextBox Style="{StaticResource FieldBox}" Tag="Tìm mã hoặc tên sản phẩm..." Text="{Binding ProductSearch, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,8"/>
             <ComboBox x:Name="PromotionProductPicker" Style="{StaticResource DesignComboBox}" ItemsSource="{Binding AvailableProducts}"
@@ -172,7 +172,7 @@
                     Command="{Binding AddProductCommand}" CommandParameter="{Binding SelectedItem, ElementName=PromotionProductPicker}"
                     IsEnabled="{Binding CanAddProduct}" HorizontalAlignment="Left" Margin="0,8,0,10"/>
         </StackPanel>
-        <TextBlock Text="{Binding ProductSelectionMessage}" Foreground="#17845D" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <TextBlock Text="{Binding ProductSelectionMessage}" Foreground="{StaticResource SuccessBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8" />
         <ItemsControl ItemsSource="{Binding Draft.Products}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
@@ -188,7 +188,7 @@
         <TextBlock Text="Một sản phẩm có thể tham gia nhiều chương trình cùng thời điểm. Người bán chọn các ưu đãi đủ điều kiện để cộng dồn. Hóa đơn chỉ lưu tổng tiền giảm; không lưu danh sách chương trình." TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,12,0,0"/>
         <TextBlock Text="Ghi chú" Style="{StaticResource Label}"/>
         <TextBox Style="{StaticResource PromotionInput}" Tag="Nhập ghi chú (tối đa 500 ký tự)" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="78" VerticalScrollBarVisibility="Auto"/>
-        <TextBlock Text="Hiệu lực được xác định bởi ngày bắt đầu và ngày kết thúc." TextWrapping="Wrap" Foreground="#3458FF" Margin="0,18,0,12"/>
-        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="#C94747"/>
+        <TextBlock Text="Hiệu lực được xác định bởi ngày bắt đầu và ngày kết thúc." TextWrapping="Wrap" Foreground="{StaticResource PrimaryBrush}" Margin="0,18,0,12"/>
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{StaticResource DangerBrush}"/>
     </StackPanel>
 </UserControl>

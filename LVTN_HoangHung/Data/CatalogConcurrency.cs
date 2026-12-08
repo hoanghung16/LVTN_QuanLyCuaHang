@@ -1,18 +1,18 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using LVTN_HoangHung.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace LVTN_HoangHung.Data;
 
-// So sánh bản đã tải và đưa giá trị gốc vào WHERE của UPDATE/DELETE.
-// Không cần thêm cột vào CSDL; tồn kho không thuộc bản sửa thông tin biến thể.
+
 public static class CatalogConcurrency
 {
     public const string ConflictMessage = "Dữ liệu đã được thay đổi hoặc xóa trên máy khác. Hãy tải lại trước khi tiếp tục.";
 
     private static readonly Dictionary<Type, string[]> Fields = new()
     {
+        [typeof(PHIEU_BAO_HANH)] = ["ma_seri", "ngay_tiep_nhan", "ngay_hen_tra", "ngay_tra", "mo_ta_loi", "noi_dung_xu_ly", "trang_thai", "ghi_chu"],
         [typeof(KHACH_HANG)] = ["ten_kh", "so_dien_thoai", "email", "dia_chi", "ghi_chu"],
         [typeof(THUONG_HIEU)] = ["ten_thuong_hieu", "mo_ta", "trang_thai"],
         [typeof(DANH_MUC)] = ["ten_danh_muc", "mo_ta", "trang_thai"],

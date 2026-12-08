@@ -23,6 +23,7 @@ public partial class SupplierManagementViewModel : ObservableObject
     public string[] StatusOptions { get; } = { SupplierItem.Active, SupplierItem.Inactive };
     public string[] StatusFilters { get; } = { "Tất cả trạng thái", SupplierItem.Active, SupplierItem.Inactive };
     public string[] ReceiptStatuses { get; } = { "Tất cả trạng thái", "Nháp", "Đã xác nhận", "Đã hủy" };
+    public string[] PaymentFilters { get; } = { "Tất cả thanh toán", "Đã thanh toán", "Chưa thanh toán" };
     [ObservableProperty] private SupplierItem? selectedSupplier;
     [ObservableProperty] private SupplierItem? draft;
     [ObservableProperty] private SupplierItem addDraft = new();
@@ -32,6 +33,7 @@ public partial class SupplierManagementViewModel : ObservableObject
     [ObservableProperty] private string selectedFilter = "Tất cả trạng thái";
     [ObservableProperty] private string receiptSearch = "";
     [ObservableProperty] private string receiptFilter = "Tất cả trạng thái";
+    [ObservableProperty] private string receiptPaymentFilter = "Tất cả thanh toán";
     [ObservableProperty] private bool isEditing;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isDialogOpen;
@@ -76,6 +78,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         Error = "";
         ReceiptSearch = "";
         ReceiptFilter = ReceiptStatuses[0];
+        ReceiptPaymentFilter = PaymentFilters[0];
         FilterReceipts();
         Notice = value?.ReceiptCount > 0
             ? $"{value.Code} còn {value.ReceiptCount} phiếu nhập nên không thể xóa. Ngừng sử dụng chỉ ngăn chọn cho phiếu nhập mới; dữ liệu và lịch sử vẫn được giữ nguyên."
@@ -131,6 +134,7 @@ public partial class SupplierManagementViewModel : ObservableObject
     }
     partial void OnReceiptSearchChanged(string value) => FilterReceipts();
     partial void OnReceiptFilterChanged(string value) => FilterReceipts();
+    partial void OnReceiptPaymentFilterChanged(string value) => FilterReceipts();
 
     private void NotifyState()
     {
@@ -183,7 +187,9 @@ public partial class SupplierManagementViewModel : ObservableObject
     {
         Receipts.Clear();
         foreach (var item in SelectedSupplier?.Receipts ?? new())
-            if ((ReceiptFilter == ReceiptStatuses[0] || item.Status == ReceiptFilter) && item.Code.Contains(ReceiptSearch.Trim(), StringComparison.OrdinalIgnoreCase))
+            if ((ReceiptFilter == ReceiptStatuses[0] || item.Status == ReceiptFilter)
+                && (ReceiptPaymentFilter == PaymentFilters[0] || item.Paid == (ReceiptPaymentFilter == PaymentFilters[1]))
+                && item.Code.Contains(ReceiptSearch.Trim(), StringComparison.OrdinalIgnoreCase))
                 Receipts.Add(item);
         OnPropertyChanged(nameof(ReceiptSummary));
     }

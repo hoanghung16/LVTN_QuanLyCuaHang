@@ -27,7 +27,10 @@ public partial class FeedbackDialog : UserControl
         FeedbackConfirm.Content = confirm;
         FeedbackCancel.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;
         FeedbackNoteBox.Visibility = blocked ? Visibility.Visible : Visibility.Collapsed;
-        FeedbackConfirm.Background = action is null ? (System.Windows.Media.Brush)FindResource("PrimaryBrush") : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(201, 71, 71));
+        var destructive = confirm.Contains("xóa", StringComparison.OrdinalIgnoreCase)
+            || confirm.Contains("hủy", StringComparison.OrdinalIgnoreCase)
+            || confirm.Contains("ngừng", StringComparison.OrdinalIgnoreCase);
+        FeedbackConfirm.Style = (Style)FindResource(destructive ? "AppDestructiveButton" : "PrimaryButton");
         this.Visibility = Visibility.Visible;
         System.Windows.Input.KeyboardNavigation.SetTabNavigation(this, System.Windows.Input.KeyboardNavigationMode.Cycle);
         if (action is null)

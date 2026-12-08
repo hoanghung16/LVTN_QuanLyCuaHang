@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Data.SqlClient;
 
-namespace LVTN_HoangHung.Models;
+namespace LVTN_HoangHung.Configuration;
 
 public sealed record DatabaseConnectionOptions
 {

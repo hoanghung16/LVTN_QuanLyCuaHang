@@ -60,6 +60,7 @@ public partial class PurchaseManagementViewModel : FormModel
     [ObservableProperty] private string variantSearch = "";
     [ObservableProperty] private string historySearch = "";
     [ObservableProperty] private string historyStatus = "Tất cả trạng thái";
+    [ObservableProperty] private string historyPaymentFilter = "Tất cả thanh toán";
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [CustomValidation(typeof(PurchaseFieldValidation), nameof(PurchaseFieldValidation.Field))] private DateTime? fromDate;
@@ -87,6 +88,7 @@ public partial class PurchaseManagementViewModel : FormModel
     [ObservableProperty] private SupplierItem supplierDraft = new();
     [ObservableProperty] private SupplierItem? managedSupplier;
     public string[] StatusFilters { get; } = { "Tất cả trạng thái", "Nháp", "Đã xác nhận", "Đã hủy" };
+    public string[] PaymentFilters { get; } = { "Tất cả thanh toán", "Đã thanh toán", "Chưa thanh toán" };
     public string[] SupplierStatuses { get; } = { SupplierItem.Active, SupplierItem.Inactive };
     public bool IsIdle => !IsBusy;
     public bool CanBrowse => IsIdle && !HasDialog;
@@ -143,6 +145,7 @@ public partial class PurchaseManagementViewModel : FormModel
         HistoryView = CollectionViewSource.GetDefaultView(History);
         HistoryView.Filter = x => x is PurchaseReceiptItem r && (!FromDate.HasValue || r.Date >= FromDate.Value.Date)
             && (!ToDate.HasValue || r.Date <= ToDate.Value.Date) && (HistoryStatus == StatusFilters[0] || r.StatusText == HistoryStatus)
+            && (HistoryPaymentFilter == PaymentFilters[0] || r.Paid == (HistoryPaymentFilter == PaymentFilters[1]))
             && Match($"{r.Code} {r.SupplierCode} {r.SupplierName}", HistorySearch);
         SupplierChoices = new ListCollectionView(Suppliers);
         SupplierChoices.Filter = x => x is SupplierItem s && (s.Status == SupplierItem.Active || s.Id == saved.SupplierId);
@@ -162,6 +165,7 @@ public partial class PurchaseManagementViewModel : FormModel
     partial void OnVariantSearchChanged(string value) => VariantsView.Refresh();
     partial void OnHistorySearchChanged(string value) => RefreshHistory();
     partial void OnHistoryStatusChanged(string value) => RefreshHistory();
+    partial void OnHistoryPaymentFilterChanged(string value) => RefreshHistory();
     partial void OnFromDateChanged(DateTime? value) => RefreshHistory();
     partial void OnToDateChanged(DateTime? value) => RefreshHistory();
     private void RefreshHistory()

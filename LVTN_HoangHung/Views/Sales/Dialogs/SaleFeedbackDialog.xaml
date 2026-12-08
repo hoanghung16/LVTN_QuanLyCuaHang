@@ -9,7 +9,7 @@
                 <ScrollViewer Grid.Row="1" Padding="22" VerticalScrollBarVisibility="Auto"><TextBlock TextWrapping="Wrap" FontSize="14" confirmation:ConfirmationText.Message="{Binding DialogMessage}" confirmation:ConfirmationText.IsConfirmation="{Binding HasConfirmAction}" confirmation:ConfirmationText.Action="{Binding ConfirmText}" /></ScrollViewer>
                 <Border Grid.Row="2" Padding="22,14" BorderBrush="#D9E0EA" BorderThickness="0,1,0,0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                     <Button Content="Quay lại" Command="{Binding CloseDialogCommand}" Style="{StaticResource SaleToolbarButton}" Margin="0,0,8,0" />
-                    <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource SalePrimaryButton}"><Style.Triggers><DataTrigger Binding="{Binding IsDestructive}" Value="True"><Setter Property="Background" Value="#D92D20" /><Setter Property="BorderBrush" Value="#D92D20" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+                    <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource SalePrimaryButton}"><Style.Triggers><DataTrigger Binding="{Binding IsDestructive}" Value="True"><Setter Property="Background" Value="{StaticResource DangerBrush}" /><Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" /></DataTrigger></Style.Triggers></Style></Button.Style></Button>
                 </StackPanel></Border>
             </Grid>
         </Border>

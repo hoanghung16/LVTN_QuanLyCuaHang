@@ -40,7 +40,7 @@
                             Command="{Binding CloseReceiptCommand}"
                             BorderThickness="0"
                             Background="Transparent"
-                            Padding="4,0" />
+                            Padding="0"  Style="{StaticResource AppIconButton}" />
                         <TextBlock
                             Text="Chi tiết phiếu nhập"
                             FontSize="19"
@@ -65,7 +65,7 @@
                         Content="Đóng"
                         Command="{Binding CloseReceiptCommand}"
                         Style="{StaticResource PrimaryButton}"
-                        Padding="20,10"
+
                         HorizontalAlignment="Right" />
                 </Border>
             </Grid>

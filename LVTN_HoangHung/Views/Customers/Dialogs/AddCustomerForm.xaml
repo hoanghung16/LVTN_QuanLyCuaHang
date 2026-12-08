@@ -27,8 +27,8 @@
                 </Grid.RowDefinitions>
                 <Border Background="#F4F6FA" CornerRadius="8,8,0,0" Padding="24,18" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
                     <DockPanel>
-                        <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="×" FontSize="24" Foreground="{StaticResource MutedBrush}"
-                                Command="{Binding CancelAddCommand}" IsEnabled="{Binding CanEditNew}" Background="Transparent" BorderThickness="0" Padding="4,0" />
+                        <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="×" Foreground="{StaticResource MutedBrush}"
+                                Command="{Binding CancelAddCommand}" IsEnabled="{Binding CanEditNew}" Background="Transparent" BorderThickness="0" Padding="0"  Style="{StaticResource AppIconButton}" />
                         <TextBlock Text="Thêm khách hàng" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
@@ -64,8 +64,8 @@
                 <Border Grid.Row="2" Background="#F4F6FA" CornerRadius="0,0,8,8" Padding="24,16" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Command="{Binding CancelAddCommand}" IsEnabled="{Binding CanEditNew}" Padding="16,10" Margin="0,0,10,0" />
-                            <Button x:Name="SaveButton" Command="{Binding SaveNewCommand}" IsEnabled="{Binding CanSaveNew}" Style="{StaticResource PrimaryButton}" Padding="16,10">
+                            <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Command="{Binding CancelAddCommand}" IsEnabled="{Binding CanEditNew}" Margin="0,0,10,0" />
+                            <Button x:Name="SaveButton" Command="{Binding SaveNewCommand}" IsEnabled="{Binding CanSaveNew}" Style="{StaticResource PrimaryButton}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <TextBlock Text="Lưu" />

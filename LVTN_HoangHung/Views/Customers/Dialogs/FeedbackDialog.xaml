@@ -13,12 +13,12 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Border Background="#F4F6FA" CornerRadius="8,8,0,0" Padding="22,20" BorderBrush="#D5DDEC" BorderThickness="0,0,0,1">
                     <DockPanel>
-                        <Border DockPanel.Dock="Left" Background="#FFF4E5" CornerRadius="6" Width="36" Height="36" Margin="0,0,14,0">
-                            <TextBlock Text="!" Foreground="#B35E00" FontWeight="Bold" FontSize="23" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border DockPanel.Dock="Left" Background="{StaticResource WarningSoftBrush}" CornerRadius="6" Width="36" Height="36" Margin="0,0,14,0">
+                            <TextBlock Text="!" Foreground="{StaticResource WarningBrush}" FontWeight="Bold" FontSize="23" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel>
                             <TextBlock Text="{Binding DialogTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding DialogDetail}" Foreground="#718198" Margin="0,5,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding DialogDetail}" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -30,11 +30,11 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                         <Button Content="Hủy" Command="{Binding CloseDialogCommand}" Style="{StaticResource ToolbarButton}"
                                 Visibility="{Binding HasConfirmAction, Converter={StaticResource Visible}}" />
-                        <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" Padding="16,10">
+                        <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}">
                             <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+                                <Style TargetType="Button" BasedOn="{StaticResource AppPrimaryButton}">
                                     <Style.Triggers><DataTrigger Binding="{Binding IsDestructive}" Value="True">
-                                        <Setter Property="Background" Value="#C94747" /><Setter Property="Foreground" Value="White" /><Setter Property="BorderBrush" Value="#C94747" />
+                                        <Setter Property="Background" Value="{StaticResource DangerBrush}" /><Setter Property="Foreground" Value="White" /><Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
                                     </DataTrigger></Style.Triggers>
                                 </Style>
                             </Button.Style>

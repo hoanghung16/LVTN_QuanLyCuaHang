@@ -17,6 +17,9 @@
                 <ResourceDictionary
                     Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="ReceiptActionCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                <Setter Property="Padding" Value="8,4" />
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
@@ -26,7 +29,7 @@
             <RowDefinition
                 Height="*" />
             <RowDefinition
-                Height="32" />
+                Height="Auto" />
         </Grid.RowDefinitions>
         <Grid
             Margin="28,0">
@@ -43,7 +46,7 @@
             <Button
                 Content="＋  Thêm nhà cung cấp"
                 Style="{StaticResource PrimaryButton}"
-                Padding="16,11"
+
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Command="{Binding AddCommand}"
@@ -58,7 +61,7 @@
                 Margin="28,0,28,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition
-                        Width="2*" />
+                        Width="2.4*" />
                     <ColumnDefinition
                         Width="20" />
                     <ColumnDefinition
@@ -91,7 +94,7 @@
                             <Grid
                                 Margin="0,18,0,16"
                                 IsEnabled="{Binding CanBrowse}"
-                                Height="36"
+
                                 VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition
@@ -113,7 +116,7 @@
                                     ItemsSource="{Binding StatusFilters}"
                                     SelectedItem="{Binding SelectedFilter, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
                                     Margin="0,0,10,0"
-                                    Height="36"
+
                                     VerticalAlignment="Center" />
                                 <Button
                                     Grid.Column="2"
@@ -121,7 +124,7 @@
                                     Style="{StaticResource PrimaryButton}"
                                     Command="{Binding SearchCommand}"
                                     Margin="0"
-                                    Height="36"
+                                    Height="40"
                                     VerticalAlignment="Center" />
                             </Grid>
                             <DockPanel
@@ -140,7 +143,7 @@
                                     TextTrimming="CharacterEllipsis" />
                             </DockPanel>
                             <DataGrid
-                                x:Name="SupplierList"
+                                x:Name="SupplierList" HorizontalScrollBarVisibility="Auto"
                                 SizeChanged="Table_SizeChanged"
                                 ItemsSource="{Binding Suppliers}"
                                 SelectedItem="{Binding SelectedSupplier}"
@@ -179,23 +182,25 @@
                                                     Style="{StaticResource SupplierBadge}">
                                                     <TextBlock
                                                         Text="{Binding Status}"
-                                                        Style="{StaticResource SupplierStatusText}" />
+                                                        Style="{StaticResource SupplierStatusText}"  Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
                                     <DataGridTemplateColumn
                                         Header="Phiếu liên kết"
-                                        Width="135">
+                                        Width="160" MinWidth="160">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel>
                                                     <Button
                                                         Content="{Binding LatestReceipt.Code}"
+                                                        Padding="0" Margin="0" MinWidth="0" FontSize="13"
+                                                        ToolTip="{Binding LatestReceipt.Code}"
                                                         Foreground="{StaticResource PrimaryBrush}"
                                                         Background="Transparent"
                                                         BorderThickness="0"
-                                                        Padding="0"
+
                                                         HorizontalContentAlignment="Left"
                                                         Command="{Binding DataContext.ViewReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding LatestReceipt}" />
@@ -218,18 +223,16 @@
                                         Content="Trước"
                                         Command="{Binding PreviousCommand}"
                                         IsEnabled="{Binding CanPrevious}"
-                                        Style="{StaticResource ToolbarButton}" />
-                                    <Button
-                                        Content="{Binding PageText}"
-                                        Style="{StaticResource PrimaryButton}"
-                                        IsHitTestVisible="False"
-                                        Focusable="False" />
+                                        Style="{StaticResource PaginationButton}" />
+                                    <Border Style="{StaticResource CurrentPageBadge}">
+                                        <TextBlock Text="{Binding PageText}" Style="{StaticResource CurrentPageText}" />
+                                    </Border>
                                     <Button
                                         Content="Sau"
                                         Command="{Binding NextCommand}"
                                         IsEnabled="{Binding CanNext}"
-                                        Style="{StaticResource ToolbarButton}"
-                                        Margin="0" />
+                                        Style="{StaticResource PaginationButton}"
+                                        />
                                 </StackPanel>
                                 <TextBlock
                                     Text="{Binding PaginationSummary}"
@@ -256,53 +259,36 @@
                                         Style="{StaticResource MutedText}" />
                                 </StackPanel>
                             </DockPanel>
-                            <Grid
-                                Margin="0,18,0,16"
-                                IsEnabled="{Binding CanBrowse}"
-                                Height="36"
-                                VerticalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition
-                                        Width="*" />
-                                    <ColumnDefinition
-                                        Width="155" />
-                                    <ColumnDefinition
-                                        Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBox
-                                    Text="{Binding ReceiptSearch, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                                    Tag="Tìm mã phiếu nhập..."
-                                    Style="{StaticResource SearchField}"
-                                    Margin="0,0,10,0" />
-                                <ComboBox
-                                    Grid.Column="1"
-                                    ItemsSource="{Binding ReceiptStatuses}"
-                                    SelectedItem="{Binding ReceiptFilter, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                                    Style="{StaticResource DesignComboBox}"
-                                    Margin="0,0,10,0"
-                                    Height="36"
-                                    VerticalAlignment="Center" />
-                                <Button
-                                    Grid.Column="2"
-                                    Content="Tìm"
-                                    Command="{Binding SearchReceiptsCommand}"
-                                    Style="{StaticResource ToolbarButton}"
-                                    Margin="0"
-                                    Height="36"
-                                    VerticalAlignment="Center" />
-                            </Grid>
+                            <WrapPanel Margin="0,18,0,8" IsEnabled="{Binding CanBrowse}">
+                                <StackPanel Width="220" Margin="0,0,10,8">
+                                    <TextBlock Text="Tìm phiếu nhập" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <TextBox Text="{Binding ReceiptSearch, UpdateSourceTrigger=PropertyChanged}"
+                                             Tag="Tìm mã phiếu nhập..." Style="{StaticResource SearchField}" Margin="0" />
+                                </StackPanel>
+                                <StackPanel Width="150" Margin="0,0,10,8">
+                                    <TextBlock Text="Trạng thái phiếu" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <ComboBox ItemsSource="{Binding ReceiptStatuses}" SelectedItem="{Binding ReceiptFilter}"
+                                              Style="{StaticResource DesignComboBox}" Margin="0" />
+                                </StackPanel>
+                                <StackPanel Width="170" Margin="0,0,10,8">
+                                    <TextBlock Text="Thanh toán" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <ComboBox x:Name="ReceiptPaymentFilterBox" ItemsSource="{Binding PaymentFilters}"
+                                              SelectedItem="{Binding ReceiptPaymentFilter}" Style="{StaticResource DesignComboBox}" Margin="0" />
+                                </StackPanel>
+                                <Button Content="Tìm" Command="{Binding SearchReceiptsCommand}" Style="{StaticResource ToolbarButton}"
+                                        Margin="0,0,0,8" VerticalAlignment="Bottom" />
+                            </WrapPanel>
                             <DataGrid
                                 x:Name="ReceiptList"
-                                SizeChanged="Table_SizeChanged"
                                 ItemsSource="{Binding Receipts}"
-                                MaxHeight="300"
+                                MaxHeight="300" HorizontalScrollBarVisibility="Auto"
                                 MinHeight="110"
                                 IsEnabled="{Binding CanBrowse}">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn
                                         Header="Mã phiếu / Số lượng"
-                                        Width="*"
-                                        MinWidth="110">
+                                        Width="1.2*"
+                                        MinWidth="130">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel>
@@ -320,25 +306,25 @@
                                     <DataGridTextColumn
                                         Header="Ngày nhập"
                                         Binding="{Binding DateText}"
-                                        Width="95"
+                                        Width="100"
                                         ElementStyle="{StaticResource ReceiptDateText}"
-                                        HeaderStyle="{StaticResource ReceiptCenterHeader}" />
+                                        HeaderStyle="{StaticResource ReceiptCenterHeader}"  MinWidth="100" />
                                     <DataGridTextColumn
                                         Header="Tổng tiền"
                                         Binding="{Binding TotalText}"
-                                        Width="115"
+                                        Width="1.2*"
                                         ElementStyle="{StaticResource ReceiptMoney}"
-                                        HeaderStyle="{StaticResource ReceiptMoneyHeader}" />
+                                        HeaderStyle="{StaticResource ReceiptMoneyHeader}"  MinWidth="130" />
                                     <DataGridTemplateColumn
                                         Header="Trạng thái"
-                                        Width="100">
+                                        Width="110" MinWidth="110">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Border
                                                     Style="{StaticResource SupplierReceiptBadge}">
                                                     <TextBlock
                                                         Text="{Binding Status}"
-                                                        Style="{StaticResource SupplierReceiptStatusText}" />
+                                                        Style="{StaticResource SupplierReceiptStatusText}"  Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -346,19 +332,19 @@
                                     <DataGridTemplateColumn
                                         Header="Thanh toán"
                                         CellTemplate="{StaticResource PaymentStatusTemplate}"
-                                        MinWidth="115"
-                                        Width="115" />
+                                        MinWidth="140"
+                                        Width="140" />
                                     <DataGridTemplateColumn
-                                        Header="Xem phiếu"
-                                        Width="95"
-                                        HeaderStyle="{StaticResource ReceiptCenterHeader}">
+                                        Header="Thao tác"
+                                        Width="128"
+                                        HeaderStyle="{StaticResource ReceiptCenterHeader}" MinWidth="128" CellStyle="{StaticResource ReceiptActionCell}">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button
                                                     Content="Xem phiếu"
                                                     Command="{Binding DataContext.ViewReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}"
-                                                    Style="{StaticResource ToolbarButton}"
+                                                    Style="{StaticResource ReceiptViewButton}"
                                                     Margin="0"
                                                     HorizontalAlignment="Center" />
                                             </DataTemplate>
@@ -406,7 +392,7 @@
                             Visibility="{Binding DataContext.HasDraft, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}">
                             <TextBlock
                                 Text="{Binding Status}"
-                                Style="{StaticResource SupplierStatusText}" />
+                                Style="{StaticResource SupplierStatusText}"  Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                         </Border>
                         <StackPanel
                             Visibility="{Binding HasDraft, Converter={StaticResource Visible}}">
@@ -515,7 +501,7 @@
                                     Content="Ngừng sử dụng"
                                     Command="{Binding DisableCommand}"
                                     IsEnabled="{Binding CanDisable}"
-                                    Style="{StaticResource DangerButton}"
+                                    Style="{StaticResource AppDangerButton}"
                                     Margin="0,0,8,8" />
                                 <Button
                                     Content="Sử dụng lại"
@@ -527,7 +513,7 @@
                                     Content="Xóa"
                                     Command="{Binding DeleteCommand}"
                                     IsEnabled="{Binding CanEdit}"
-                                    Style="{StaticResource DangerButton}"
+                                    Style="{StaticResource AppDangerButton}"
                                     Margin="0,0,0,8" />
                             </WrapPanel>
                             <TextBlock
@@ -552,7 +538,7 @@
                     Content="Tải lại"
                     Command="{Binding ReloadCommand}"
                     IsEnabled="{Binding CanBrowse}"
-                    Padding="8,2" />
+                    />
                 <TextBlock
                     DockPanel.Dock="Right"
                     Text="{Binding LastUpdated}"
@@ -570,18 +556,18 @@
             d:Visibility="Collapsed"
             Grid.RowSpan="3"
             Panel.ZIndex="20"
-            Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}}" />
+            Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
         <dialogs:FeedbackDialog
             x:Name="FeedbackOverlay"
             d:Visibility="Collapsed"
             Grid.RowSpan="3"
             Panel.ZIndex="30"
-            Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}}" />
+            Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
         <dialogs:ReceiptDetailsDialog
             x:Name="ReceiptOverlay"
             d:Visibility="Collapsed"
             Grid.RowSpan="3"
             Panel.ZIndex="40"
-            Visibility="{Binding IsReceiptOpen, Converter={StaticResource Visible}}" />
+            Visibility="{Binding IsReceiptOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" />
     </Grid>
 </UserControl>

@@ -40,8 +40,8 @@
                             Content="×"
                             Command="{Binding CloseDialogCommand}"
                             BorderThickness="0"
-                            Padding="4,0"
-                            Background="Transparent" />
+                            Padding="0"
+                            Background="Transparent"  Style="{StaticResource AppIconButton}" />
                         <TextBlock
                             Text="{Binding DialogTitle}"
                             FontSize="17"
@@ -96,7 +96,7 @@
                             x:Name="DialogConfirm"
                             Content="{Binding ConfirmText}"
                             Command="{Binding ConfirmCommand}"
-                            Padding="14,10">
+                           >
                             <Button.Style>
                                 <Style
                                     TargetType="Button"
@@ -107,10 +107,10 @@
                                             Value="True">
                                             <Setter
                                                 Property="Background"
-                                                Value="#C94747" />
+                                                Value="{StaticResource DangerBrush}" />
                                             <Setter
                                                 Property="BorderBrush"
-                                                Value="#C94747" />
+                                                Value="{StaticResource DangerBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>

@@ -37,8 +37,8 @@
                         <Button
                             Content="×"
                             HorizontalAlignment="Right"
-                            Style="{StaticResource ToolbarButton}"
-                            Click="Cancel_Click" />
+                            Style="{StaticResource AppIconButton}"
+                            Click="Cancel_Click"  Padding="0" />
                     </Grid>
                 </Border>
                 <Border
@@ -129,7 +129,7 @@
                             Margin="0,-6,0,14" />
                         <TextBlock
                             x:Name="NewBrandError"
-                            Foreground="#C94747"
+                            Foreground="{StaticResource DangerBrush}"
                             TextWrapping="Wrap"
                             Visibility="Collapsed"
                             Margin="0,0,0,12" />

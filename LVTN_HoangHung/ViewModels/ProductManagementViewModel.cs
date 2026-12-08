@@ -1,4 +1,4 @@
-using LVTN_HoangHung.Items;
+﻿using LVTN_HoangHung.Items;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Models;
@@ -28,11 +28,15 @@ public partial class ProductManagementViewModel : ObservableObject
     [ObservableProperty]
     string searchText = "";
     [ObservableProperty]
-    string selectedBrand = "Tất cả thương hiệu";
+    List<ProductFilterOption> brandFilterOptions = new();
     [ObservableProperty]
-    string selectedCategory = "Tất cả danh mục";
-    [ObservableProperty]
-    int statusFilterIndex;
+    List<ProductFilterOption> categoryFilterOptions = new();
+    bool updatingFilters;
+    public IReadOnlyList<ProductFilterOption> StatusFilterOptions { get; } = new[]
+    {
+        new ProductFilterOption { Name = "Đang kinh doanh", Value = "DANG_KINH_DOANH" },
+        new ProductFilterOption { Name = "Ngừng kinh doanh", Value = "NGUNG_KINH_DOANH" }
+    };
     [ObservableProperty]
     string feedback = "";
     [ObservableProperty]
@@ -135,16 +139,6 @@ public partial class ProductManagementViewModel : ObservableObject
     public string VariantEditorTitle => VariantDraft.IsSimple ? "Giá bán và trạng thái kinh doanh" : $"Chỉnh sửa biến thể · BT{SelectedVariant?.Id:000}";
     public bool HasNoVariants => SelectedProduct?.Variants.Count == 0;
     public string DetailTitle => $"Thông tin sản phẩm · SP{SelectedProduct?.Id:000}";
-    public List<string> BrandFilters => new[]
-    {
-        "Tất cả thương hiệu"
-    }.Concat(brands.Select(x => x.ten_thuong_hieu).Distinct())
-        .ToList();
-    public List<string> CategoryFilters => new[]
-    {
-        "Tất cả danh mục"
-    }.Concat(categories.Select(x => x.ten_danh_muc).Distinct())
-        .ToList();
     public IReadOnlyList<THUONG_HIEU> EditBrands => editBrands;
     public IReadOnlyList<DANH_MUC> EditCategories => editCategories;
     public IEnumerable<THUONG_HIEU> NewBrands => brands.Where(x => x.trang_thai == "DANG_SU_DUNG");
@@ -190,6 +184,8 @@ public partial class ProductManagementViewModel : ObservableObject
         RamManager = new("RAM", repository, ReloadSpecificationsAsync, Report);
         CapacityManager = new("Dung lượng", repository, ReloadSpecificationsAsync, Report);
         ColorManager = new("Màu sắc", repository, ReloadSpecificationsAsync, Report);
+        foreach (var option in StatusFilterOptions)
+            option.PropertyChanged += FilterOptionChanged;
         InitializeValidation();
     }
 
@@ -296,18 +292,81 @@ public partial class ProductManagementViewModel : ObservableObject
     }
 
     // Tải dữ liệu và lọc danh sách.
-    partial void OnSearchTextChanged(string value) => Filter();
-    partial void OnSelectedBrandChanged(string value) => Filter();
-    partial void OnSelectedCategoryChanged(string value) => Filter();
-    partial void OnStatusFilterIndexChanged(int value) => Filter();
+    partial void OnSearchTextChanged(string value)
+    {
+        if (!updatingFilters) Filter();
+    }
+
+    void FilterOptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (!updatingFilters && e.PropertyName == nameof(ProductFilterOption.IsSelected)) Filter();
+    }
+
+    // Giữ lựa chọn theo mã khi tải lại; gỡ sự kiện khỏi các lựa chọn cũ.
+    List<ProductFilterOption> CreateFilterOptions(List<ProductFilterOption> previous,
+        IEnumerable<(int Id, string Name)> choices)
+    {
+        var selectedIds = previous.Where(x => x.IsSelected).Select(x => x.Id).ToHashSet();
+        foreach (var option in previous) option.PropertyChanged -= FilterOptionChanged;
+        var result = choices.OrderBy(x => x.Name).Select(x => new ProductFilterOption
+        {
+            Id = x.Id, Name = x.Name, IsSelected = selectedIds.Contains(x.Id)
+        }).ToList();
+        foreach (var option in result) option.PropertyChanged += FilterOptionChanged;
+        return result;
+    }
+
+    [RelayCommand]
+    void ClearFilters()
+    {
+        updatingFilters = true;
+        try
+        {
+            SearchText = "";
+            foreach (var option in BrandFilterOptions.Concat(CategoryFilterOptions).Concat(StatusFilterOptions))
+                option.IsSelected = false;
+        }
+        finally { updatingFilters = false; }
+        Filter();
+    }
+
+    // Trong mỗi nhóm dùng HOẶC; giữa các nhóm dùng VÀ. Nhóm trống nghĩa là tất cả.
     void Filter()
     {
-        var id = SelectedProduct?.Id;
-        var q = SearchText.Trim();
-        VisibleProducts = products.Where(p => (p.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || $"SP{p.Id:000}".Contains(q, StringComparison.OrdinalIgnoreCase)) && ((string.IsNullOrEmpty(SelectedBrand) || SelectedBrand == "Tất cả thương hiệu") || p.BrandName == SelectedBrand) && ((string.IsNullOrEmpty(SelectedCategory) || SelectedCategory == "Tất cả danh mục") || p.CategoryName == SelectedCategory) && (StatusFilterIndex == 0 || p.Status == (StatusFilterIndex == 1 ? "DANG_KINH_DOANH" : "NGUNG_KINH_DOANH")))
-            .ToList();
-        SelectedProduct = VisibleProducts.FirstOrDefault(p => p.Id == id);
-        Summary = $"{VisibleProducts.Count} / {products.Count} mã hàng · Tổng tồn {VisibleProducts.Sum(p => p.Variants.Sum(v => (long)v.Stock))}";
+        var selectedId = SelectedProduct?.Id;
+        var keyword = SearchText.Trim();
+        var brandIds = BrandFilterOptions.Where(x => x.IsSelected).Select(x => x.Id).ToHashSet();
+        var categoryIds = CategoryFilterOptions.Where(x => x.IsSelected).Select(x => x.Id).ToHashSet();
+        var statuses = StatusFilterOptions.Where(x => x.IsSelected).Select(x => x.Value).ToHashSet();
+
+        VisibleProducts = products.Where(product =>
+        {
+            bool matchesSearch =
+                product.Name.Contains(
+                    keyword, StringComparison.CurrentCultureIgnoreCase)
+                || product.Code.Contains(
+                    keyword, StringComparison.OrdinalIgnoreCase);
+
+            bool matchesBrand =
+                brandIds.Count == 0 || brandIds.Contains(product.BrandId);
+
+            bool matchesCategory =
+                categoryIds.Count == 0 || categoryIds.Contains(product.CategoryId);
+
+            bool matchesStatus =
+                statuses.Count == 0 || statuses.Contains(product.Status);
+
+            return matchesSearch
+                && matchesBrand
+                && matchesCategory
+                && matchesStatus;
+        }).ToList();
+
+        SelectedProduct = VisibleProducts
+            .FirstOrDefault(product => product.Id == selectedId);
+
+        Summary = $"{VisibleProducts.Count} / {products.Count} mã hàng"
+            + $" · Tổng tồn {VisibleProducts.Sum(product => product.Stock)}";
     }
 
     async Task RefreshAsync(int? select = null)
@@ -317,11 +376,11 @@ public partial class ProductManagementViewModel : ObservableObject
         brands = lookup.Brands;
         categories = lookup.Categories;
         products = rows;
+        BrandFilterOptions = CreateFilterOptions(BrandFilterOptions, brands.Select(x => (x.ma_thuong_hieu, x.ten_thuong_hieu)));
+        CategoryFilterOptions = CreateFilterOptions(CategoryFilterOptions, categories.Select(x => (x.ma_danh_muc, x.ten_danh_muc)));
         await ReloadSpecificationsAsync();
         foreach (var n in new[]
         {
-            nameof(BrandFilters),
-            nameof(CategoryFilters),
             nameof(NewBrands),
             nameof(NewCategories)
         }

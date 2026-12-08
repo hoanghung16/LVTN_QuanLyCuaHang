@@ -7,7 +7,9 @@
     FontFamily="Segoe UI"
     FontSize="13"
     Foreground="{StaticResource InkBrush}"
-    Background="{StaticResource PageBrush}">
+    Background="{StaticResource PageBrush}"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -95,7 +97,7 @@
                                         Style="{StaticResource Badge}"
                                         HorizontalAlignment="Right">
                                         <TextBlock
-                                            Text="{Binding StatusText}" />
+                                            Text="{Binding StatusText}"  Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}" />
                                     </Border>
                                     <TextBlock
                                         Text="{Binding Code, StringFormat=Phiếu nhập {0}}"
@@ -243,11 +245,11 @@
                                                     <Button
                                                         Content="×"
                                                         Foreground="{StaticResource DangerBrush}"
-                                                        Padding="8,4"
+                                                        Padding="0"
                                                         IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
-                                                        ToolTip="Xóa dòng" />
+                                                        ToolTip="Xóa dòng"  Style="{StaticResource AppIconButton}" />
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
@@ -328,7 +330,7 @@
                                     Command="{Binding ShowPaymentCommand}"
                                     IsEnabled="{Binding CanChangePayment}"
                                     Margin="0,12,0,0"
-                                    Padding="10,9" />
+                                    />
                                 <TextBlock
                                     Text="Phiếu đã lưu: dùng nút cập nhật thanh toán. Hàng nhập và tồn kho được giữ nguyên."
                                     TextWrapping="Wrap"
@@ -358,7 +360,7 @@
                                         Style="{StaticResource Badge}"
                                         HorizontalAlignment="Right">
                                         <TextBlock
-                                            Text="{Binding StatusText}" />
+                                            Text="{Binding StatusText}"  Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}" />
                                     </Border>
                                     <TextBlock
                                         Text="Trạng thái"
@@ -392,7 +394,7 @@
                                         Command="{Binding SaveDraftCommand}"
                                         IsEnabled="{Binding CanSaveReceipt}"
                                         Margin="0,0,8,8"
-                                        Height="36"
+                                        Height="40"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center" />
                                     <Button
@@ -401,7 +403,7 @@
                                         IsEnabled="{Binding CanEdit}"
                                         ToolTip="Xóa các trường và mặt hàng đang nhập để lập phiếu mới. Phiếu đã lưu không bị xóa hoặc hủy."
                                         Margin="0,0,0,8"
-                                        Height="36"
+                                        Height="40"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center" />
                                     <Button
@@ -410,18 +412,18 @@
                                         IsEnabled="{Binding CanConfirmReceipt}"
                                         Style="{StaticResource PrimaryButton}"
                                         Margin="0,0,8,8"
-                                        Height="36"
+                                        Height="40"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center" />
                                     <Button
                                         Content="Hủy phiếu"
                                         Command="{Binding ShowCancelCommand}"
                                         IsEnabled="{Binding CanCancel}"
-                                        Foreground="{StaticResource DangerBrush}"
-                                        Height="36"
+
+                                        Height="40"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center"
-                                        Margin="0,0,0,8" />
+                                        Margin="0,0,0,8"  Style="{StaticResource AppDangerButton}" />
                                 </UniformGrid>
                                 <TextBlock
                                     Text="Thanh toán: Đã thanh toán / Chưa thanh toán. Trạng thái phiếu: Nháp / Đã xác nhận / Đã hủy."
@@ -502,19 +504,9 @@
                             Text="Theo dõi các phiếu nhập gần đây và mở nhanh phiếu cần xem."
                             Style="{StaticResource MutedText}"
                             Margin="0,0,0,18" />
-                        <Grid
-                            Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition
-                                    Width="140" />
-                                <ColumnDefinition
-                                    Width="140" />
-                                <ColumnDefinition
-                                    Width="170" />
-                                <ColumnDefinition />
-                            </Grid.ColumnDefinitions>
+                        <WrapPanel Margin="0,0,0,8">
                             <StackPanel
-                                Margin="0,0,10,0">
+                                Width="140" Margin="0,0,12,8">
                                 <TextBlock
                                     Text="Từ ngày"
                                     Style="{StaticResource MutedText}"
@@ -530,8 +522,8 @@
                                     Style="{StaticResource FieldValidationError}" />
                             </StackPanel>
                             <StackPanel
-                                Grid.Column="1"
-                                Margin="0,0,10,0">
+
+                                Width="140" Margin="0,0,12,8">
                                 <TextBlock
                                     Text="Đến ngày"
                                     Style="{StaticResource MutedText}"
@@ -547,8 +539,8 @@
                                     Style="{StaticResource FieldValidationError}" />
                             </StackPanel>
                             <StackPanel
-                                Grid.Column="2"
-                                Margin="0,0,10,0">
+
+                                Width="170" Margin="0,0,12,8">
                                 <TextBlock
                                     Text="Trạng thái"
                                     Style="{StaticResource MutedText}"
@@ -558,8 +550,13 @@
                                     SelectedItem="{Binding HistoryStatus, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
                                     Style="{StaticResource DesignComboBox}" />
                             </StackPanel>
+                            <StackPanel Width="180" Margin="0,0,12,8">
+                                <TextBlock Text="Thanh toán" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                <ComboBox x:Name="HistoryPaymentFilterBox" ItemsSource="{Binding PaymentFilters}"
+                                          SelectedItem="{Binding HistoryPaymentFilter}" Style="{StaticResource DesignComboBox}" Margin="0" />
+                            </StackPanel>
                             <StackPanel
-                                Grid.Column="3">
+                                Width="220" Margin="0,0,12,8">
                                 <TextBlock
                                     Text="Tìm phiếu nhập"
                                     Style="{StaticResource MutedText}"
@@ -567,12 +564,12 @@
                                 <TextBox
                                     Text="{Binding HistorySearch, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
                                     Tag="Mã phiếu / NCC"
-                                    Style="{StaticResource SearchField}"
+                                    Style="{StaticResource SearchField}" Margin="0"
                                     ToolTip="Mã phiếu / mã hoặc tên nhà cung cấp" />
                             </StackPanel>
-                        </Grid>
+                        </WrapPanel>
                         <DataGrid
-                            ItemsSource="{Binding HistoryView}"
+                            x:Name="HistoryList" ItemsSource="{Binding HistoryView}" HorizontalScrollBarVisibility="Auto"
                             AutoGenerateColumns="False"
                             IsReadOnly="True"
                             CanUserAddRows="False"
@@ -584,7 +581,7 @@
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn
                                     Header="Mã phiếu"
-                                    Width="*">
+                                    Width="*" MinWidth="140">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel
@@ -606,7 +603,7 @@
                                 <DataGridTextColumn
                                     Header="Nhà cung cấp"
                                     Binding="{Binding SupplierName}"
-                                    Width="1.2*" />
+                                    Width="1.2*"  MinWidth="140" />
                                 <DataGridTextColumn
                                     Header="Tổng tiền"
                                     Binding="{Binding TotalText}"
@@ -621,23 +618,23 @@
                                     Width="135" />
                                 <DataGridTemplateColumn
                                     Header="Thao tác"
-                                    Width="180"
+                                    Width="200" MinWidth="200"
                                     CellStyle="{StaticResource CompactCell}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel
-                                                Orientation="Horizontal">
+                                                Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <Button
                                                     Content="Xem phiếu"
                                                     Command="{Binding DataContext.ViewReceiptDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}"
                                                     IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    Margin="0,0,8,0" />
+                                                    Margin="0,0,8,0"  Style="{StaticResource ReceiptViewButton}" />
                                                 <Button
                                                     Content="Mở"
                                                     Command="{Binding DataContext.OpenReceiptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}"
-                                                    IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                    IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"  Style="{StaticResource ReceiptOpenButton}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -669,6 +666,6 @@
             x:Name="DialogOverlay"
             Grid.RowSpan="3"
             Panel.ZIndex="30"
-            Visibility="{Binding HasDialog, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed}" />
+            Visibility="{Binding HasDialog, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
     </Grid>
 </UserControl>

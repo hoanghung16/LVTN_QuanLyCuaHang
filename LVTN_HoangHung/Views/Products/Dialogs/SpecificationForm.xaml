@@ -35,8 +35,8 @@
                             Content="×"
                             Click="Close_Click"
                             HorizontalAlignment="Right"
-                            Style="{StaticResource ToolbarButton}"
-                            ToolTip="Đóng form" />
+                            Style="{StaticResource AppIconButton}"
+                            ToolTip="Đóng form"  Padding="0" />
                         <TextBlock
                             Text="Quản lý thuộc tính"
                             FontSize="20"
@@ -89,7 +89,7 @@
                                 Content="Xóa"
                                 Command="{Binding DeleteCommand}"
                                 IsEnabled="{Binding HasSelection}"
-                                Style="{StaticResource DangerButton}" />
+                                Style="{StaticResource AppDangerButton}" />
                         </WrapPanel>
                         <DataGrid
                             Style="{StaticResource ProductTable}"

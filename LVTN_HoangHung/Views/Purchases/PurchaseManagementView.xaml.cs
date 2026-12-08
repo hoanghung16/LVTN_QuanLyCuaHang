@@ -11,12 +11,12 @@ namespace LVTN_HoangHung.Views.Purchases;
 public partial class PurchaseManagementView : UserControl
 {
     private bool loaded;
-    public PurchaseManagementView()
+    public PurchaseManagementView() : this(new PurchaseManagementViewModel()) { }
+    public PurchaseManagementView(PurchaseManagementViewModel vm, bool loadOnOpen = true)
     {
         InitializeComponent();
         if (DesignerProperties.GetIsInDesignMode(this))
             return;
-        var vm = new PurchaseManagementViewModel();
         DataContext = vm;
         IInputElement? previousFocus = null;
         vm.PropertyChanged += (_, e) =>
@@ -35,7 +35,7 @@ public partial class PurchaseManagementView : UserControl
         };
         Loaded += async (_, _) =>
         {
-            if (loaded)
+            if (loaded || !loadOnOpen)
                 return;
             loaded = true;
             await vm.LoadAsync();

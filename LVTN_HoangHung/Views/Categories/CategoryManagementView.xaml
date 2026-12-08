@@ -6,7 +6,9 @@
     x:Class="LVTN_HoangHung.Views.Categories.CategoryManagementView"
     Background="{StaticResource PageBrush}"
     FontFamily="Inter"
-    Foreground="{StaticResource InkBrush}">
+    Foreground="{StaticResource InkBrush}"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
     <!-- Bố cục trang quản lý: danh sách, bộ lọc, bản chỉnh sửa và dialog. -->
     <UserControl.Resources>
         <ResourceDictionary>
@@ -43,7 +45,7 @@
             </StackPanel>
             <Button
                 Style="{StaticResource PrimaryButton}"
-                Padding="16,10"
+
                 Margin="0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
@@ -158,7 +160,7 @@
                             <Grid
                                 Grid.Row="1"
                                 Margin="20,0,20,0"
-                                Height="36"
+
                                 VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition
@@ -169,7 +171,7 @@
                                 <Grid
                                     Grid.Column="0"
                                     Margin="0,0,10,0"
-                                    Height="36"
+
                                     VerticalAlignment="Center">
                                     <TextBox
                                         x:Name="SearchBox"
@@ -198,7 +200,7 @@
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center">
                                     <Button
-                                        Style="{StaticResource DangerButton}"
+                                        Style="{StaticResource AppDangerButton}"
                                         IsEnabled="{Binding CanDisable}"
                                         Command="{Binding DisableCommand}">
                                         <StackPanel
@@ -211,7 +213,7 @@
                                         </StackPanel>
                                     </Button>
                                     <Button
-                                        Style="{StaticResource ToolbarButton}"
+                                        Style="{StaticResource AppDangerButton}"
                                         IsEnabled="{Binding HasSelection}"
                                         Command="{Binding DeleteCommand}">
                                         <StackPanel
@@ -302,7 +304,7 @@
                                                             Margin="12,0,0,0">
                                                             <TextBlock
                                                                 Text="{Binding Status}"
-                                                                Style="{StaticResource StatusText}" />
+                                                                Style="{StaticResource StatusText}"  Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                                                         </Border>
                                                     </DataTemplate>
                                                 </GridViewColumn.CellTemplate>
@@ -326,23 +328,15 @@
                                     <Button
                                         Content="Trước"
                                         IsEnabled="False"
-                                        Style="{StaticResource ToolbarButton}" />
-                                    <Border
-                                        Background="{StaticResource PrimarySoftBrush}"
-                                        CornerRadius="5"
-                                        Padding="11,7"
-                                        Margin="0,0,8,0">
-                                        <TextBlock
-                                            Text="1"
-                                            Foreground="{StaticResource PrimaryBrush}"
-                                            FontSize="12"
-                                            FontWeight="SemiBold" />
+                                        Style="{StaticResource PaginationButton}" />
+                                    <Border Style="{StaticResource CurrentPageBadge}">
+                                        <TextBlock Text="1" Style="{StaticResource CurrentPageText}" />
                                     </Border>
                                     <Button
                                         Content="Sau"
                                         IsEnabled="False"
-                                        Style="{StaticResource ToolbarButton}"
-                                        Margin="0" />
+                                        Style="{StaticResource PaginationButton}"
+                                        />
                                 </StackPanel>
                             </Grid>
                         </Grid>
@@ -487,7 +481,7 @@
                             Margin="0,20,0,0">
                             <Button
                                 Style="{StaticResource PrimaryButton}"
-                                Padding="16,10"
+
                                 Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                 <StackPanel
                                     Orientation="Horizontal">
@@ -501,7 +495,7 @@
                             <Button
                                 Content="Hủy"
                                 Style="{StaticResource ToolbarButton}"
-                                Padding="16,10"
+
                                 Margin="0"
                                 Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         </StackPanel>
@@ -564,11 +558,11 @@
             Visibility="Collapsed"
             Panel.ZIndex="20"
             SaveRequested="SaveNewCategory_Click"
-            CancelRequested="CloseDialog_Click" />
+            CancelRequested="CloseDialog_Click" d:Visibility="Collapsed" />
         <dialogs:FeedbackDialog
             x:Name="FeedbackOverlay"
             Grid.RowSpan="3"
             Visibility="Collapsed"
-            Panel.ZIndex="30" />
+            Panel.ZIndex="30" d:Visibility="Collapsed" />
     </Grid>
 </UserControl>

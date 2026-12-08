@@ -1,3 +1,4 @@
+using LVTN_HoangHung.Configuration;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,7 +17,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool hasError;
     public bool IsIdle => !IsBusy;
     public event Action? ChooseLogoRequested;
-    public event Action<LVTN_HoangHung.Models.StoreSettings>? PreviewInvoiceRequested;
+    public event Action<StoreSettings>? PreviewInvoiceRequested;
     public string StockExample => int.TryParse(Draft.LowStockInput, out var threshold)
         ? $"Sản phẩm có tồn kho ≤ {threshold:N0} sẽ được đánh dấu tồn thấp." : "Nhập ngưỡng tồn kho hợp lệ.";
 
@@ -45,7 +46,7 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand] private void PreviewInvoice()
     {
         if (IsBusy) return;
-        PreviewInvoiceRequested?.Invoke(new LVTN_HoangHung.Models.StoreSettings
+        PreviewInvoiceRequested?.Invoke(new StoreSettings
         {
             StoreName = string.IsNullOrWhiteSpace(Draft.StoreName) ? store.Current.StoreName : Draft.StoreName.Trim(),
             Phone = Draft.Phone.Trim(), Address = Draft.Address.Trim(), Email = Draft.Email.Trim(), LogoPath = Draft.LogoPath,

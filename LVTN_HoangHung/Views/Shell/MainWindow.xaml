@@ -15,7 +15,7 @@
     <!-- Cửa sổ chứa giao diện chính của ứng dụng. -->
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome
-            CaptionHeight="36"
+            CaptionHeight="44"
             ResizeBorderThickness="6"
             GlassFrameThickness="0"
             UseAeroCaptionButtons="False" />

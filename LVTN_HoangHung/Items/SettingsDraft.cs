@@ -1,6 +1,6 @@
+using LVTN_HoangHung.Configuration;
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
-using LVTN_HoangHung.Models;
 using LVTN_HoangHung.Validation;
 
 namespace LVTN_HoangHung.Items;

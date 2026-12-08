@@ -6,7 +6,7 @@
     <Style x:Key="CustomerInput" TargetType="TextBox" BasedOn="{StaticResource FieldBox}">
         <Setter Property="Margin" Value="0" />
         <Setter Property="IsReadOnly" Value="{Binding IsFormReadOnly}" />
-        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="MinHeight" Value="40" />
     </Style>
     <Style x:Key="CustomerTableText" TargetType="TextBlock">
         <Setter Property="TextWrapping" Value="Wrap" />

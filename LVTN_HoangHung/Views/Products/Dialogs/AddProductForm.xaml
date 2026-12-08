@@ -31,7 +31,7 @@
                             Content="×"
                             Command="{Binding CloseAddCommand}"
                             HorizontalAlignment="Right"
-                            Style="{StaticResource ToolbarButton}" />
+                            Style="{StaticResource AppIconButton}"  Padding="0" />
                         <TextBlock
                             Text="Thêm sản phẩm"
                             FontSize="20"
@@ -172,7 +172,7 @@
                                 Margin="12,0,0,0"
                                 VerticalAlignment="Top"
                                 Grid.Row="1"
-                                Height="34" />
+                                Height="40" />
                         </Grid>
                         <Border
                             Height="140"

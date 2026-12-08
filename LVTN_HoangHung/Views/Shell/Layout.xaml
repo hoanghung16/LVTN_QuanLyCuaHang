@@ -11,11 +11,11 @@
         <Style x:Key="SidebarButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
             <Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="12,0" />
-            <Setter Property="Height" Value="44" /><Setter Property="FontFamily" Value="Segoe UI" /><Setter Property="FontSize" Value="13" />
+            <Setter Property="Height" Value="44" /><Setter Property="FontFamily" Value="Segoe UI" /><Setter Property="FontSize" Value="14" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,0,4" /><Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                <Border Background="{TemplateBinding Background}" CornerRadius="2" Padding="{TemplateBinding Padding}">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                 </Border>
             </ControlTemplate></Setter.Value></Setter>
@@ -85,70 +85,70 @@
                     </ScrollViewer.Resources>
                     <StackPanel>
                         <TextBlock Text="TỔNG QUAN" Style="{StaticResource SidebarGroup}" />
-                        <Button x:Name="DashboardNavButton" Click="DashboardNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Trang tổng quan" AutomationProperties.Name="Trang tổng quan">
+                        <Button x:Name="DashboardNavButton" Click="DashboardNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Trang tổng quan" AutomationProperties.Name="Trang tổng quan" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <Border Width="24" Height="24"><Image Width="19" Height="19" Stretch="Uniform" Source="/LVTN_HoangHung;component/Resources/Icons/house_619155.png" /></Border>
                                 <TextBlock Grid.Column="1" Text="Trang tổng quan" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="ReportNavButton" Style="{StaticResource SidebarButton}" ToolTip="Báo cáo" AutomationProperties.Name="Báo cáo">
+                        <Button x:Name="ReportNavButton" Click="ReportNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Báo cáo" AutomationProperties.Name="Báo cáo" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <Border Width="24" Height="24"><Image Width="19" Height="19" Stretch="Uniform" Source="/LVTN_HoangHung;component/Resources/Icons/report_2222496.png" /></Border>
                                 <TextBlock Grid.Column="1" Text="Báo cáo" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
                         <TextBlock Text="HÀNG HÓA" Style="{StaticResource SidebarGroup}" />
-                        <Button x:Name="BrandNavButton" Click="BrandNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý thương hiệu" AutomationProperties.Name="Quản lý thương hiệu">
+                        <Button x:Name="BrandNavButton" Click="BrandNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý thương hiệu" AutomationProperties.Name="Quản lý thương hiệu" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE73E;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Quản lý thương hiệu" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="CategoryNavButton" Click="CategoryNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý danh mục" AutomationProperties.Name="Quản lý danh mục">
+                        <Button x:Name="CategoryNavButton" Click="CategoryNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý danh mục" AutomationProperties.Name="Quản lý danh mục" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE8A5;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Quản lý danh mục" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="ProductNavButton" Click="ProductNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý sản phẩm" AutomationProperties.Name="Quản lý sản phẩm">
+                        <Button x:Name="ProductNavButton" Click="ProductNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Quản lý sản phẩm" AutomationProperties.Name="Quản lý sản phẩm" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE8EA;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Quản lý sản phẩm" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="SupplierNavButton" Click="SupplierNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Nhà cung cấp" AutomationProperties.Name="Nhà cung cấp">
+                        <Button x:Name="SupplierNavButton" Click="SupplierNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Nhà cung cấp" AutomationProperties.Name="Nhà cung cấp" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE8F2;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Nhà cung cấp" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="PurchaseNavButton" Click="PurchaseNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Nhập hàng" AutomationProperties.Name="Nhập hàng">
+                        <Button x:Name="PurchaseNavButton" Click="PurchaseNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Nhập hàng" AutomationProperties.Name="Nhập hàng" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE710;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Nhập hàng" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
                         <TextBlock Text="KINH DOANH" Style="{StaticResource SidebarGroup}" />
-                        <Button x:Name="SalesNavButton" Click="SalesNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Bán hàng" AutomationProperties.Name="Bán hàng">
+                        <Button x:Name="SalesNavButton" Click="SalesNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Bán hàng" AutomationProperties.Name="Bán hàng" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE7BF;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Bán hàng" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="CustomerNavButton" Click="CustomerNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Khách hàng" AutomationProperties.Name="Khách hàng">
+                        <Button x:Name="CustomerNavButton" Click="CustomerNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Khách hàng" AutomationProperties.Name="Khách hàng" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <Border Width="24" Height="24"><Image Width="19" Height="19" Stretch="Uniform" Source="/LVTN_HoangHung;component/Resources/Icons/people_16267184.png" /></Border>
                                 <TextBlock Grid.Column="1" Text="Khách hàng" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
-                        <Button x:Name="PromotionNavButton" Click="PromotionNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Khuyến mãi" AutomationProperties.Name="Khuyến mãi">
+                        <Button x:Name="PromotionNavButton" Click="PromotionNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Khuyến mãi" AutomationProperties.Name="Khuyến mãi" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE8EC;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Khuyến mãi" Style="{StaticResource SidebarText}" />
                             </Grid>
                         </Button>
                         <TextBlock Text="HẬU MÃI" Style="{StaticResource SidebarGroup}" />
-                        <Button x:Name="WarrantyNavButton" Style="{StaticResource SidebarButton}" ToolTip="Bảo hành" AutomationProperties.Name="Bảo hành">
+                        <Button x:Name="WarrantyNavButton" Click="WarrantyNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Bảo hành" AutomationProperties.Name="Bảo hành" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE72E;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Bảo hành" Style="{StaticResource SidebarText}" />
@@ -157,7 +157,7 @@
                     </StackPanel>
                 </ScrollViewer>
                 <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="8,10,8,12">
-                        <Button x:Name="SettingsNavButton" Click="SettingsNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Cài đặt" AutomationProperties.Name="Cài đặt">
+                        <Button x:Name="SettingsNavButton" Click="SettingsNavButton_Click" Style="{StaticResource SidebarButton}" ToolTip="Cài đặt" AutomationProperties.Name="Cài đặt" MinHeight="40" Padding="16,9">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
                                 <TextBlock Text="&#xE713;" Style="{StaticResource SidebarGlyph}" />
                                 <TextBlock Grid.Column="1" Text="Cài đặt" Style="{StaticResource SidebarText}" />
@@ -168,7 +168,7 @@
         </Border>
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="36" />
+                <RowDefinition Height="44" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Border
@@ -181,9 +181,9 @@
                 MouseLeftButtonDown="WindowBar_MouseLeftButtonDown">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <Button x:Name="SidebarToggleButton" Width="40" Height="36" Padding="0" Margin="0,0,8,0"
+                    <Button x:Name="SidebarToggleButton" Width="40" Height="40" Padding="0" Margin="0,0,8,0"
                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource MutedBrush}"
-                        Click="SidebarToggle_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        Click="SidebarToggle_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="40">
                         <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="17" />
                     </Button>
                     <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
@@ -200,29 +200,29 @@
                             x:Name="MinimizeButton"
                             Content="—"
                             Width="40"
-                            Height="36"
+                            Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Foreground="{StaticResource MutedBrush}"
-                            Click="MinimizeButton_Click" />
+                            Click="MinimizeButton_Click"  MinHeight="40"  Padding="0" />
                         <Button
                             x:Name="MaximizeButton"
                             Content="□"
                             Width="40"
-                            Height="36"
+                            Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Foreground="{StaticResource MutedBrush}"
-                            Click="MaximizeButton_Click" />
+                            Click="MaximizeButton_Click"  MinHeight="40"  Padding="0" />
                         <Button
                             x:Name="CloseButton"
                             Content="×"
                             Width="40"
-                            Height="36"
+                            Height="40"
                             Background="Transparent"
                             BorderThickness="0"
                             Foreground="{StaticResource MutedBrush}"
-                            Click="CloseButton_Click" />
+                            Click="CloseButton_Click"  MinHeight="40"  Padding="0" />
                     </StackPanel>
                 </Grid>
             </Border>

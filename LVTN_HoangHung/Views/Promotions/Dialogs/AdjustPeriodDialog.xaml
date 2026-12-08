@@ -11,7 +11,7 @@
             <StackPanel>
                 <TextBlock Text="Điều chỉnh thời hạn chương trình" FontSize="20" FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding SelectedPromotion.ProductSummary}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,20"/>
-                <TextBlock Text="Thay đổi ngày bắt đầu và kết thúc. Hiệu lực chương trình được tính từ hai ngày này, không lưu trạng thái ngừng riêng." TextWrapping="Wrap" Foreground="#718198"/>
+                <TextBlock Text="Thay đổi ngày bắt đầu và kết thúc. Hiệu lực chương trình được tính từ hai ngày này, không lưu trạng thái ngừng riêng." TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
@@ -27,10 +27,10 @@
                         <DatePicker Style="{StaticResource ValidationDatePicker}" Language="vi-VN" IsEnabled="{Binding IsEditing}" SelectedDate="{Binding Draft.EndDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
                     </StackPanel>
                 </Grid>
-                <TextBlock Text="{Binding Error}" Foreground="#C94747" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
                     <Button Content="Hủy" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}"/>
-                    <Button Content="Lưu thời hạn" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}" Padding="16,10"/>
+                    <Button Content="Lưu thời hạn" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}"/>
                 </StackPanel>
             </StackPanel>
         </Border>

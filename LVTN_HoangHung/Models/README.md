@@ -13,4 +13,6 @@ Các lớp trong thư mục này mô tả bảng và quan hệ của SQL Server.
 
 Dữ liệu phục vụ giao diện đặt trong `Items/`; xử lý đọc/ghi và ánh xạ đặt trong `Data/Repositories/`. Khi thay đổi model, kiểm tra đồng thời schema, DbContext và Repository. Không đưa code hiển thị hoặc truy vấn trực tiếp vào các entity.
 
+Cấu hình ứng dụng đặt riêng trong `Configuration/`: `StoreSettings` chứa thông tin cửa hàng; `DatabaseConnectionOptions` chứa tùy chọn kết nối SQL Server. Hai lớp này không ánh xạ bảng và không thuộc `Models/`.
+
 Cộng dồn khuyến mãi giữ nguyên 18 bảng: chương trình được chọn trong phiên bán, chỉ tổng tiền giảm được lưu vào `CT_HOA_DON.giam_gia`. Không lưu lịch sử tên/mã chương trình trên hóa đơn. Mở lại nháp có tiền giảm cần chọn lại ưu đãi trước khi xác nhận bán.
