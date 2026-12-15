@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Services;
 using LVTN_HoangHung.ViewModels;
@@ -14,6 +15,7 @@ public partial class SaleManagementView : UserControl
 {
     private readonly SaleManagementViewModel viewModel;
     private IInputElement? previousFocus;
+    private IInputElement? focusOutsideFeedback;
     private bool pendingDashboardHistory;
     private int? dashboardInvoiceId;
     public SaleManagementView() : this(new SaleManagementViewModel()) { }
@@ -33,18 +35,39 @@ public partial class SaleManagementView : UserControl
                 await viewModel.OpenDashboardHistoryAsync(dashboardInvoiceId);
             }
         };
+        GotKeyboardFocus += (_, e) =>
+        {
+            if (!viewModel.IsBusy && !viewModel.IsDialogOpen)
+                focusOutsideFeedback = e.NewFocus;
+        };
         viewModel.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(viewModel.IsDialogOpen) && viewModel.IsDialogOpen)
-            { previousFocus = Keyboard.FocusedElement; Dispatcher.BeginInvoke(() => FeedbackOverlay.FocusConfirm()); }
+            if (e.PropertyName == nameof(viewModel.IsDialogOpen))
+            {
+                var returnFocus = focusOutsideFeedback;
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (viewModel.IsDialogOpen && viewModel.IsIdle)
+                        FeedbackOverlay.FocusConfirm();
+                    else if (!viewModel.IsDialogOpen && viewModel.IsIdle)
+                    {
+                        if (viewModel.CanEdit && viewModel.NeedsSerial && (returnFocus == ScanButton || returnFocus == SerialBox))
+                        {
+                            SerialBox.Focus();
+                            SerialBox.SelectAll();
+                        }
+                        else returnFocus?.Focus();
+                    }
+                }, DispatcherPriority.Input);
+            }
             if (e.PropertyName == nameof(viewModel.IsAddOpen) && viewModel.IsAddOpen)
             { previousFocus = Keyboard.FocusedElement; Dispatcher.BeginInvoke(() => AddOverlay.FocusName()); }
             if (e.PropertyName == nameof(viewModel.IsDetailsOpen) && viewModel.IsDetailsOpen)
             { previousFocus = Keyboard.FocusedElement; Dispatcher.BeginInvoke(() => DetailsOverlay.FocusClose()); }
             if (e.PropertyName == nameof(viewModel.SelectedVariant) && viewModel.NeedsSerial)
-                Dispatcher.BeginInvoke(() => SerialBox.Focus());
+                Dispatcher.BeginInvoke(() => { if (viewModel.CanEdit) SerialBox.Focus(); });
             if (e.PropertyName == nameof(viewModel.SelectedVariant)) UpdateResponsiveLayout();
-            if (e.PropertyName is nameof(viewModel.IsDialogOpen) or nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDetailsOpen)
+            if (e.PropertyName is nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDetailsOpen)
                 && !viewModel.IsDialogOpen && !viewModel.IsAddOpen && !viewModel.IsDetailsOpen) previousFocus?.Focus();
         };
         PreviewKeyDown += (_, e) =>
@@ -147,7 +170,7 @@ public partial class SaleManagementView : UserControl
         if (e.Key != Key.Enter) return;
         e.Handled = true;
         await viewModel.ScanCommand.ExecuteAsync(null);
-        SerialBox.Focus();
+        if (viewModel.CanEdit) SerialBox.Focus();
     }
     private void HistoryList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
@@ -173,7 +196,12 @@ public partial class SaleManagementView : UserControl
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
-            MessageBox.Show(Window.GetWindow(owner), "Không thể in hóa đơn. Giao dịch đã lưu vẫn được giữ nguyên; hãy kiểm tra máy in và in lại.", "In hóa đơn", MessageBoxButton.OK, MessageBoxImage.Warning);
+            const string title = "Không thể in hóa đơn";
+            const string message = "Hãy kiểm tra máy in rồi in lại hóa đơn.";
+            if (owner.DataContext is SaleManagementViewModel model)
+                model.ReportError(title, message);
+            else
+                MessageBox.Show(Window.GetWindow(owner), message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

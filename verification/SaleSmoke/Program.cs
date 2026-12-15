@@ -135,12 +135,34 @@ internal static class Program
             Check(vm.NeedsSerial && !vm.NeedsQuantity, "Phone selection enables scanner, hides manual quantity");
             Check(vm.PromotionChoices.Count == 0, "Special choices depend on invoice contents, not product being browsed");
             Check(view.FindName("PromotionPicker") == null, "Product entry area no longer contains promotion selector");
+            var serialBox = (TextBox)view.FindName("SerialBox");
+            serialBox.Focus();
+            vm.SerialInput = "OTHER-VARIANT";
+            serialBox.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(view)!, 0, System.Windows.Input.Key.Enter)
+                { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+            Pump();
+            var feedback = (UserControl)view.FindName("FeedbackOverlay");
+            var dismiss = (Button)feedback.FindName("ConfirmButton");
+            Check(vm.IsDialogOpen && !vm.HasConfirmAction && !vm.IsPageEnabled && !vm.IsBusy &&
+                vm.DialogMessage == "Sê-ri thuộc biến thể khác." && vm.SerialInput == "OTHER-VARIANT" &&
+                feedback.IsVisible && dismiss.Content as string == "Đóng" &&
+                Descendants<Button>(feedback).Count(button => button.IsVisible) == 1,
+                "Enter shows a dismiss-only dialog for a serial belonging to another variant");
+            Capture(view, "serial-error");
+            dismiss.Command.Execute(null);
+            Pump();
+            Check(vm.CanEdit && vm.SerialInput == "OTHER-VARIANT" && !feedback.IsVisible,
+                "Dismissing a serial error returns to the editor with typed serial intact");
             vm.SerialInput = "a001"; vm.ScanCommand.ExecuteAsync(null).GetAwaiter().GetResult();
             vm.SerialInput = "a002"; vm.ScanCommand.ExecuteAsync(null).GetAwaiter().GetResult();
             Check(vm.PendingSerials.SequenceEqual(new[] { "A001", "A002" }) && vm.SerialInput == "", "Consecutive scans normalize and retain both serials");
             vm.SerialInput = "A001"; vm.ScanCommand.ExecuteAsync(null).GetAwaiter().GetResult();
-            Check(vm.PendingSerials.Count == 2 && vm.Error.Contains("đã có"), "Duplicate pending serial is rejected"); vm.SerialInput = "";
-            vm.SelectedVariant = vm.Variants[1]; Check(vm.SelectedVariant!.Id == 1 && vm.PendingSerials.Count == 2, "Changing variant cannot discard pending serials");
+            Check(vm.PendingSerials.Count == 2 && vm.Error.Contains("đã có") && vm.IsDialogOpen, "Duplicate pending serial is rejected");
+            vm.CloseDialogCommand.Execute(null); vm.SerialInput = "";
+            vm.SelectedVariant = vm.Variants[1];
+            Check(vm.SelectedVariant!.Id == 1 && vm.PendingSerials.Count == 2 && vm.IsDialogOpen, "Changing variant cannot discard pending serials");
+            vm.CloseDialogCommand.Execute(null);
             vm.AddLineCommand.Execute(null);
             Check(vm.Lines.Single().Quantity == 2 && vm.Lines.Single().Serials.Count == 2, "Quantity derives from scanned serial count");
             Pump(); Check(((Border)view.FindName("EmptyInvoice")).Visibility == Visibility.Collapsed, "Empty guidance disappears after adding products");
@@ -192,12 +214,16 @@ internal static class Program
                 "Clearing special offers preserves quantity and device serials");
             vm.PromotionChoices.Single(x => x.Id == 1).IsSelected = true;
             vm.SerialInput = "a001"; vm.ScanCommand.ExecuteAsync(null).GetAwaiter().GetResult();
-            Check(vm.PendingSerials.Count == 0 && vm.Error.Contains("đã có"), "Serial already in cart is rejected"); vm.SerialInput = "";
+            Check(vm.PendingSerials.Count == 0 && vm.Error.Contains("đã có") && vm.IsDialogOpen, "Serial already in cart is rejected");
+            vm.CloseDialogCommand.Execute(null); vm.SerialInput = "";
             vm.SerialInput = "A003"; vm.ScanCommand.ExecuteAsync(null).GetAwaiter().GetResult();
-            Check(vm.PendingSerials.Count == 0 && vm.Error.Contains("Chỉ còn"), "Aggregate serial count cannot exceed variant stock"); vm.SerialInput = "";
+            Check(vm.PendingSerials.Count == 0 && vm.Error.Contains("Chỉ còn") && vm.IsDialogOpen, "Aggregate serial count cannot exceed variant stock");
+            vm.CloseDialogCommand.Execute(null); vm.SerialInput = "";
             vm.SelectedVariant = vm.Variants.Single(x => x.Id == 2);
             Check(!vm.NeedsSerial && vm.NeedsQuantity, "Accessory uses manual quantity");
-            vm.QuantityText = "100000000000"; vm.AddLineCommand.Execute(null); Check(vm.Lines.Count == 1, "Quantity overflow rejected");
+            vm.QuantityText = "100000000000"; vm.AddLineCommand.Execute(null);
+            Check(vm.Lines.Count == 1 && vm.IsDialogOpen && !vm.HasConfirmAction, "Quantity overflow shows error without adding a line");
+            vm.CloseDialogCommand.Execute(null);
             vm.QuantityText = "3"; vm.AddLineCommand.Execute(null);
             Check(vm.Lines.Count == 2 && vm.Snapshot().Total == 36450000, "Add accessory quantity and compute invoice total");
             vm.PromotionChoices.Single(x => x.Id == 2).IsSelected = true;
@@ -205,7 +231,13 @@ internal static class Program
                 "Invoice special offer does not discount unrelated products");
             vm.ClearPromotionsCommand.Execute(null);
             vm.PromotionChoices.Single(x => x.Id == 1).IsSelected = true;
-            vm.QuantityText = "3"; vm.AddLineCommand.Execute(null); Check(vm.Lines[1].Quantity == 3, "Repeated accessory additions respect aggregate stock");
+            vm.QuantityText = "3"; vm.AddLineCommand.Execute(null);
+            Check(vm.Lines[1].Quantity == 3 && vm.IsDialogOpen, "Repeated accessory additions show an error when exceeding stock");
+            Pump();
+            dismiss.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(view)!, 0, System.Windows.Input.Key.Escape)
+                { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+            Check(vm.CanEdit && !vm.IsDialogOpen, "Escape dismisses an error dialog");
             Check(SaleValidation.UnitDiscount(999, "PHAN_TRAM", 10) == 100 && SaleValidation.UnitDiscount(99, "SO_TIEN", 200) == 99, "Percent rounding and discount cap");
             var stacked = SalePromotionPricing.Apply(1000000, new[]
             {
@@ -276,7 +308,8 @@ internal static class Program
                 stackVm.RequiresPromotionSelection && !stackVm.CanCheckout && stackVm.CanSave,
                 "Reopening draft preserves discount amount and requires fresh promotion selection");
             stackVm.CheckoutCommand.ExecuteAsync(null).GetAwaiter().GetResult();
-            Check(!stackVm.IsDialogOpen && stackVm.Error.Length > 0, "Unreviewed draft cannot reach payment confirmation");
+            Check(stackVm.IsDialogOpen && !stackVm.HasConfirmAction && stackVm.Error.Length > 0, "Unreviewed draft shows an error before payment confirmation");
+            stackVm.CloseDialogCommand.Execute(null);
             bool persistedCheckoutRejected = false;
             try { new SaleRepository().SaveAsync(stackVm.Snapshot(), stackVm.Snapshot().Fingerprint, "DA_XAC_NHAN").GetAwaiter().GetResult(); }
             catch (InvalidOperationException ex) { persistedCheckoutRejected = ex.Message.Contains("chọn lại"); }
@@ -315,6 +348,10 @@ internal static class Program
             var invalid = new SaleInvoiceItem { Lines = new() { new SaleLineItem { VariantId = 1, RequiresSerial = true, Quantity = 2, Price = 1, Serials = new() { "A" } } } };
             Check(SaleValidation.Invoice(invalid) != null, "Validation rejects serial quantity mismatch");
             vm.AddCustomerCommand.Execute(null); Pump(); Check(vm.IsAddOpen && !vm.IsPageEnabled, "Customer modal blocks background");
+            vm.SaveNewCommand.ExecuteAsync(null).GetAwaiter().GetResult(); Pump();
+            Check(vm.IsDialogOpen && vm.IsAddOpen && !vm.HasConfirmAction, "Customer validation shows an error above the add form");
+            vm.CloseDialogCommand.Execute(null);
+            Check(vm.CanEditNew && !vm.IsPageEnabled, "Closing customer validation returns to the add form");
             vm.AddDraft.Name = "Khách mới"; vm.AddDraft.Phone = "0912345678";
             vm.SaveNewCommand.ExecuteAsync(null).GetAwaiter().GetResult(); Pump();
             Check(vm.SelectedCustomer?.Id == 2 && !vm.IsAddOpen, "Quick add customer selects persisted customer");
@@ -352,8 +389,10 @@ internal static class Program
             vm.SelectedHistory = vm.History[0]; vm.ViewDetailsCommand.ExecuteAsync(null).GetAwaiter().GetResult(); Pump();
             Check(vm.IsDetailsOpen && vm.ViewedInvoice!.Lines.Count == 2, "History opens fresh invoice details"); Capture(view, "details");
             vm.CloseDetailsCommand.Execute(null);
-            vm.FromDate = DateTime.Today.AddDays(1); vm.ToDate = DateTime.Today; Check(vm.History.Count == 0 && vm.Error.Length > 0, "Invalid date interval rejected");
+            vm.FromDate = DateTime.Today.AddDays(1); vm.ToDate = DateTime.Today;
+            Check(vm.History.Count == 0 && vm.HistoryFilterError.Length > 0 && !vm.IsDialogOpen, "Invalid date interval shows inline validation");
             vm.FromDate = null; vm.ToDate = null; vm.HistoryStatus = "Tất cả trạng thái";
+            Check(vm.HistoryFilterError.Length == 0, "Correcting history dates clears inline validation");
             vm.NewInvoiceCommand.Execute(null);
             Check(vm.PromotionChoices.Count == 0, "New empty invoice does not inherit prior customer promotions");
             vm.SelectedVariant = vm.Variants.First(x => x.Id == 3);
@@ -366,7 +405,11 @@ internal static class Program
             vm.NewInvoiceCommand.Execute(null); vm.SelectedVariant = vm.Variants.First(x => x.Id == 2); vm.AddLineCommand.Execute(null);
             vm.NewInvoiceCommand.Execute(null); Check(vm.IsDialogOpen && vm.Lines.Count == 1, "New invoice protects unsaved changes");
             vm.CloseDialogCommand.Execute(null); Check(vm.Lines.Count == 1, "Cancel discard preserves cart");
-            repo.FailWrites = true; vm.SaveDraftCommand.ExecuteAsync(null).GetAwaiter().GetResult(); Check(vm.Error.Length > 0 && vm.Lines.Count == 1 && !vm.IsBusy, "Write failure retains cart and unlocks UI");
+            repo.FailWrites = true; vm.SaveDraftCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+            Check(vm.IsDialogOpen && !vm.HasConfirmAction && vm.DialogTitle == "Không thể lưu hóa đơn nháp" &&
+                vm.Lines.Count == 1 && !vm.IsBusy, "Write failure shows error and retains cart");
+            vm.CloseDialogCommand.Execute(null);
+            Check(vm.CanSave, "Closing a write error allows the draft to be retried");
             window.Width = 1050; window.Height = 760; Pump(); Capture(view, "compact");
             repo.FailWrites = false;
             foreach (var (width, height) in new[] { (1920, 1080), (1366, 768), (920, 760), (760, 700), (640, 640) })
@@ -429,7 +472,10 @@ sealed class FakeSales : ISaleRepository
     });
     public Task<List<SaleInvoiceItem>> LoadHistoryAsync() => Task.FromResult(history.ToList());
     public Task<SaleInvoiceItem> LoadAsync(int id) => Task.FromResult(history.Single(x => x.Id == id));
-    public Task CheckSerialAsync(string serial, int variantId, int invoiceId) => Task.CompletedTask;
+    public Task CheckSerialAsync(string serial, int variantId, int invoiceId) =>
+        serial == "OTHER-VARIANT"
+            ? Task.FromException(new InvalidOperationException("Sê-ri thuộc biến thể khác."))
+            : Task.CompletedTask;
     public Task<SaleInvoiceItem> SaveAsync(SaleInvoiceItem draft, string? expected, string action)
     {
         if (FailWrites) throw new InvalidOperationException("Simulated write failure");

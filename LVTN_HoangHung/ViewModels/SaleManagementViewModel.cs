@@ -56,6 +56,7 @@ public partial class SaleManagementViewModel : ObservableObject
     [ObservableProperty] private CustomerItem addDraft = new();
     [ObservableProperty] private string notice = "Chọn biến thể để bắt đầu bán hàng.";
     [ObservableProperty] private string error = "";
+    [ObservableProperty] private string historyFilterError = "";
     [ObservableProperty] private string scanMessage = "Nhập hoặc quét sê-ri, Enter để xác nhận.";
     [ObservableProperty] private string connectionSummary = "Chưa tải dữ liệu";
     [ObservableProperty] private string dialogTitle = "";
@@ -205,8 +206,7 @@ public partial class SaleManagementViewModel : ObservableObject
         if (!applying && PendingSerials.Count > 0 && oldValue?.Id != newValue?.Id)
         {
             applying = true; SelectedVariant = oldValue; applying = false;
-            Error = "Hãy thêm hoặc xóa danh sách sê-ri đã quét trước khi chọn biến thể khác.";
-            NotifyState();
+            ReportError("Không thể đổi biến thể", "Hãy thêm hoặc xóa danh sách sê-ri đã quét trước khi chọn biến thể khác.");
             return;
         }
         QuantityText = "1";
@@ -256,7 +256,11 @@ public partial class SaleManagementViewModel : ObservableObject
                 continue;
             }
             var variant = allVariants.FirstOrDefault(x => x.Id == line.VariantId);
-            if (variant == null) { Error = $"{line.Name} không còn kinh doanh. Hãy xóa dòng hàng trước khi áp dụng ưu đãi."; return; }
+            if (variant == null)
+            {
+                ReportError("Không thể áp dụng khuyến mãi", $"{line.Name} không còn kinh doanh. Hãy xóa dòng hàng trước khi áp dụng ưu đãi.");
+                return;
+            }
             var promotions = CurrentPromotions(variant);
             updated.Add(new SaleLineItem
             {
@@ -317,7 +321,8 @@ public partial class SaleManagementViewModel : ObservableObject
     private void FilterHistory()
     {
         History.Clear();
-        if (FromDate > ToDate) { Error = "Ngày bắt đầu không được sau ngày kết thúc."; NotifyState(); return; }
+        HistoryFilterError = FromDate > ToDate ? "Ngày bắt đầu không được sau ngày kết thúc." : "";
+        if (HistoryFilterError.Length > 0) { NotifyState(); return; }
         var key = SaleValidation.SearchKey(HistorySearch);
         foreach (var row in allHistory.Where(x => (FromDate == null || x.Date.Date >= FromDate.Value.Date) &&
             (ToDate == null || x.Date.Date <= ToDate.Value.Date) && (HistoryStatus == "Tất cả trạng thái" || x.StatusText == HistoryStatus) &&
@@ -328,7 +333,7 @@ public partial class SaleManagementViewModel : ObservableObject
     [RelayCommand] private async Task ReloadAsync()
     {
         if (!IsPageEnabled) return;
-        await RunAsync(async () =>
+        await RunAsync("Không thể tải dữ liệu bán hàng", async () =>
         {
             allVariants = await repository.LoadVariantsAsync();
             var options = await repository.LoadCustomersAsync();
@@ -356,8 +361,9 @@ public partial class SaleManagementViewModel : ObservableObject
         if (!CanEdit || SelectedVariant is not { RequiresSerial: true } variant) return;
         var tokens = SerialInput.Split(new[] { '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(SaleValidation.NormalizeSerial).ToArray();
-        if (tokens.Length == 0) { Error = "Hãy nhập hoặc quét sê-ri."; return; }
-        await RunAsync(async () =>
+        const string title = "Không thể nhận sê-ri";
+        if (tokens.Length == 0) { ReportError(title, "Hãy nhập hoặc quét sê-ri."); return; }
+        await RunAsync(title, async () =>
         {
             foreach (var serial in tokens)
             {
@@ -380,14 +386,14 @@ public partial class SaleManagementViewModel : ObservableObject
     [RelayCommand] private void AddLine()
     {
         if (!CanEdit || SelectedVariant is not { } variant) return;
-        Error = "";
-        if (!string.IsNullOrWhiteSpace(SerialInput)) { Error = "Nhấn Enter hoặc Kiểm tra để nhận mã đang nhập trước."; return; }
+        const string title = "Không thể thêm vào hóa đơn";
+        if (!string.IsNullOrWhiteSpace(SerialInput)) { ReportError(title, "Nhấn Enter hoặc Kiểm tra để nhận mã đang nhập trước."); return; }
         int quantity;
         if (variant.RequiresSerial) quantity = PendingSerials.Count;
-        else if (!int.TryParse(QuantityText, out quantity)) { Error = "Số lượng phải là số nguyên từ 1 đến 1.000.000."; return; }
-        if (quantity is < 1 or > 1000000) { Error = variant.RequiresSerial ? "Hãy quét ít nhất một sê-ri." : "Số lượng phải từ 1 đến 1.000.000."; return; }
+        else if (!int.TryParse(QuantityText, out quantity)) { ReportError(title, "Số lượng phải là số nguyên từ 1 đến 1.000.000."); return; }
+        if (quantity is < 1 or > 1000000) { ReportError(title, variant.RequiresSerial ? "Hãy quét ít nhất một sê-ri." : "Số lượng phải từ 1 đến 1.000.000."); return; }
         var existing = Lines.FirstOrDefault(x => x.VariantId == variant.Id);
-        if ((long)quantity + (existing?.Quantity ?? 0) > variant.Stock) { Error = $"Tổng số lượng vượt tồn kho ({variant.Stock})."; return; }
+        if ((long)quantity + (existing?.Quantity ?? 0) > variant.Stock) { ReportError(title, $"Tổng số lượng vượt tồn kho ({variant.Stock})."); return; }
         var combined = quantity + (existing?.Quantity ?? 0);
         var promotions = CurrentPromotions(variant);
         var line = new SaleLineItem
@@ -405,9 +411,9 @@ public partial class SaleManagementViewModel : ObservableObject
     {
         if (!CanEdit || line == null) return;
         if (PendingSerials.Count > 0 || !string.IsNullOrWhiteSpace(SerialInput))
-        { Error = "Hãy thêm hoặc xóa danh sách sê-ri đang nhập trước khi sửa dòng hàng."; return; }
+        { ReportError("Không thể sửa dòng hàng", "Hãy thêm hoặc xóa danh sách sê-ri đang nhập trước khi sửa dòng hàng."); return; }
         var variant = allVariants.FirstOrDefault(x => x.Id == line.VariantId);
-        if (variant == null) { Error = "Biến thể đã ngừng kinh doanh. Hãy xóa dòng hàng này."; return; }
+        if (variant == null) { ReportError("Không thể sửa dòng hàng", "Biến thể đã ngừng kinh doanh. Hãy xóa dòng hàng này."); return; }
         SelectedVariant = variant;
         QuantityText = line.Quantity.ToString();
         foreach (var serial in line.Serials) PendingSerials.Add(serial);
@@ -464,47 +470,55 @@ public partial class SaleManagementViewModel : ObservableObject
     [RelayCommand] private async Task SaveDraftAsync()
     {
         if (!CanSave) return;
-        await RunAsync(async () => await SaveDraftCoreAsync());
+        await RunAsync("Không thể lưu hóa đơn nháp", async () => await SaveDraftCoreAsync(), writesInvoice: true);
     }
     [RelayCommand] private async Task CheckoutAsync()
     {
         if (!CanSave) return;
         if (RequiresPromotionSelection)
         {
-            Error = "Hãy tích chọn lại khuyến mãi hoặc xác nhận không áp dụng khuyến mãi ở khung hóa đơn trước khi thanh toán.";
+            ReportError("Chưa thể thanh toán", "Hãy tích chọn lại khuyến mãi hoặc xác nhận không áp dụng khuyến mãi ở khung hóa đơn trước khi thanh toán.");
             return;
         }
-        await RunAsync(async () =>
+        await RunAsync("Không thể lưu nháp để thanh toán", async () =>
         {
             // Lưu trước để mọi lần xác nhận đều dựa trên một mã hóa đơn bền vững.
             await SaveDraftCoreAsync();
             Ask("Xác nhận thanh toán", $"{InvoiceTitle}\nKhách hàng: {SelectedCustomer?.Display ?? "Khách lẻ"}\n{LineSummary}\nTiền hàng: {SubtotalText}\nGiảm giá: {DiscountText}\nKhách cần trả: {TotalText}\n\nXác nhận đã nhận đủ tiền và hoàn tất bán hàng?", "Xác nhận thanh toán", async () =>
             {
-                await RunAsync(async () =>
+                await RunAsync("Không thể hoàn tất thanh toán", async () =>
                 {
                     var result = await repository.SaveAsync(Snapshot(), expected, "DA_XAC_NHAN");
                     Apply(result); UpsertHistory(result);
                     Notice = "Đã thanh toán thành công. Có thể in hóa đơn hoặc tạo hóa đơn mới.";
                     // Làm mới số tồn hiển thị; lỗi đọc không đảo ngược kết quả bán đã ghi.
                     try { allVariants = await repository.LoadVariantsAsync(); FilterVariants(); }
-                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); Notice += " Chưa tải lại được tồn kho; hãy bấm Tải lại."; }
-                });
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine(ex);
+                        ReportError("Không thể tải lại tồn kho", "Hóa đơn đã thanh toán thành công. Hãy bấm Tải lại để cập nhật số lượng tồn kho.");
+                    }
+                }, writesInvoice: true);
             });
-        });
+        }, writesInvoice: true);
     }
     [RelayCommand] private void CancelInvoice()
     {
         if (!CanCancel) return;
         Ask("Xác nhận hủy hóa đơn nháp", $"Hủy {InvoiceTitle}? Hóa đơn sẽ không thể tiếp tục chỉnh sửa. Tồn kho không thay đổi. Các thay đổi chưa lưu sẽ được bỏ.", "Hủy hóa đơn", async () =>
         {
-            await RunAsync(async () => { var result = await repository.SaveAsync(persisted, expected, "DA_HUY"); Apply(result); UpsertHistory(result); Notice = "Đã hủy hóa đơn nháp."; });
+            await RunAsync("Không thể hủy hóa đơn", async () =>
+            {
+                var result = await repository.SaveAsync(persisted, expected, "DA_HUY");
+                Apply(result); UpsertHistory(result); Notice = "Đã hủy hóa đơn nháp.";
+            }, writesInvoice: true);
         }, true);
     }
 
     [RelayCommand] private async Task OpenHistoryAsync()
     {
         if (!CanOpenHistory || SelectedHistory is not { } selected) return;
-        async Task Open() => await RunAsync(async () =>
+        async Task Open() => await RunAsync("Không thể mở hóa đơn", async () =>
         {
             var invoice = await repository.LoadAsync(selected.Id);
             Apply(invoice); SelectedTab = 0;
@@ -522,14 +536,14 @@ public partial class SaleManagementViewModel : ObservableObject
         HistorySearch = ""; HistoryStatus = Statuses[0]; FromDate = null; ToDate = null;
         if (invoiceId == null) return;
         SelectedHistory = History.FirstOrDefault(x => x.Id == invoiceId);
-        if (SelectedHistory == null) { Error = "Không tìm thấy hóa đơn này. Hãy tải lại lịch sử."; return; }
+        if (SelectedHistory == null) { ReportError("Không tìm thấy hóa đơn", "Hãy tải lại lịch sử hóa đơn rồi thử lại."); return; }
         await ViewDetailsCommand.ExecuteAsync(null);
     }
 
     [RelayCommand] private async Task ViewDetailsAsync()
     {
         if (!CanOpenHistory || SelectedHistory == null) return;
-        await RunAsync(async () => { ViewedInvoice = await repository.LoadAsync(SelectedHistory.Id); IsDetailsOpen = true; });
+        await RunAsync("Không thể xem chi tiết hóa đơn", async () => { ViewedInvoice = await repository.LoadAsync(SelectedHistory.Id); IsDetailsOpen = true; });
     }
     [RelayCommand] private void CloseDetails() { if (!IsBusy) IsDetailsOpen = false; }
 
@@ -543,8 +557,9 @@ public partial class SaleManagementViewModel : ObservableObject
     {
         if (!CanEditNew) return;
         AddDraft.Validate();
-        if (CustomerValidation.Validate(AddDraft) is { } error) { Error = error; return; }
-        await RunAsync(async () =>
+        const string title = "Không thể thêm khách hàng";
+        if (CustomerValidation.Validate(AddDraft) is { } error) { ReportError(title, error); return; }
+        await RunAsync(title, async () =>
         {
             var phone = new string(AddDraft.Phone.Where(char.IsDigit).ToArray());
             var existingOptions = await repository.LoadCustomersAsync();
@@ -565,16 +580,32 @@ public partial class SaleManagementViewModel : ObservableObject
     private void Ask(string title, string message, string confirm, Func<Task> action, bool destructive = false)
     {
         DialogTitle = title; DialogMessage = message; ConfirmText = confirm; confirmAction = action;
-        IsDestructive = destructive; IsDialogOpen = true; NotifyState();
+        IsDestructive = destructive; IsDialogOpen = true;
     }
-    [RelayCommand] private void CloseDialog() { if (!IsBusy) { IsDialogOpen = false; confirmAction = null; NotifyState(); } }
-    [RelayCommand] private async Task ConfirmAsync()
+    internal void ReportError(string title, string message)
+    {
+        Error = message;
+        DialogTitle = title;
+        DialogMessage = message;
+        ConfirmText = "Đóng";
+        confirmAction = null;
+        IsDestructive = false;
+        IsDialogOpen = true;
+    }
+    [RelayCommand] private void CloseDialog()
     {
         if (IsBusy) return;
-        var action = confirmAction; IsDialogOpen = false; confirmAction = null; NotifyState();
+        confirmAction = null;
+        IsDialogOpen = false;
+    }
+    [RelayCommand] private async Task ConfirmAsync()
+    {
+        if (IsBusy || !IsDialogOpen) return;
+        var action = confirmAction;
+        CloseDialog();
         if (action != null) await action();
     }
-    private async Task RunAsync(Func<Task> action)
+    private async Task RunAsync(string errorTitle, Func<Task> action, bool writesInvoice = false)
     {
         if (IsBusy) return;
         IsBusy = true; Error = "";
@@ -582,7 +613,10 @@ public partial class SaleManagementViewModel : ObservableObject
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
-            Error = ex is InvalidOperationException ? ex.Message : "Không thể hoàn tất thao tác CSDL. Hãy kiểm tra kết nối; nếu vừa lưu hoặc thanh toán, tra cứu lịch sử trước khi thử lại.";
+            var message = ex is InvalidOperationException ? ex.Message
+                : writesInvoice ? "Hãy kiểm tra kết nối và tra cứu lịch sử hóa đơn trước khi thử lại."
+                : "Hãy kiểm tra kết nối cơ sở dữ liệu rồi thử lại.";
+            ReportError(errorTitle, message);
         }
         finally { IsBusy = false; NotifyState(); }
     }

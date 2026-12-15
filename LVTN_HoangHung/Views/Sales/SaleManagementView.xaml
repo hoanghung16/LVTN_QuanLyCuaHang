@@ -26,7 +26,6 @@
         </Grid>
         <StackPanel x:Name="NoticePanel" Grid.Row="1" MaxWidth="1480" Margin="28,0,28,8">
             <TextBlock Text="{Binding Notice}" Foreground="{StaticResource SuccessBrush}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
             <TextBlock Text="Đang xử lý…" Foreground="{StaticResource PrimaryBrush}" Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
         </StackPanel>
         <TabControl x:Name="SaleTabs" Grid.Row="2" MaxWidth="1480" Margin="28,0,28,16" SelectedIndex="{Binding SelectedTab}" Background="Transparent" BorderThickness="0" IsEnabled="{Binding IsPageEnabled}">
@@ -66,7 +65,7 @@
                                     <StackPanel Visibility="{Binding NeedsSerial, Converter={StaticResource Visible}}">
                                         <TextBlock Style="{StaticResource SaleLabel}"><Run Text="Nhập / quét mã sê-ri " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="Kiểm tra" Command="{Binding ScanCommand}" Style="{StaticResource SaleToolbarButton}" Margin="8,0,0,0" />
+                                            <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Kiểm tra" Command="{Binding ScanCommand}" Style="{StaticResource SaleToolbarButton}" Margin="8,0,0,0" />
                                             <TextBox x:Name="SerialBox" Text="{Binding SerialInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource SaleInput}" Tag="Quét sê-ri rồi nhấn Enter" MaxLength="100" PreviewKeyDown="SerialBox_KeyDown" />
                                         </DockPanel>
                                         <TextBlock Text="{Binding ScanMessage}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,7,0,8" />
@@ -270,6 +269,17 @@
                                     <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding HistoryStatus}" Style="{StaticResource DesignComboBox}" />
                                 </StackPanel>
                             </WrapPanel>
+                            <TextBlock Text="{Binding HistoryFilterError}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HistoryFilterError}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
                         <DataGrid Grid.Row="2" x:Name="HistoryList" MinHeight="180" MaxHeight="420" ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistory}" MouseDoubleClick="HistoryList_DoubleClick" AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="True" SelectionMode="Single" EnableRowVirtualization="True">
                             <DataGrid.Columns>
