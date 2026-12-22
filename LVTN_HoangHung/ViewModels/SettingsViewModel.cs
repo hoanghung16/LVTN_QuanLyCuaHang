@@ -1,4 +1,4 @@
-using LVTN_HoangHung.Configuration;
+﻿using LVTN_HoangHung.Configuration;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -33,42 +33,83 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnDraftChanged(SettingsDraft? oldValue, SettingsDraft newValue)
     {
-        if (oldValue != null) oldValue.PropertyChanged -= DraftChanged;
+        if (oldValue != null)
+            oldValue.PropertyChanged -= DraftChanged;
         newValue.PropertyChanged += DraftChanged;
         OnPropertyChanged(nameof(StockExample));
     }
+
     private void DraftChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SettingsDraft.LowStockInput)) OnPropertyChanged(nameof(StockExample));
+        if (e.PropertyName == nameof(SettingsDraft.LowStockInput))
+            OnPropertyChanged(nameof(StockExample));
     }
+
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsIdle));
-    [RelayCommand] private void ChooseLogo() { if (!IsBusy) ChooseLogoRequested?.Invoke(); }
-    [RelayCommand] private void PreviewInvoice()
+
+    [RelayCommand]
+    private void ChooseLogo()
     {
-        if (IsBusy) return;
+        if (!IsBusy)
+            ChooseLogoRequested?.Invoke();
+    }
+
+    [RelayCommand]
+    private void PreviewInvoice()
+    {
+        if (IsBusy)
+            return;
         PreviewInvoiceRequested?.Invoke(new StoreSettings
         {
             StoreName = string.IsNullOrWhiteSpace(Draft.StoreName) ? store.Current.StoreName : Draft.StoreName.Trim(),
-            Phone = Draft.Phone.Trim(), Address = Draft.Address.Trim(), Email = Draft.Email.Trim(), LogoPath = Draft.LogoPath,
-            ThankYou = Draft.ThankYou, InvoiceNote = Draft.InvoiceNote, LowStockThreshold = store.Current.LowStockThreshold
+            Phone = Draft.Phone.Trim(),
+            Address = Draft.Address.Trim(),
+            Email = Draft.Email.Trim(),
+            LogoPath = Draft.LogoPath,
+            ThankYou = Draft.ThankYou,
+            InvoiceNote = Draft.InvoiceNote,
+            LowStockThreshold = store.Current.LowStockThreshold
         });
     }
+
     public void SetLogo(string path)
     {
-        try { AppSettingsStore.ValidateLogo(path); Draft.LogoPath = path; Message = ""; HasError = false; }
-        catch (Exception) { Message = "Không mở được ảnh. Hãy chọn ảnh PNG hoặc JPG có dung lượng tối đa 2 MB."; HasError = true; }
+        try
+        {
+            AppSettingsStore.ValidateLogo(path);
+            Draft.LogoPath = path;
+            Message = "";
+            HasError = false;
+        }
+        catch (Exception)
+        {
+            Message = "Không mở được ảnh. Hãy chọn ảnh PNG hoặc JPG có dung lượng tối đa 2 MB.";
+            HasError = true;
+        }
     }
-    [RelayCommand] private void RemoveLogo() { if (!IsBusy) Draft.LogoPath = ""; }
-    [RelayCommand] private void Cancel()
+
+    [RelayCommand]
+    private void RemoveLogo()
     {
-        if (IsBusy) return;
+        if (!IsBusy)
+            Draft.LogoPath = "";
+    }
+
+    [RelayCommand]
+    private void Cancel()
+    {
+        if (IsBusy)
+            return;
         Draft = new SettingsDraft(store.Current);
         HasError = false;
         Message = "Đã hủy các thay đổi chưa lưu.";
     }
-    [RelayCommand] private async Task SaveAsync()
+
+    [RelayCommand]
+    private async Task SaveAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+            return;
         IsBusy = true;
         try
         {
@@ -82,6 +123,9 @@ public partial class SettingsViewModel : ObservableObject
             HasError = true;
             Message = ex is InvalidOperationException ? ex.Message : "Không lưu được cài đặt. Kiểm tra ảnh logo và quyền ghi tệp, sau đó thử lại.";
         }
-        finally { IsBusy = false; }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }

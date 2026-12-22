@@ -1,3 +1,4 @@
+﻿using CommunityToolkit.Mvvm.Input;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -14,44 +15,59 @@ public partial class WarrantyManagementView : UserControl
     private readonly WarrantyManagementViewModel viewModel;
     private IInputElement? previousFocus;
     private bool overlayWasOpen;
+
     public WarrantyManagementView() : this(new WarrantyManagementViewModel()) { }
     public WarrantyManagementView(WarrantyManagementViewModel viewModel, bool loadOnOpen = true)
     {
         InitializeComponent();
         this.viewModel = viewModel;
         DataContext = viewModel;
+        DetailsOverlay.SaveCommand = new RelayCommand(ReceiptEditor.SaveCurrent);
         viewModel.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is not (nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDialogOpen))) return;
+            if (e.PropertyName is not (nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDialogOpen)))
+                return;
             var isOpen = viewModel.IsAddOpen || viewModel.IsDialogOpen;
-            if (isOpen == overlayWasOpen) return;
+            if (isOpen == overlayWasOpen)
+                return;
             overlayWasOpen = isOpen;
             if (isOpen)
             {
                 previousFocus = Keyboard.FocusedElement;
                 Dispatcher.BeginInvoke(() =>
                 {
-                    if (viewModel.IsDialogOpen) ConfirmOverlay.FocusConfirm();
-                    else if (viewModel.IsAddOpen) AddOverlay.FocusSerial();
+                    if (viewModel.IsDialogOpen)
+                        ConfirmOverlay.FocusConfirm();
+                    else if (viewModel.IsAddOpen)
+                        AddOverlay.FocusSerial();
                 });
             }
-            else previousFocus?.Focus();
+            else
+                previousFocus?.Focus();
         };
-        if (loadOnOpen) Loaded += async (_, _) => await viewModel.LoadAsync();
+        if (loadOnOpen)
+            Loaded += async (_, _) => await viewModel.LoadAsync();
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Escape || viewModel.IsBusy) return;
-            if (viewModel.IsDialogOpen) viewModel.CloseDialogCommand.Execute(null);
-            else if (viewModel.IsEditing) viewModel.CancelEditCommand.Execute(null);
+            if (e.Key != Key.Escape || viewModel.IsBusy)
+                return;
+            if (viewModel.IsDialogOpen)
+                viewModel.CloseDialogCommand.Execute(null);
+            else if (viewModel.IsAddOpen)
+                viewModel.CancelEditCommand.Execute(null);
+            else
+                return;
             e.Handled = true;
         };
     }
 
     private void Print_Click(object sender, RoutedEventArgs e)
     {
-        if (!viewModel.CanPrint || viewModel.SelectedReceipt is not { } receipt) return;
+        if (!viewModel.CanPrint || viewModel.SelectedReceipt is not { } receipt)
+            return;
         var dialog = new PrintDialog();
-        if (dialog.ShowDialog() != true) return;
+        if (dialog.ShowDialog() != true)
+            return;
         try
         {
             var document = CreateDocument(receipt);
@@ -68,8 +84,13 @@ public partial class WarrantyManagementView : UserControl
 
     public static FlowDocument CreateDocument(WarrantyItem item)
     {
-        var document = new FlowDocument { FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
-            PagePadding = new Thickness(36), ColumnWidth = double.PositiveInfinity };
+        var document = new FlowDocument
+        {
+            FontFamily = new FontFamily("Segoe UI"),
+            FontSize = 12,
+            PagePadding = new Thickness(36),
+            ColumnWidth = double.PositiveInfinity
+        };
         document.Blocks.Add(new Paragraph(new Run(AppSettingsStore.Instance.Current.StoreName)) { FontSize = 18, FontWeight = FontWeights.Bold });
         document.Blocks.Add(new Paragraph(new Run("PHIẾU BẢO HÀNH")) { FontSize = 22, FontWeight = FontWeights.Bold });
         foreach (var line in new[] { $"Mã phiếu: {item.Code}", $"Thiết bị: {item.Product}", $"Sê-ri: {item.Serial}",

@@ -53,9 +53,14 @@ public sealed class WarrantyDeviceItem
     public string Phone { get; init; } = "";
     public string Invoice { get; init; } = "Không có hóa đơn";
     public string Status { get; init; } = "";
+    public int? WarrantyMonths { get; set; }
+    public string WarrantyStatus => WarrantyMonths == 0 ? "Không bảo hành"
+        : WarrantyStart == null || WarrantyEnd == null ? "Chưa xác định thời hạn bảo hành"
+        : DateTime.Today < WarrantyStart.Value.Date ? "Chưa đến ngày bảo hành"
+        : DateTime.Today <= WarrantyEnd.Value.Date ? "Còn hạn bảo hành" : "Hết hạn bảo hành";
     public DateTime? WarrantyStart { get; set; }
     public DateTime? WarrantyEnd { get; set; }
-    public string WarrantyPeriod => $"Bắt đầu BH: {WarrantyStart?.ToString("dd/MM/yyyy") ?? "Chưa có"} · Kết thúc: {WarrantyEnd?.ToString("dd/MM/yyyy") ?? "Chưa có"}";
+    public string WarrantyPeriod => $"{WarrantyStatus} · Bắt đầu BH: {WarrantyStart?.ToString("dd/MM/yyyy") ?? "Chưa có"} · Kết thúc: {WarrantyEnd?.ToString("dd/MM/yyyy") ?? "Chưa có"}";
     public string StatusText => Status switch
     {
         "TON_KHO" => "Tồn kho", "DA_BAN" => "Đã bán", "DANG_BAO_HANH" => "Đang bảo hành",

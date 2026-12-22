@@ -1,4 +1,7 @@
-<UserControl x:Class="LVTN_HoangHung.Views.Warranties.Dialogs.WarrantyConfirmDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<UserControl
+    x:Class="LVTN_HoangHung.Views.Warranties.Dialogs.WarrantyConfirmDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -6,15 +9,32 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+
     <Grid Background="#990F1D2F" KeyboardNavigation.TabNavigation="Cycle">
-        <Border Background="White" CornerRadius="10" MaxWidth="560" VerticalAlignment="Center" Margin="24" Padding="26">
+        <Border
+            Background="White"
+            CornerRadius="10"
+            MaxWidth="560"
+            VerticalAlignment="Center"
+            Margin="24"
+            Padding="26">
             <StackPanel IsEnabled="{Binding CanInteract}">
                 <TextBlock Text="{Binding DialogTitle}" Style="{StaticResource WarrantyHeading}" />
-                <TextBlock Text="{Binding DialogDescription}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,10,0,20" />
+                <TextBlock
+                    Text="{Binding DialogDescription}"
+                    Style="{StaticResource MutedText}"
+                    TextWrapping="Wrap"
+                    Margin="0,10,0,20" />
                 <TextBlock Text="{Binding Draft.Code}" FontWeight="SemiBold" Margin="0,0,0,16" />
                 <StackPanel Visibility="{Binding IsCancelDialog, Converter={StaticResource Visible}}">
                     <TextBlock Text="Ghi chú / lý do hủy (tối đa 500 ký tự)" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource WarrantyInput}" MaxLength="500" Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged}" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap" />
+                    <TextBox
+                        Style="{StaticResource WarrantyInput}"
+                        MaxLength="500"
+                        Text="{Binding Draft.Notes, UpdateSourceTrigger=PropertyChanged}"
+                        MinHeight="70"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel>
                     <StackPanel.Style>
@@ -29,11 +49,20 @@
                     </StackPanel.Style>
                     <TextBlock Text="{Binding Draft.Resolution}" TextWrapping="Wrap" Margin="0,0,0,12" />
                     <TextBlock Text="Ngày bàn giao" Style="{StaticResource FieldLabel}" />
-                    <DatePicker Style="{StaticResource ValidationDatePicker}" SelectedDate="{Binding Draft.ReturnedDate, UpdateSourceTrigger=PropertyChanged}" />
+                    <DatePicker
+                        Style="{StaticResource ValidationDatePicker}"
+                        SelectedDate="{Binding Draft.ReturnedDate, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
-                <TextBlock Text="{Binding Notice}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,12" />
+                <TextBlock
+                    Text="{Binding Notice}"
+                    Foreground="{StaticResource DangerBrush}"
+                    TextWrapping="Wrap"
+                    Margin="0,12" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding CanInteract}">
-                    <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Command="{Binding CloseDialogCommand}" />
+                    <Button
+                        Content="Hủy"
+                        Style="{StaticResource ToolbarButton}"
+                        Command="{Binding CloseDialogCommand}" />
                     <Button x:Name="ConfirmButton" Content="{Binding DialogConfirmText}" Click="Confirm_Click">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource AppPrimaryButton}">

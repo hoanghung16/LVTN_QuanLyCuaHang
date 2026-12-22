@@ -1,7 +1,5 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
 using LVTN_HoangHung.ViewModels;
 
 namespace LVTN_HoangHung.Views.Products;
@@ -9,6 +7,7 @@ namespace LVTN_HoangHung.Views.Products;
 public partial class ProductManagementView : UserControl
 {
     readonly ProductManagementViewModel viewModel;
+
     public ProductManagementView() : this(new ProductManagementViewModel()) { }
     public ProductManagementView(ProductManagementViewModel viewModel, bool loadOnOpen = true)
     {
@@ -25,28 +24,35 @@ public partial class ProductManagementView : UserControl
             if (picker.ShowDialog() == true)
                 viewModel.SetChosenImage(picker.FileName, initial);
         };
-        viewModel.EditRequested += () =>
-        {
-            DetailView.FocusName();
-        };
+        viewModel.EditRequested += () => Dispatcher.InvokeAsync(DetailView.FocusName);
         viewModel.FeedbackRequested += r => FeedbackOverlay.Show(r.Title, r.Message, r.Detail, r.Confirm, r.Action, r.Blocked);
-        if (loadOnOpen) Loaded += async (_, _) => await viewModel.LoadAsync();
+        if (loadOnOpen)
+            Loaded += async (_, _) => await viewModel.LoadAsync();
     }
 
     void CloseSpecification_Click(object sender, RoutedEventArgs e) => viewModel.CloseSpecificationCommand.Execute(null);
-    void Grid_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        var d = e.OriginalSource as DependencyObject;
-        while (d != null)
-        {
-            if (d is DataGridRow)
-            {
-                DetailView.FocusName();
-                return;
-            }
 
-            d = VisualTreeHelper.GetParent(d);
-        }
+    void Grid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Đợi DataGrid tính xong chiều rộng các cột trước khi đổi bố cục.
+        if (e.WidthChanged)
+            Dispatcher.InvokeAsync(UpdateColumns, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    void UpdateColumns()
+    {
+        var compact = grid.ActualWidth < 1050;
+        NameColumn.Visibility = BrandColumn.Visibility = CategoryColumn.Visibility =
+            ConfigurationColumn.Visibility = PriceColumn.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        CompactProductColumn.Visibility = CompactPriceColumn.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void DetailView_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if ((bool)e.NewValue)
+            DetailView.FocusClose();
+        else if (IsVisible)
+            Dispatcher.InvokeAsync(() => grid.Focus());
     }
 
     void Export_Click(object sender, RoutedEventArgs e)

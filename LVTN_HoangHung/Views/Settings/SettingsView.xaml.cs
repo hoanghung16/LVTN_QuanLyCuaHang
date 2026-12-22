@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -9,6 +9,7 @@ namespace LVTN_HoangHung.Views.Settings;
 public partial class SettingsView : UserControl
 {
     private bool? isNarrow;
+
     public SettingsView() : this(new SettingsViewModel()) { }
     public SettingsView(SettingsViewModel viewModel)
     {
@@ -18,7 +19,8 @@ public partial class SettingsView : UserControl
         viewModel.ChooseLogoRequested += () =>
         {
             var picker = new OpenFileDialog { Filter = "Ảnh PNG, JPG|*.png;*.jpg;*.jpeg", CheckFileExists = true };
-            if (picker.ShowDialog(Window.GetWindow(this)) == true) viewModel.SetLogo(picker.FileName);
+            if (picker.ShowDialog(Window.GetWindow(this)) == true)
+                viewModel.SetLogo(picker.FileName);
         };
         Loaded += (_, _) => ResetScrollAfterLayout();
         SizeChanged += (_, _) =>
@@ -39,7 +41,8 @@ public partial class SettingsView : UserControl
 
     private void ResetScrollAfterLayout() => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
     {
-        if (IsLoaded) SettingsScroller.ScrollToTop();
+        if (IsLoaded)
+            SettingsScroller.ScrollToTop();
     }));
 
     private void SettingsScroller_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)

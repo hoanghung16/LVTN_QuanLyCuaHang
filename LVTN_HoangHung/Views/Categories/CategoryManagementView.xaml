@@ -1,5 +1,6 @@
-<UserControl
+﻿<UserControl
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:common="clr-namespace:LVTN_HoangHung.Views.Common"
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Categories.Dialogs"
@@ -8,135 +9,88 @@
     FontFamily="Inter"
     Foreground="{StaticResource InkBrush}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary
-                    Source="/LVTN_HoangHung;component/Resources/Styles/CategoryControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/CategoryControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/ManagementDialog.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <BooleanToVisibilityConverter
-                x:Key="SelectionVisibility" />
+
+            <ContextMenu x:Key="CategoryActions" Style="{StaticResource RowMenu}">
+                <MenuItem Header="Xem chi tiết" Icon="&#xE890;" Command="{Binding ViewDetailsCommand}" />
+                <MenuItem
+                    Header="Sửa danh mục"
+                    Icon="&#xE70F;"
+                    Command="{Binding EditCommand}"
+                    IsEnabled="{Binding HasSelection}" />
+                <Separator Margin="8,4" Background="{StaticResource BorderBrush}" />
+                <MenuItem
+                    Header="Ngừng sử dụng"
+                    Icon="&#xE769;"
+                    Command="{Binding DisableCommand}"
+                    Visibility="{Binding CanDisable, Converter={StaticResource RowActionVisibility}}" />
+                <MenuItem
+                    Header="Sử dụng lại"
+                    Icon="&#xE73E;"
+                    Command="{Binding EnableCommand}"
+                    Visibility="{Binding CanEnable, Converter={StaticResource RowActionVisibility}}" />
+                <MenuItem
+                    Header="Xóa danh mục"
+                    Icon="&#xE74D;"
+                    Command="{Binding DeleteCommand}"
+                    Foreground="{StaticResource DangerBrush}" />
+            </ContextMenu>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition
-                Height="112" />
-            <RowDefinition
-                Height="*" />
-            <RowDefinition
-                Height="32" />
-        </Grid.RowDefinitions>
-        <Grid
-            Grid.Row="0"
-            Margin="28,0,28,0">
-            <StackPanel
-                VerticalAlignment="Center">
-                <TextBlock
-                    Text="Quản lý danh mục"
-                    FontSize="26" />
-                <TextBlock
-                    Text="Quản lý các danh mục theo mã, tên, mô tả và trạng thái."
-                    Style="{StaticResource MutedText}"
-                    Margin="0,5,0,0" />
-            </StackPanel>
-            <Button
-                Style="{StaticResource PrimaryButton}"
 
-                Margin="0"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Center"
-                Command="{Binding AddCommand}">
-                <StackPanel
-                    Orientation="Horizontal">
+    <Grid>
+        <Grid Style="{StaticResource ManagementPage}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="112" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="32" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="28,0,28,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Quản lý danh mục" FontSize="26" />
                     <TextBlock
-                        Text=""
-                        Style="{StaticResource ButtonIcon}" />
-                    <TextBlock
-                        Text="Thêm danh mục" />
+                        Text="Quản lý các danh mục theo mã, tên, mô tả và trạng thái."
+                        Style="{StaticResource MutedText}"
+                        Margin="0,5,0,0" />
                 </StackPanel>
-            </Button>
-        </Grid>
-        <ScrollViewer
-            behaviors:MouseWheelScrollBehavior.IsEnabled="True"
-            CanContentScroll="False"
-            Grid.Row="1"
-            VerticalScrollBarVisibility="Auto"
-            HorizontalScrollBarVisibility="Disabled">
-            <Grid
-                Margin="28,0,28,24"
-                IsEnabled="{Binding IsIdle}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition
-                        Width="2.2*" />
-                    <ColumnDefinition>
-                        <ColumnDefinition.Style>
-                            <Style
-                                TargetType="ColumnDefinition">
-                                <Setter
-                                    Property="Width"
-                                    Value="0" />
-                                <Style.Triggers>
-                                    <DataTrigger
-                                        Binding="{Binding HasSelection}"
-                                        Value="True">
-                                        <Setter
-                                            Property="Width"
-                                            Value="20" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ColumnDefinition.Style>
-                    </ColumnDefinition>
-                    <ColumnDefinition>
-                        <ColumnDefinition.Style>
-                            <Style
-                                TargetType="ColumnDefinition">
-                                <Setter
-                                    Property="Width"
-                                    Value="0" />
-                                <Style.Triggers>
-                                    <DataTrigger
-                                        Binding="{Binding HasSelection}"
-                                        Value="True">
-                                        <Setter
-                                            Property="Width"
-                                            Value="1*" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ColumnDefinition.Style>
-                    </ColumnDefinition>
-                </Grid.ColumnDefinitions>
-                <StackPanel
-                    Grid.Column="0"
-                    VerticalAlignment="Top">
-                    <Border
-                        Height="653"
-                        Style="{StaticResource CardBorder}"
-                        Padding="0">
+                <Button
+                    Style="{StaticResource PrimaryButton}"
+                    Margin="0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Command="{Binding AddCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="" Style="{StaticResource ButtonIcon}" />
+                        <TextBlock Text="Thêm danh mục" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <ScrollViewer
+                behaviors:MouseWheelScrollBehavior.IsEnabled="True"
+                CanContentScroll="False"
+                Grid.Row="1"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="28,0,28,24" IsEnabled="{Binding IsIdle}" VerticalAlignment="Top">
+                    <Border Height="653" Style="{StaticResource CardBorder}" Padding="0">
                         <Grid>
                             <Grid.RowDefinitions>
-                                <RowDefinition
-                                    Height="79" />
-                                <RowDefinition
-                                    Height="52" />
-                                <RowDefinition
-                                    Height="46" />
-                                <RowDefinition
-                                    Height="*" />
-                                <RowDefinition
-                                    Height="56" />
+                                <RowDefinition Height="79" />
+                                <RowDefinition Height="52" />
+                                <RowDefinition Height="46" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="56" />
                             </Grid.RowDefinitions>
-                            <Grid
-                                Grid.Row="0"
-                                Margin="20,20,20,0">
+                            <Grid Grid.Row="0" Margin="20,20,20,0">
                                 <StackPanel>
-                                    <TextBlock
-                                        Text="Danh sách danh mục"
-                                        FontSize="16"
-                                        FontWeight="SemiBold" />
+                                    <TextBlock Text="Danh sách danh mục" FontSize="16" FontWeight="SemiBold" />
                                     <TextBlock
                                         Text="{Binding CategorySummary}"
                                         Style="{StaticResource MutedText}"
@@ -153,22 +107,12 @@
                                         Foreground="{StaticResource SuccessBrush}" />
                                 </Border>
                             </Grid>
-                            <Grid
-                                Grid.Row="1"
-                                Margin="20,0,20,0"
-
-                                VerticalAlignment="Center">
+                            <Grid Grid.Row="1" Margin="20,0,20,0" VerticalAlignment="Center">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition
-                                        Width="*" />
-                                    <ColumnDefinition
-                                        Width="160" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="160" />
                                 </Grid.ColumnDefinitions>
-                                <Grid
-                                    Grid.Column="0"
-                                    Margin="0,0,10,0"
-
-                                    VerticalAlignment="Center">
+                                <Grid Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
                                     <TextBox
                                         x:Name="SearchBox"
                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -183,50 +127,11 @@
                                     ItemsSource="{Binding StatusFilters}"
                                     SelectedItem="{Binding SelectedFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
                             </Grid>
-                            <Grid
-                                Grid.Row="2"
-                                Margin="20,0,20,0">
+                            <Grid Grid.Row="2" Margin="20,0,20,0">
                                 <TextBlock
                                     Text="{Binding SelectionSummary}"
                                     Style="{StaticResource MutedText}"
                                     VerticalAlignment="Center" />
-                                <StackPanel
-                                    Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Center">
-                                    <Button
-                                        Style="{StaticResource AppDangerButton}"
-                                        IsEnabled="{Binding CanDisable}"
-                                        Command="{Binding DisableCommand}">
-                                        <StackPanel
-                                            Orientation="Horizontal">
-                                            <TextBlock
-                                                Text=""
-                                                Style="{StaticResource ButtonIcon}" />
-                                            <TextBlock
-                                                Text="Ngừng sử dụng" />
-                                        </StackPanel>
-                                    </Button>
-                                    <Button
-                                        Style="{StaticResource AppDangerButton}"
-                                        IsEnabled="{Binding HasSelection}"
-                                        Command="{Binding DeleteCommand}">
-                                        <StackPanel
-                                            Orientation="Horizontal">
-                                            <TextBlock
-                                                Text=""
-                                                Style="{StaticResource ButtonIcon}" />
-                                            <TextBlock
-                                                Text="Xóa" />
-                                        </StackPanel>
-                                    </Button>
-                                    <Button
-                                        Style="{StaticResource ToolbarButton}"
-                                        Margin="0"
-                                        IsEnabled="{Binding CanEnable}"
-                                        Command="{Binding EnableCommand}"
-                                        Content="Sử dụng lại" />
-                                </StackPanel>
                             </Grid>
                             <Border
                                 Grid.Row="3"
@@ -238,6 +143,8 @@
                                 ClipToBounds="True">
                                 <ListView
                                     x:Name="CategoryList"
+                                    behaviors:RowActions.Menu="{StaticResource CategoryActions}"
+                                    behaviors:RowActions.ViewCommand="{Binding ViewDetailsCommand}"
                                     SizeChanged="CategoryList_SizeChanged"
                                     BorderThickness="0"
                                     Background="Transparent"
@@ -251,11 +158,10 @@
                                             BasedOn="{StaticResource TableHeader}" />
                                     </ListView.Resources>
                                     <ListView.View>
-                                        <GridView
-                                            AllowsColumnReorder="False">
+                                        <GridView AllowsColumnReorder="False">
                                             <GridViewColumn
                                                 Header="Mã danh mục"
-                                                Width="78"
+                                                Width="96"
                                                 DisplayMemberBinding="{Binding Code}" />
                                             <GridViewColumn
                                                 Header="Danh mục"
@@ -263,7 +169,7 @@
                                                 DisplayMemberBinding="{Binding Name}" />
                                             <GridViewColumn
                                                 Header="Số mã hàng"
-                                                Width="92"
+                                                Width="84"
                                                 HeaderContainerStyle="{StaticResource TableHeaderRight}">
                                                 <GridViewColumn.CellTemplate>
                                                     <DataTemplate>
@@ -276,7 +182,7 @@
                                             </GridViewColumn>
                                             <GridViewColumn
                                                 Header="Tồn kho"
-                                                Width="80"
+                                                Width="66"
                                                 HeaderContainerStyle="{StaticResource TableHeaderRight}">
                                                 <GridViewColumn.CellTemplate>
                                                     <DataTemplate>
@@ -287,9 +193,7 @@
                                                     </DataTemplate>
                                                 </GridViewColumn.CellTemplate>
                                             </GridViewColumn>
-                                            <GridViewColumn
-                                                Header="Trạng thái"
-                                                Width="118">
+                                            <GridViewColumn Header="Trạng thái" Width="128">
                                                 <GridViewColumn.CellTemplate>
                                                     <DataTemplate>
                                                         <Border
@@ -298,51 +202,31 @@
                                                             Margin="12,0,0,0">
                                                             <TextBlock
                                                                 Text="{Binding Status}"
-                                                                Style="{StaticResource StatusText}"  Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
+                                                                Style="{StaticResource StatusText}"
+                                                                Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                                                         </Border>
                                                     </DataTemplate>
                                                 </GridViewColumn.CellTemplate>
                                             </GridViewColumn>
+                                            <GridViewColumn
+                                                Header="Thao tác"
+                                                Width="80"
+                                                CellTemplate="{StaticResource NamedRowMenuCell}" />
                                         </GridView>
                                     </ListView.View>
                                 </ListView>
                             </Border>
-                            <Grid
-                                Grid.Row="4"
-                                Margin="20,0,20,0">
+                            <Grid Grid.Row="4" Margin="20,0,20,0">
                                 <TextBlock
                                     Text="{Binding PaginationSummary}"
                                     Style="{StaticResource MutedText}"
                                     VerticalAlignment="Center" />
-                                <StackPanel
-                                    Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Center">
-                                    <Button
-                                        Content="Trước"
-                                        IsEnabled="False"
-                                        Style="{StaticResource PaginationButton}" />
-                                    <Border Style="{StaticResource CurrentPageBadge}">
-                                        <TextBlock Text="1" Style="{StaticResource CurrentPageText}" />
-                                    </Border>
-                                    <Button
-                                        Content="Sau"
-                                        IsEnabled="False"
-                                        Style="{StaticResource PaginationButton}"
-                                        />
-                                </StackPanel>
                             </Grid>
                         </Grid>
                     </Border>
-                    <Border
-                        Style="{StaticResource CardBorder}"
-                        Padding="20"
-                        Margin="0,20,0,0">
+                    <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,20,0,0">
                         <StackPanel>
-                            <TextBlock
-                                Text="Cơ cấu tồn kho"
-                                FontSize="16"
-                                FontWeight="SemiBold" />
+                            <TextBlock Text="Cơ cấu tồn kho" FontSize="16" FontWeight="SemiBold" />
                             <TextBlock
                                 Text="Số lượng sản phẩm theo nhóm hàng"
                                 Style="{StaticResource MutedText}"
@@ -352,9 +236,7 @@
                                 Height="14"
                                 Background="#EDF0F7"
                                 AutomationProperties.Name="Biểu đồ cơ cấu tồn kho theo danh mục" />
-                            <WrapPanel
-                                x:Name="StockLegend"
-                                Margin="0,14,0,0" />
+                            <WrapPanel x:Name="StockLegend" Margin="0,14,0,0" />
                             <TextBlock
                                 x:Name="StockTotal"
                                 Style="{StaticResource MutedText}"
@@ -363,40 +245,52 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <Border
-                    Grid.Column="2"
-                    VerticalAlignment="Top"
-                    Style="{StaticResource CardBorder}"
-                    Padding="20"
-                    Visibility="{Binding HasSelection, Converter={StaticResource SelectionVisibility}}">
-                    <StackPanel
-                        DataContext="{Binding EditDraft}">
-                        <Grid>
-                            <StackPanel>
-                                <TextBlock
-                                    Text="Thông tin danh mục"
-                                    FontSize="16"
-                                    FontWeight="SemiBold" />
-                                <TextBlock
-                                    Text="Chỉnh sửa danh mục đang chọn"
-                                    Style="{StaticResource MutedText}"
-                                    Margin="0,4,0,0" />
-                            </StackPanel>
-                            <Border
-                                Style="{StaticResource Chip}"
-                                Background="{StaticResource PrimarySoftBrush}"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top">
-                                <TextBlock
-                                    Text="Đang sửa"
-                                    Style="{StaticResource ChipText}"
-                                    Foreground="{StaticResource PrimaryBrush}" />
-                            </Border>
-                        </Grid>
-                        <TextBlock
-                            Text="Mã danh mục"
-                            Style="{StaticResource FieldLabel}"
-                            Margin="0,16,0,6" />
+            </ScrollViewer>
+            <Border
+                Grid.Row="2"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="28,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessBrush}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding ConnectionSummary}" Style="{StaticResource MutedText}" FontSize="11" />
+                    </StackPanel>
+                    <TextBlock
+                        Text="{Binding LastUpdatedSummary}"
+                        Style="{StaticResource MutedText}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="11" />
+                    <TextBlock
+                        Text="{Binding VersionSummary}"
+                        Style="{StaticResource MutedText}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        FontSize="11" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <common:ManagementDialog
+            x:Name="DetailsOverlay"
+            OwnerList="{Binding ElementName=CategoryList}"
+            Tag="danh mục"
+            d:Visibility="Collapsed">
+            <StackPanel>
+                <StackPanel Style="{StaticResource DetailSummary}">
+                    <UniformGrid Columns="2">
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Mã danh mục" Content="{Binding SelectedCategory.Code}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Tên danh mục" Content="{Binding SelectedCategory.Name}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Trạng thái" Content="{Binding SelectedCategory.Status}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Sản phẩm liên kết" Content="{Binding SelectedCategory.ProductSummary}" />
+                    </UniformGrid>
+                    <ContentControl Style="{StaticResource DetailField}" Tag="Mô tả" Content="{Binding SelectedCategory.Description}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource RowActionVisibility}}">
+                    <StackPanel DataContext="{Binding EditDraft}">
+                        <TextBlock Text="Mã danh mục" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
                         <TextBox
                             Text="{Binding Code, Mode=OneWay, TargetNullValue='', FallbackValue=''}"
                             Style="{StaticResource FieldBox}"
@@ -412,24 +306,16 @@
                             FontSize="11"
                             TextWrapping="Wrap"
                             Margin="0,0,0,16" />
-                        <TextBlock
-                            Style="{StaticResource FieldLabel}">
-                            <Run
-                                Text="Tên danh mục " />
-                            <Run
-                                Text="*"
-                                Foreground="{StaticResource DangerBrush}" />
-                            <Run
-                                Text="" />
+                        <TextBlock Style="{StaticResource FieldLabel}">
+                            <Run Text="Tên danh mục " />
+                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
                         </TextBlock>
                         <TextBox
                             Tag="Nhập tên danh mục"
                             x:Name="EditName"
                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, TargetNullValue='', FallbackValue='', ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
                             Style="{StaticResource FieldBox}" />
-                        <TextBlock
-                            Text="Mô tả"
-                            Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="Mô tả" Style="{StaticResource FieldLabel}" />
                         <TextBox
                             Tag="Giới thiệu ngắn về danh mục (không bắt buộc)"
                             Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, TargetNullValue='', FallbackValue='', ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -438,15 +324,9 @@
                             AcceptsReturn="True"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
-                        <TextBlock
-                            Style="{StaticResource FieldLabel}">
-                            <Run
-                                Text="Trạng thái " />
-                            <Run
-                                Text="*"
-                                Foreground="{StaticResource DangerBrush}" />
-                            <Run
-                                Text="" />
+                        <TextBlock Style="{StaticResource FieldLabel}">
+                            <Run Text="Trạng thái " />
+                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
                         </TextBlock>
                         <ComboBox
                             x:Name="DetailStatus"
@@ -454,106 +334,41 @@
                             Margin="0,0,0,20"
                             SelectedValue="{Binding Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
                             SelectedValuePath="Content">
-                            <ComboBoxItem
-                                Content="Đang sử dụng" />
-                            <ComboBoxItem
-                                Content="Ngừng sử dụng" />
+                            <ComboBoxItem Content="Đang sử dụng" />
+                            <ComboBoxItem Content="Ngừng sử dụng" />
                         </ComboBox>
                         <Grid>
-                            <TextBlock
-                                Text="Sản phẩm liên kết"
-                                Style="{StaticResource MutedText}" />
+                            <TextBlock Text="Sản phẩm liên kết" Style="{StaticResource MutedText}" />
                             <TextBlock
                                 Text="{Binding ProductSummary}"
                                 HorizontalAlignment="Right"
                                 FontWeight="SemiBold" />
                         </Grid>
-                        <StackPanel
-                            Orientation="Horizontal"
-                            Margin="0,20,0,0">
-                            <Button
-                                Style="{StaticResource PrimaryButton}"
-
-                                Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                <StackPanel
-                                    Orientation="Horizontal">
-                                    <TextBlock
-                                        Text=""
-                                        Style="{StaticResource ButtonIcon}" />
-                                    <TextBlock
-                                        Text="Lưu thay đổi" />
-                                </StackPanel>
-                            </Button>
-                            <Button
-                                Content="Hủy"
-                                Style="{StaticResource ToolbarButton}"
-
-                                Margin="0"
-                                Command="{Binding DataContext.CancelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                        </StackPanel>
                         <TextBlock
                             Style="{StaticResource MutedText}"
                             FontSize="11"
                             TextWrapping="Wrap"
                             Margin="0,16,0,0">
-                            <Run
-                                Text="" />
-                            <Run
-                                Text="*"
-                                Foreground="{StaticResource DangerBrush}" />
-                            <Run
-                                Text=" Thông tin bắt buộc. Danh mục ngừng sử dụng vẫn giữ dữ liệu lịch sử và sản phẩm đã liên kết, nhưng không thể chọn cho sản phẩm mới." />
+                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
+                            <Run Text=" Thông tin bắt buộc. Danh mục ngừng sử dụng vẫn giữ dữ liệu lịch sử và sản phẩm đã liên kết, nhưng không thể chọn cho sản phẩm mới." />
                         </TextBlock>
                     </StackPanel>
-                </Border>
-            </Grid>
-        </ScrollViewer>
-        <Border
-            Grid.Row="2"
-            Background="{StaticResource SurfaceBrush}"
-            BorderBrush="{StaticResource BorderBrush}"
-            BorderThickness="0,1,0,0"
-            Padding="28,0">
-            <Grid>
-                <StackPanel
-                    Orientation="Horizontal"
-                    VerticalAlignment="Center">
-                    <Ellipse
-                        Width="6"
-                        Height="6"
-                        Fill="{StaticResource SuccessBrush}"
-                        Margin="0,0,6,0" />
-                    <TextBlock
-                        Text="{Binding ConnectionSummary}"
-                        Style="{StaticResource MutedText}"
-                        FontSize="11" />
                 </StackPanel>
-                <TextBlock
-                    Text="{Binding LastUpdatedSummary}"
-                    Style="{StaticResource MutedText}"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    FontSize="11" />
-                <TextBlock
-                    Text="{Binding VersionSummary}"
-                    Style="{StaticResource MutedText}"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    FontSize="11" />
-            </Grid>
-        </Border>
+            </StackPanel>
+        </common:ManagementDialog>
+
         <dialogs:AddCategoryForm
             IsEnabled="{Binding IsIdle}"
             x:Name="DialogOverlay"
-            Grid.RowSpan="3"
             Visibility="Collapsed"
             Panel.ZIndex="20"
             SaveRequested="SaveNewCategory_Click"
-            CancelRequested="CloseDialog_Click" d:Visibility="Collapsed" />
+            CancelRequested="CloseDialog_Click"
+            d:Visibility="Collapsed" />
         <dialogs:FeedbackDialog
             x:Name="FeedbackOverlay"
-            Grid.RowSpan="3"
             Visibility="Collapsed"
-            Panel.ZIndex="30" d:Visibility="Collapsed" />
+            Panel.ZIndex="30"
+            d:Visibility="Collapsed" />
     </Grid>
 </UserControl>

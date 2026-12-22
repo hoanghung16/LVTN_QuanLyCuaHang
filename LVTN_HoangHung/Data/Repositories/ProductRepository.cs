@@ -1,3 +1,4 @@
+using System.Globalization;
 using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Models;
 using Microsoft.EntityFrameworkCore;
@@ -382,7 +383,24 @@ public class ProductRepository
         BrandName = p.thuong_hieuNavigation.ten_thuong_hieu,
         CategoryName = p.ma_danh_mucNavigation.ten_danh_muc,
         Variants = p.BIEN_THE_SAN_PHAMs.OrderBy(v => v.ma_bien_the)
-            .Select(v => new ProductVariantItem { OriginalState = CatalogConcurrency.Capture(v), Id = v.ma_bien_the, ProductId = v.ma_sp, IsSimple = ProductConfiguration.IsSimple(v), RamId = v.ma_ram ?? 0, CapacityId = v.ma_dung_luong ?? 0, ColorId = v.ma_mau ?? 0, Price = v.gia_ban, Stock = v.so_luong_ton, Status = v.trang_thai, RamName = v.ma_ramNavigation?.dung_luong_ram ?? "", CapacityName = v.ma_dung_luongNavigation?.ten_dung_luong ?? "", ColorName = v.ma_mauNavigation?.ten_mau ?? "" })
+            .Select(v => new ProductVariantItem
+            {
+                OriginalState = CatalogConcurrency.Capture(v),
+                Id = v.ma_bien_the,
+                ProductId = v.ma_sp,
+                Price = v.gia_ban,
+                // IsSimple kích hoạt kiểm tra cả giá bán khi nạp phụ kiện.
+                PriceInput = v.gia_ban.ToString(CultureInfo.InvariantCulture),
+                IsSimple = ProductConfiguration.IsSimple(v),
+                RamId = v.ma_ram ?? 0,
+                CapacityId = v.ma_dung_luong ?? 0,
+                ColorId = v.ma_mau ?? 0,
+                Stock = v.so_luong_ton,
+                Status = v.trang_thai,
+                RamName = v.ma_ramNavigation?.dung_luong_ram ?? "",
+                CapacityName = v.ma_dung_luongNavigation?.ten_dung_luong ?? "",
+                ColorName = v.ma_mauNavigation?.ten_mau ?? ""
+            })
             .ToList(),
         Images = p.ANH_SAN_PHAMs.OrderBy(i => i.ma_anh)
             .Select(i => new ProductImageItem { OriginalState = CatalogConcurrency.Capture(i), Id = i.ma_anh, ProductId = i.ma_sp, Path = i.duong_dan_anh, Description = i.mo_ta ?? "", IsCover = i.la_anh_dai_dien })

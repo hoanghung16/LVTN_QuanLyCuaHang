@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using LVTN_HoangHung.ViewModels;
 
 namespace LVTN_HoangHung.Views.Settings;

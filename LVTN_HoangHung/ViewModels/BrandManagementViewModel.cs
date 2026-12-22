@@ -1,4 +1,4 @@
-using LVTN_HoangHung.Items;
+﻿using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +12,7 @@ using LVTN_HoangHung.Models;
 using System.Windows.Data;
 
 namespace LVTN_HoangHung.ViewModels;
+
 public class BrandManagementViewModel : INotifyPropertyChanged
 {
     private const string ActiveStatus = "Đang sử dụng";
@@ -66,7 +67,20 @@ public class BrandManagementViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<BrandFeedbackRequest>? FeedbackRequested;
     public event Action? AddRequested;
-    public event Action? EditRequested;
+
+    public bool IsDetailOpen
+    {
+        get; private set;
+    }
+    public bool IsEditing
+    {
+        get; private set;
+    }
+    public IRelayCommand ViewDetailsCommand
+    {
+        get;
+    }
+    public IRelayCommand CloseDetailsCommand => CancelCommand;
     public IRelayCommand AddCommand
     {
         get;
@@ -135,13 +149,10 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         BrandsView = CollectionViewSource.GetDefaultView(Brands);
         BrandsView.Filter = FilterBrand;
         AddCommand = new RelayCommand(() => AddRequested?.Invoke());
-        EditCommand = new RelayCommand(() => EditRequested?.Invoke());
+        ViewDetailsCommand = new RelayCommand(() => OpenDetails(false));
+        EditCommand = new RelayCommand(() => OpenDetails(true));
         SaveCommand = new AsyncRelayCommand(SaveBrandAsync, () => CanSave);
-        CancelCommand = new RelayCommand(() =>
-        {
-            SelectedBrand = null;
-            ResetDraft();
-        });
+        CancelCommand = new RelayCommand(CloseDetails);
         DisableCommand = new RelayCommand(DisableBrand);
         EnableCommand = new RelayCommand(EnableBrand);
         DeleteCommand = new RelayCommand(DeleteBrand);
@@ -162,9 +173,31 @@ public class BrandManagementViewModel : INotifyPropertyChanged
     }
 
     public bool IsIdle => !IsBusy;
+
+    private void OpenDetails(bool edit)
+    {
+        if (!HasSelection || IsBusy)
+            return;
+        IsEditing = edit;
+        IsDetailOpen = true;
+        OnPropertyChanged(nameof(IsEditing));
+        OnPropertyChanged(nameof(IsDetailOpen));
+    }
+
+    private void CloseDetails()
+    {
+        if (!IsDetailOpen)
+            return;
+        IsDetailOpen = false;
+        IsEditing = false;
+        OnPropertyChanged(nameof(IsDetailOpen));
+        OnPropertyChanged(nameof(IsEditing));
+        ResetDraft();
+    }
     public string ConnectionSummary { get; private set; } = "Chưa tải dữ liệu CSDL";
 
     private static int Id(BrandItem brand) => int.Parse(brand.Code[2..]);
+
     public async Task LoadAsync()
     {
         if (IsBusy)
@@ -218,6 +251,7 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         try
         {
             await write();
+            CloseDetails();
             try
             {
                 await ReloadAsync(selectedId);
@@ -225,7 +259,12 @@ public class BrandManagementViewModel : INotifyPropertyChanged
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                ShowFeedback("Đã lưu CSDL", "Dữ liệu đã được ghi nhưng chưa tải lại được danh sách.", "Mở lại trang để cập nhật dữ liệu.", "Đóng", null);
+                ShowFeedback(
+                    "Đã lưu CSDL",
+                    "Dữ liệu đã được ghi nhưng chưa tải lại được danh sách.",
+                    "Mở lại trang để cập nhật dữ liệu.",
+                    "Đóng",
+                    null);
                 return;
             }
 
@@ -299,7 +338,12 @@ public class BrandManagementViewModel : INotifyPropertyChanged
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                ShowFeedback("Đã thêm thương hiệu", "CSDL đã lưu nhưng chưa tải lại được danh sách.", "Mở lại trang để cập nhật dữ liệu.", "Đóng", null);
+                ShowFeedback(
+                    "Đã thêm thương hiệu",
+                    "CSDL đã lưu nhưng chưa tải lại được danh sách.",
+                    "Mở lại trang để cập nhật dữ liệu.",
+                    "Đóng",
+                    null);
                 return null;
             }
 
@@ -351,7 +395,9 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         }, Id(brand), "Đã lưu thay đổi vào CSDL.");
     }
 
-    public string NameError => EditDraft is null ? "" : BrandValidation.Name(EditDraft.Name, Brands.Any(b => b != SelectedBrand && string.Equals(b.Name, (EditDraft.Name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)));
+    public string NameError => EditDraft is null
+        ? ""
+        : BrandValidation.Name(EditDraft.Name, Brands.Any(b => b != SelectedBrand && string.Equals(b.Name, (EditDraft.Name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)));
     public string DescriptionError => EditDraft is null ? "" : BrandValidation.Description(EditDraft.Description);
     public string StatusError => EditDraft is null ? "" : BrandValidation.Status(EditDraft.Status);
     public bool CanSave => !IsBusy && EditDraft is not null && NameError == "" && DescriptionError == "" && StatusError == "";
@@ -365,7 +411,6 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         SaveCommand?.NotifyCanExecuteChanged();
     }
 
-    // Bản sao để chỉnh sửa, chưa ghi vào CSDL.
     // Bản chỉnh sửa độc lập với dữ liệu danh sách.
     private void ResetDraft()
     {
@@ -387,6 +432,7 @@ public class BrandManagementViewModel : INotifyPropertyChanged
     }
 
     private string? _draftStatus;
+
     // Kiểm tra tức thời và xác nhận khi đổi trạng thái.
     private void EditDraft_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -398,7 +444,12 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         if (previous == next)
             return;
         _draftStatus = next;
-        ShowFeedback(next == InactiveStatus ? "Xác nhận ngừng sử dụng" : "Xác nhận sử dụng lại", $"Chuyển thương hiệu {draft.Name} sang trạng thái {next}?", next == InactiveStatus ? "Thương hiệu ngừng sử dụng không áp dụng cho sản phẩm mới. Thay đổi có hiệu lực sau khi lưu; dữ liệu liên kết được giữ nguyên." : "Thương hiệu có thể áp dụng cho sản phẩm mới sau khi lưu.", "Xác nhận", () =>
+        ShowFeedback(
+            next == InactiveStatus ? "Xác nhận ngừng sử dụng" : "Xác nhận sử dụng lại",
+            $"Chuyển thương hiệu {draft.Name} sang trạng thái {next}?",
+            next == InactiveStatus ? "Thương hiệu ngừng sử dụng không áp dụng cho sản phẩm mới. Thay đổi có hiệu lực sau khi lưu; dữ liệu liên kết được giữ nguyên." : "Thương hiệu có thể áp dụng cho sản phẩm mới sau khi lưu.",
+            "Xác nhận",
+            () =>
         {
         }, cancel: () =>
         {
@@ -415,7 +466,12 @@ public class BrandManagementViewModel : INotifyPropertyChanged
         if (SelectedBrand is null)
             return;
         var brand = SelectedBrand;
-        ShowFeedback("Xác nhận ngừng sử dụng", "Thương hiệu sẽ được chuyển sang trạng thái Ngừng sử dụng.", "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.", "Ngừng sử dụng", () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus, brand.OriginalState), Id(brand), "Đã ngừng sử dụng thương hiệu."));
+        ShowFeedback(
+            "Xác nhận ngừng sử dụng",
+            "Thương hiệu sẽ được chuyển sang trạng thái Ngừng sử dụng.",
+            "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.",
+            "Ngừng sử dụng",
+            () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus, brand.OriginalState), Id(brand), "Đã ngừng sử dụng thương hiệu."));
     }
 
     private void EnableBrand()
@@ -432,12 +488,23 @@ public class BrandManagementViewModel : INotifyPropertyChanged
             return;
         if (SelectedBrand.ProductCount > 0)
         {
-            ShowFeedback("Không thể xóa thương hiệu", $"Thương hiệu {SelectedBrand.Name} ({SelectedBrand.Code}) không thể xóa vì hiện còn {SelectedBrand.ProductCount} sản phẩm liên kết.", "Bạn có thể chuyển sang trạng thái Ngừng sử dụng để ngăn chọn cho sản phẩm mới, đồng thời giữ nguyên dữ liệu và lịch sử.", "Đóng", null, true);
+            ShowFeedback(
+                "Không thể xóa thương hiệu",
+                $"Thương hiệu {SelectedBrand.Name} ({SelectedBrand.Code}) không thể xóa vì hiện còn {SelectedBrand.ProductCount} sản phẩm liên kết.",
+                "Bạn có thể chuyển sang trạng thái Ngừng sử dụng để ngăn chọn cho sản phẩm mới, đồng thời giữ nguyên dữ liệu và lịch sử.",
+                "Đóng",
+                null,
+                true);
             return;
         }
 
         var brand = SelectedBrand;
-        ShowFeedback("Xác nhận xóa thương hiệu", $"Bạn có chắc muốn xóa thương hiệu {brand.Name} ({brand.Code})? Hành động này không thể hoàn tác.", "Thương hiệu không còn sản phẩm liên kết và đủ điều kiện xóa vĩnh viễn khỏi hệ thống.", "Xóa thương hiệu", () =>
+        ShowFeedback(
+            "Xác nhận xóa thương hiệu",
+            $"Bạn có chắc muốn xóa thương hiệu {brand.Name} ({brand.Code})? Hành động này không thể hoàn tác.",
+            "Thương hiệu không còn sản phẩm liên kết và đủ điều kiện xóa vĩnh viễn khỏi hệ thống.",
+            "Xóa thương hiệu",
+            () =>
         {
             _ = PersistAsync(() => _repository.DeleteAsync(Id(brand), brand.OriginalState), null, "Đã xóa thương hiệu khỏi CSDL.");
         });

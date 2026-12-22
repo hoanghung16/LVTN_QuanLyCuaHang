@@ -1,6 +1,8 @@
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 using System.Windows;
+
 namespace LVTN_HoangHung.Views.Warranties.Dialogs;
+
 public partial class AddWarrantyForm : UserControl
 {
     public AddWarrantyForm() => InitializeComponent();

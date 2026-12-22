@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Purchases.Dialogs"
@@ -7,13 +7,12 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary
-                    Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Grid
-        Background="#B3101C2D">
+
+    <Grid Background="#B3101C2D">
         <Border
             x:Name="DialogCard"
             Style="{StaticResource CardBorder}"
@@ -26,58 +25,33 @@
             KeyboardNavigation.TabNavigation="Cycle">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition
-                        Height="Auto" />
-                    <RowDefinition
-                        Height="*" />
-                    <RowDefinition
-                        Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <StackPanel
-                    Margin="22">
-                    <TextBlock
-                        Text="{Binding DialogTitle}"
-                        FontSize="20"
-                        FontWeight="SemiBold" />
+                <StackPanel Margin="22">
+                    <TextBlock Text="{Binding DialogTitle}" FontSize="20" FontWeight="SemiBold" />
                     <TextBlock
                         Text="{Binding DialogError}"
                         Foreground="{StaticResource DangerBrush}"
                         TextWrapping="Wrap"
                         Margin="0,8,0,0" />
                 </StackPanel>
-                <ScrollViewer
-                    Grid.Row="1"
-                    VerticalScrollBarVisibility="Auto"
-                    MaxHeight="{Binding DialogBodyMaxHeight}">
-                    <StackPanel
-                        Margin="22,0,22,20"
-                        IsEnabled="{Binding IsIdle}">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="{Binding DialogBodyMaxHeight}">
+                    <StackPanel Margin="22,0,22,20" IsEnabled="{Binding IsIdle}">
                         <common:PurchaseReceiptDetails
                             DataContext="{Binding ViewedReceipt}"
                             Visibility="{Binding DataContext.IsPreview, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolVisibility}}" />
-                        <dialogs:PaymentStatusDialog
-                            Visibility="{Binding IsPayment, Converter={StaticResource BoolVisibility}}" />
-                        <dialogs:ConfirmPurchaseDialog
-                            Visibility="{Binding IsConfirm, Converter={StaticResource BoolVisibility}}" />
-                        <dialogs:CancelPurchaseDialog
-                            Visibility="{Binding IsCancel, Converter={StaticResource BoolVisibility}}" />
-                        <dialogs:DiscardChangesDialog
-                            Visibility="{Binding IsDiscard, Converter={StaticResource BoolVisibility}}" />
-                        <dialogs:SelectProductForm
-                            Visibility="{Binding IsPicker, Converter={StaticResource BoolVisibility}}" />
-                        <dialogs:SupplierForm
-                            Visibility="{Binding IsSupplier, Converter={StaticResource BoolVisibility}}" />
+                        <dialogs:PaymentStatusDialog Visibility="{Binding IsPayment, Converter={StaticResource BoolVisibility}}" />
+                        <dialogs:ConfirmPurchaseDialog Visibility="{Binding IsConfirm, Converter={StaticResource BoolVisibility}}" />
+                        <dialogs:CancelPurchaseDialog Visibility="{Binding IsCancel, Converter={StaticResource BoolVisibility}}" />
+                        <dialogs:DiscardChangesDialog Visibility="{Binding IsDiscard, Converter={StaticResource BoolVisibility}}" />
+                        <dialogs:SelectProductForm Visibility="{Binding IsPicker, Converter={StaticResource BoolVisibility}}" />
+                        <dialogs:SupplierForm Visibility="{Binding IsSupplier, Converter={StaticResource BoolVisibility}}" />
                     </StackPanel>
                 </ScrollViewer>
-                <Border
-                    Grid.Row="2"
-                    BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="0,1,0,0"
-                    Padding="22">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        IsEnabled="{Binding IsIdle}">
+                <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="22">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                         <Button
                             Content="{Binding DialogCancelText}"
                             Command="{Binding CloseDialogCommand}"

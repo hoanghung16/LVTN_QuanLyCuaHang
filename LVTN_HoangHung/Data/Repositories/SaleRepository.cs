@@ -88,7 +88,7 @@ public sealed class SaleRepository : ISaleRepository
         {
             VariantId = x.ma_bien_the, Name = x.ma_bien_theNavigation.ma_spNavigation.ten_sp,
             Description = $"BT{x.ma_bien_the:D3} · {ProductConfiguration.Label(x.ma_bien_theNavigation)}",
-            Quantity = x.so_luong, Price = x.don_gia_ban, Discount = x.giam_gia, SkipPromotions = x.giam_gia == 0,
+            WarrantyMonths = null, Quantity = x.so_luong, Price = x.don_gia_ban, Discount = x.giam_gia, SkipPromotions = x.giam_gia == 0,
             RequiresSerial = SaleValidation.RequiresSerial(x.ma_bien_theNavigation.ma_spNavigation.ma_danh_mucNavigation.ten_danh_muc),
             Serials = x.THIET_BIs.Select(d => d.ma_seri).OrderBy(s => s).ToList()
         }).ToList()
@@ -97,15 +97,19 @@ public sealed class SaleRepository : ISaleRepository
     public async Task<List<SaleInvoiceItem>> LoadHistoryAsync()
     {
         await using var db = DbConnection.CreateContext();
-        return (await Details(db.HOA_DONs.AsNoTracking()).AsSplitQuery().OrderByDescending(x => x.ngay_lap)
+        var result = (await Details(db.HOA_DONs.AsNoTracking()).AsSplitQuery().OrderByDescending(x => x.ngay_lap)
             .ThenByDescending(x => x.ma_hd).ToListAsync()).Select(Map).ToList();
+        await SaleWarrantyStorage.ReadAsync(db, result);
+        return result;
     }
 
     public async Task<SaleInvoiceItem> LoadAsync(int id)
     {
         await using var db = DbConnection.CreateContext();
-        return Map(await Details(db.HOA_DONs.AsNoTracking()).AsSplitQuery().SingleOrDefaultAsync(x => x.ma_hd == id)
+        var result = Map(await Details(db.HOA_DONs.AsNoTracking()).AsSplitQuery().SingleOrDefaultAsync(x => x.ma_hd == id)
             ?? throw new InvalidOperationException("Hóa đơn không còn tồn tại."));
+        await SaleWarrantyStorage.ReadAsync(db, new[] { result });
+        return result;
     }
 
     private static void CheckDevice(THIET_BI? device, int variantId, int invoiceId)
@@ -135,6 +139,7 @@ public sealed class SaleRepository : ISaleRepository
             throw new InvalidOperationException("Hóa đơn nháp có tiền giảm đã lưu nhưng không lưu tên chương trình. Hãy sửa dòng hàng để chọn lại khuyến mãi hoặc bỏ giảm trước khi thanh toán.");
         await using var db = DbConnection.CreateContext();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        await SaleWarrantyStorage.EnsureAsync(db);
         var sessionPromotions = new Dictionary<int, List<SaleAppliedPromotion>>();
         HOA_DON entity;
         if (draft.Id == 0)
@@ -148,7 +153,9 @@ public sealed class SaleRepository : ISaleRepository
             entity = await Details(db.HOA_DONs.FromSqlInterpolated($"SELECT * FROM dbo.HOA_DON WITH (UPDLOCK, HOLDLOCK) WHERE ma_hd = {draft.Id}"))
                 .AsSplitQuery().SingleOrDefaultAsync() ?? throw new InvalidOperationException("Hóa đơn không còn tồn tại.");
             if (entity.trang_thai != "NHAP" || entity.da_thanh_toan) throw new InvalidOperationException("Chỉ được sửa, hủy hoặc xác nhận hóa đơn nháp. Hãy mở lại hóa đơn.");
-            if (Map(entity).Fingerprint != expected) throw new InvalidOperationException("Hóa đơn đã thay đổi trên máy khác. Hãy mở lại từ lịch sử.");
+            var original = Map(entity);
+            await SaleWarrantyStorage.ReadAsync(db, new[] { original });
+            if (original.Fingerprint != expected) throw new InvalidOperationException("Hóa đơn đã thay đổi trên máy khác. Hãy mở lại từ lịch sử.");
         }
 
         if (action == "DA_HUY")
@@ -234,8 +241,11 @@ public sealed class SaleRepository : ISaleRepository
             entity.da_thanh_toan = action == "DA_XAC_NHAN";
         }
         await db.SaveChangesAsync();
+        if (action != "DA_HUY")
+            await SaleWarrantyStorage.WriteAsync(db, entity.ma_hd, draft.Lines, action == "DA_XAC_NHAN", DateTime.Today);
         // Nạp kết quả trước commit: lỗi đọc sẽ rollback thay vì báo lưu thất bại sau khi đã ghi.
         var result = Map(await Details(db.HOA_DONs).AsSplitQuery().SingleAsync(x => x.ma_hd == entity.ma_hd));
+        await SaleWarrantyStorage.ReadAsync(db, new[] { result });
         await transaction.CommitAsync();
         // Chỉ giữ lựa chọn trong phiên đang bán; CSDL chỉ ghi tổng tiền giảm hiện có.
         foreach (var line in result.Lines)

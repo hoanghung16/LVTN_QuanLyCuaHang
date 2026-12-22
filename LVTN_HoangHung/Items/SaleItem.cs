@@ -24,6 +24,8 @@ public sealed class SaleLineItem
     public int VariantId { get; init; }
     public string Name { get; init; } = "";
     public string Description { get; init; } = "";
+    public int? WarrantyMonths { get; set; } = 12;
+    public string WarrantyText => WarrantyMonths switch { null => "Bảo hành: Chưa xác định", 0 => "Không bảo hành", _ => $"Bảo hành: {WarrantyMonths} tháng" };
     public int Quantity { get; set; }
     public decimal Price { get; set; }
     public decimal Discount { get; set; }
@@ -46,7 +48,7 @@ public sealed class SaleLineItem
         VariantId = VariantId, Name = Name, Description = Description, Quantity = Quantity,
         Price = Price, Discount = Discount, SkipPromotions = includePromotionDetails ? SkipPromotions : Discount == 0,
         Promotions = includePromotionDetails ? Promotions.ToList() : new(),
-        RequiresSerial = RequiresSerial, Serials = Serials.ToList()
+        RequiresSerial = RequiresSerial, Serials = Serials.ToList(), WarrantyMonths = WarrantyMonths
     };
 }
 
@@ -72,7 +74,7 @@ public sealed class SaleInvoiceItem
         Id, Date, CustomerId, Status, Paid,
         Lines = Lines.OrderBy(x => x.VariantId).Select(x => new
         {
-            x.VariantId, x.Quantity,
+            x.VariantId, x.Quantity, x.WarrantyMonths,
             Price = x.Price.ToString("G29", CultureInfo.InvariantCulture),
             Discount = x.Discount.ToString("G29", CultureInfo.InvariantCulture),
             Serials = x.Serials.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToArray()
@@ -80,6 +82,8 @@ public sealed class SaleInvoiceItem
     });
     public static string Money(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
 }
+
+public sealed record SaleWarrantyOption(int Months, string Name);
 
 public sealed record SaleCustomerOption(int Id, string Name, string Phone)
 {

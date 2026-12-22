@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Data.Repositories;
 using LVTN_HoangHung.Items;
@@ -29,6 +29,7 @@ public partial class CustomerManagementViewModel : ObservableObject
     [ObservableProperty] private CustomerInvoiceItem? viewedInvoice;
     [ObservableProperty] private bool isInvoiceOpen;
     [ObservableProperty] private bool isEditing;
+    [ObservableProperty] private bool isDetailOpen;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isDialogOpen;
     [ObservableProperty] private string searchText = "";
@@ -62,8 +63,6 @@ public partial class CustomerManagementViewModel : ObservableObject
     public string Summary => $"{all.Count} khách hàng";
     public string PageText => page.ToString();
     public string SelectionSummary => SelectedCustomer == null ? "Chưa chọn khách hàng" : $"Đã chọn: {SelectedCustomer.Name}";
-    public string FormTitle => Draft?.Id == 0 ? "Thêm khách hàng" : "Thông tin khách hàng";
-    public string FormSubtitle => Draft?.Id == 0 ? "Mã khách hàng tự sinh khi lưu" : $"Mã KH: {Draft?.Code} · SĐT: {Draft?.Phone}";
     public string HistoryTitle => SelectedCustomer == null ? "Lịch sử mua hàng" : $"Lịch sử mua hàng · {SelectedCustomer.Name}";
     public string InvoiceSummary => $"{Invoices.Count} hóa đơn";
     public string SpendingSummary => $"Tổng chi tiêu: {SelectedCustomer?.TotalSpentText ?? CustomerInvoiceItem.Money(0)}";
@@ -76,7 +75,8 @@ public partial class CustomerManagementViewModel : ObservableObject
     {
         Draft = value?.Copy();
         Invoices.Clear();
-        foreach (var invoice in value?.Invoices ?? new()) Invoices.Add(invoice);
+        foreach (var invoice in value?.Invoices ?? new())
+            Invoices.Add(invoice);
         SelectedInvoice = null;
         Error = "";
         NotifyState();
@@ -84,7 +84,8 @@ public partial class CustomerManagementViewModel : ObservableObject
 
     partial void OnDraftChanged(CustomerItem? oldValue, CustomerItem? newValue)
     {
-        if (oldValue != null) oldValue.ErrorsChanged -= DraftErrorsChanged;
+        if (oldValue != null)
+            oldValue.ErrorsChanged -= DraftErrorsChanged;
         if (newValue != null)
         {
             newValue.ErrorsChanged += DraftErrorsChanged;
@@ -92,21 +93,30 @@ public partial class CustomerManagementViewModel : ObservableObject
         }
         NotifyState();
     }
+
     private void DraftErrorsChanged(object? sender, System.ComponentModel.DataErrorsChangedEventArgs e) => NotifyState();
+
     partial void OnAddDraftChanged(CustomerItem? oldValue, CustomerItem newValue)
     {
-        if (oldValue != null) oldValue.ErrorsChanged -= DraftErrorsChanged;
+        if (oldValue != null)
+            oldValue.ErrorsChanged -= DraftErrorsChanged;
         newValue.ErrorsChanged += DraftErrorsChanged;
         newValue.Validate();
         NotifyState();
     }
+
     partial void OnIsAddOpenChanged(bool value) => NotifyState();
     partial void OnIsEditingChanged(bool value) => NotifyState();
     partial void OnIsBusyChanged(bool value) => NotifyState();
     partial void OnIsDialogOpenChanged(bool value) => NotifyState();
     partial void OnIsInvoiceOpenChanged(bool value) => NotifyState();
     partial void OnSelectedInvoiceChanged(CustomerInvoiceItem? value) => NotifyState();
-    partial void OnSearchTextChanged(string value) { page = 1; Filter(); }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        page = 1;
+        Filter();
+    }
 
     private void NotifyState()
     {
@@ -115,10 +125,11 @@ public partial class CustomerManagementViewModel : ObservableObject
             nameof(IsIdle), nameof(IsPageEnabled), nameof(CanBrowse), nameof(HasDraft), nameof(HasCustomer), nameof(IsFormReadOnly),
             nameof(CanEditNew), nameof(CanSaveNew), nameof(AddStatus),
             nameof(CanEdit), nameof(CanSave), nameof(CanPrevious), nameof(CanNext), nameof(CanViewInvoice),
-            nameof(FormTitle), nameof(FormSubtitle), nameof(SelectionSummary), nameof(HistoryTitle),
+            nameof(SelectionSummary), nameof(HistoryTitle),
             nameof(InvoiceSummary), nameof(SpendingSummary), nameof(HistoryNotice), nameof(HasConfirmAction),
             nameof(Summary), nameof(PageText), nameof(PaginationSummary)
-        }) OnPropertyChanged(property);
+        })
+            OnPropertyChanged(property);
     }
 
     // Tìm không phân biệt dấu tiếng Việt; số điện thoại bỏ ký tự định dạng.
@@ -129,29 +140,82 @@ public partial class CustomerManagementViewModel : ObservableObject
     private void Filter(int? selectId = null)
     {
         var key = SearchKey(SearchText.Trim());
-        var rows = all.Where(x => key.Length == 0 || SearchKey(x.Name).Contains(key)
-            || SearchKey(x.Code).Contains(key) || SearchKey(x.Phone).Contains(key)).ToList();
+
+        var rows = all
+            .Where(customer =>
+                string.IsNullOrEmpty(key) ||
+                SearchKey(customer.Name).Contains(key) ||
+                SearchKey(customer.Code).Contains(key) ||
+                SearchKey(customer.Phone).Contains(key))
+            .ToList();
+
         filteredCount = rows.Count;
-        if (selectId.HasValue) page = Math.Max(0, rows.FindIndex(x => x.Id == selectId)) / PageSize + 1;
-        page = Math.Clamp(page, 1, Math.Max(1, (filteredCount + PageSize - 1) / PageSize));
-        var selectedId = selectId ?? SelectedCustomer?.Id;
+
+        var idToSelect = selectId ?? SelectedCustomer?.Id;
+
+        if (selectId.HasValue)
+        {
+            var index = rows.FindIndex(customer => customer.Id == selectId.Value);
+            if (index >= 0)
+                page = index / PageSize + 1;
+        }
+
+        var totalPages = Math.Max(1, (filteredCount + PageSize - 1) / PageSize);
+        page = Math.Clamp(page, 1, totalPages);
+
         Customers.Clear();
-        foreach (var customer in rows.Skip((page - 1) * PageSize).Take(PageSize)) Customers.Add(customer);
-        SelectedCustomer = Customers.FirstOrDefault(x => x.Id == selectedId);
+
+        var startIndex = (page - 1) * PageSize;
+        foreach (var customer in rows.Skip(startIndex).Take(PageSize))
+            Customers.Add(customer);
+
+        SelectedCustomer = Customers.FirstOrDefault(customer => customer.Id == idToSelect);
+
         NotifyState();
     }
 
-    [RelayCommand] private void Previous() { if (CanPrevious) { page--; Filter(); } }
-    [RelayCommand] private void Next() { if (CanNext) { page++; Filter(); } }
-    [RelayCommand] private Task Reload() => LoadAsync();
+    [RelayCommand]
+    private void Previous()
+    {
+        if (CanPrevious)
+        {
+            page--;
+            Filter();
+        }
+    }
+
+    [RelayCommand]
+    private void Next()
+    {
+        if (CanNext)
+        {
+            page++;
+            Filter();
+        }
+    }
+
+    [RelayCommand]
+    private Task Reload() => LoadAsync();
+
     public async Task LoadAsync()
     {
-        if (!CanBrowse) return;
+        if (!CanBrowse)
+            return;
         IsBusy = true;
-        try { await ReloadDataAsync(); }
-        catch (Exception ex) { Report(ex); }
-        finally { IsBusy = false; }
+        try
+        {
+            await ReloadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            Report(ex);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
+
     private async Task ReloadDataAsync(int? id = null)
     {
         all = await repository.LoadAsync();
@@ -163,125 +227,195 @@ public partial class CustomerManagementViewModel : ObservableObject
     [RelayCommand]
     private void Add()
     {
-        if (!CanBrowse) return;
+        if (!CanBrowse)
+            return;
         AddDraft = new CustomerItem();
         IsAddOpen = true;
     }
+
     [RelayCommand]
     private void CancelAdd()
     {
-        if (!CanEditNew) return;
+        if (!CanEditNew)
+            return;
         IsAddOpen = false;
         AddDraft = new CustomerItem();
     }
+
     [RelayCommand]
     private async Task SaveNewAsync()
     {
-        if (!CanEditNew) return;
+        if (!CanEditNew)
+            return;
         AddDraft.Validate();
-        if (AddDraft.HasErrors || CustomerValidation.Validate(AddDraft) != null) return;
+        if (AddDraft.HasErrors || CustomerValidation.Validate(AddDraft) != null)
+            return;
         var snapshot = AddDraft.Copy();
         await PersistAsync(async () => await repository.SaveAsync(snapshot), "Đã thêm khách hàng.");
     }
+
+    public IRelayCommand CloseDetailsCommand => CancelCommand;
+
+    [RelayCommand]
+    private void ViewDetails()
+    {
+        if (CanEdit)
+            IsDetailOpen = true;
+    }
+
     [RelayCommand]
     private void Edit()
     {
-        if (!CanEdit) return;
+        if (!CanEdit)
+            return;
         Draft = SelectedCustomer!.Copy();
+        IsDetailOpen = true;
         IsEditing = true;
         Error = "";
     }
+
     [RelayCommand]
     private void Cancel()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+            return;
+        IsDetailOpen = false;
         IsEditing = false;
         Draft = SelectedCustomer?.Copy();
         Error = "";
     }
-    [RelayCommand]
-    private void CloseDetails()
-    {
-        if (!CanBrowse) return;
-        SelectedCustomer = null;
-    }
+
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (!IsEditing || IsBusy || Draft == null) return;
+        if (!IsEditing || IsBusy || Draft == null)
+            return;
         Draft.Validate();
         Error = CustomerValidation.Validate(Draft) ?? "";
-        if (Draft.HasErrors || Error.Length > 0) return;
+        if (Draft.HasErrors || Error.Length > 0)
+            return;
         var snapshot = Draft.Copy();
         await PersistAsync(async () => await repository.SaveAsync(snapshot), "Đã lưu thông tin khách hàng.");
     }
 
     private async Task PersistAsync(Func<Task<int?>> write, string message)
     {
-        if (IsBusy) return;
+        if (IsBusy)
+            return;
         IsBusy = true;
         try
         {
             var id = await write();
             IsAddOpen = false;
+            var keepFilters = IsDetailOpen;
+            IsDetailOpen = false;
             IsEditing = false;
-            SearchText = "";
+            if (!keepFilters)
+            {
+                SearchText = "";
+            }
             Error = "";
-            try { await ReloadDataAsync(id); Notice = message; }
+            try
+            {
+                await ReloadDataAsync(id);
+                Notice = message;
+            }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                all.Clear(); Customers.Clear(); SelectedCustomer = null; Draft = null;
+                all.Clear();
+                Customers.Clear();
+                SelectedCustomer = null;
+                Draft = null;
                 filteredCount = 0;
                 ConnectionSummary = "Đã ghi dữ liệu, chưa tải lại được";
                 ShowDialog("Đã ghi dữ liệu", "Thao tác đã được lưu. Bấm Tải lại để cập nhật danh sách; không cần lưu lần nữa.");
             }
         }
-        catch (Exception ex) { Report(ex); }
-        finally { IsBusy = false; NotifyState(); }
+        catch (Exception ex)
+        {
+            Report(ex);
+        }
+        finally
+        {
+            IsBusy = false;
+            NotifyState();
+        }
     }
 
     [RelayCommand]
     private void Delete()
     {
-        if (!CanEdit) return;
+        if (!CanEdit)
+            return;
         var item = SelectedCustomer!;
         if (item.Invoices.Count > 0)
         {
-            ShowDialog("Không thể xóa khách hàng", $"{item.Code} còn {item.Invoices.Count} hóa đơn liên kết nên không thể xóa. Giữ lịch sử để dữ liệu mua hàng và hóa đơn không bị mất.", $"{item.Code} · {item.Name}");
+            ShowDialog(
+                "Không thể xóa khách hàng",
+                $"{item.Code} còn {item.Invoices.Count} hóa đơn liên kết nên không thể xóa. Giữ lịch sử để dữ liệu mua hàng và hóa đơn không bị mất.",
+                $"{item.Code} · {item.Name}");
             return;
         }
-        ShowDialog("Xác nhận xóa khách hàng", $"Xóa {item.Code} · {item.Name}? Chỉ xóa khi khách hàng không còn hóa đơn liên kết. Không xóa kèm dữ liệu giao dịch. Hành động này không thể hoàn tác.",
+        ShowDialog(
+            "Xác nhận xóa khách hàng",
+            $"Xóa {item.Code} · {item.Name}? Chỉ xóa khi khách hàng không còn hóa đơn liên kết. Không xóa kèm dữ liệu giao dịch. Hành động này không thể hoàn tác.",
             "Chỉ áp dụng cho hồ sơ đủ điều kiện xóa", "Xóa", async () => await PersistAsync(async () =>
             {
                 await repository.DeleteAsync(item.Id, item.OriginalState);
                 return null;
             }, "Đã xóa khách hàng."));
     }
+
     [RelayCommand]
     private void OpenInvoice()
     {
-        if (!CanViewInvoice) return;
+        if (!CanViewInvoice)
+            return;
         ViewedInvoice = SelectedInvoice;
         IsInvoiceOpen = true;
     }
-    [RelayCommand] private void CloseInvoice() { if (!IsBusy) IsInvoiceOpen = false; }
-    [RelayCommand] private void CloseDialog() { if (!IsBusy) { IsDialogOpen = false; confirmAction = null; } }
+
+    [RelayCommand]
+    private void CloseInvoice()
+    {
+        if (!IsBusy)
+            IsInvoiceOpen = false;
+    }
+
+    [RelayCommand]
+    private void CloseDialog()
+    {
+        if (!IsBusy)
+        {
+            IsDialogOpen = false;
+            confirmAction = null;
+        }
+    }
+
     [RelayCommand]
     private async Task ConfirmAsync()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+            return;
         var action = confirmAction;
         IsDialogOpen = false;
         confirmAction = null;
-        if (action != null) await action();
+        if (action != null)
+            await action();
     }
+
     private void ShowDialog(string title, string message, string detail = "", string confirm = "Đóng", Func<Task>? action = null)
     {
-        DialogTitle = title; DialogMessage = message; DialogDetail = detail;
-        ConfirmText = confirm; confirmAction = action; IsDestructive = action != null;
+        DialogTitle = title;
+        DialogMessage = message;
+        DialogDetail = detail;
+        ConfirmText = confirm;
+        confirmAction = action;
+        IsDestructive = action != null;
         IsDialogOpen = true;
     }
+
     private void Report(Exception ex)
     {
         System.Diagnostics.Debug.WriteLine(ex);

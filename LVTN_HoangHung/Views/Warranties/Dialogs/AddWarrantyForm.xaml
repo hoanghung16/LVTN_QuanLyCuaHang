@@ -1,4 +1,9 @@
-<UserControl x:Class="LVTN_HoangHung.Views.Warranties.Dialogs.AddWarrantyForm" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:LVTN_HoangHung.Views.Warranties" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors">
+﻿<UserControl
+    x:Class="LVTN_HoangHung.Views.Warranties.Dialogs.AddWarrantyForm"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:LVTN_HoangHung.Views.Warranties"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -6,8 +11,14 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+
     <Grid Background="#990F1D2F" KeyboardNavigation.TabNavigation="Cycle">
-        <Border Background="White" CornerRadius="10" MaxWidth="780" Margin="24" Padding="26">
+        <Border
+            Background="White"
+            CornerRadius="10"
+            MaxWidth="780"
+            Margin="24"
+            Padding="26">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -15,10 +26,22 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,20">
-                    <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource AppIconButton}" Command="{Binding CancelEditCommand}" IsEnabled="{Binding CanSave}"  Padding="0" />
-                    <TextBlock Text="Tiếp nhận bảo hành" Style="{StaticResource WarrantyHeading}" VerticalAlignment="Center" />
+                    <Button
+                        DockPanel.Dock="Right"
+                        Content="✕"
+                        Style="{StaticResource AppIconButton}"
+                        Command="{Binding CancelEditCommand}"
+                        IsEnabled="{Binding CanSave}"
+                        Padding="0" />
+                    <TextBlock
+                        Text="Tiếp nhận bảo hành"
+                        Style="{StaticResource WarrantyHeading}"
+                        VerticalAlignment="Center" />
                 </DockPanel>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+                <ScrollViewer
+                    Grid.Row="1"
+                    VerticalScrollBarVisibility="Auto"
+                    behaviors:MouseWheelScrollBehavior.IsEnabled="True">
                     <StackPanel>
                         <local:WarrantyEditor x:Name="Editor" />
                         <TextBlock Text="Lịch sử phiếu của thiết bị" FontWeight="SemiBold" Margin="0,24,0,12" />
@@ -28,22 +51,40 @@
                                 <DataGridTextColumn Header="Ngày nhận" Binding="{Binding ReceivedText}" Width="110" />
                                 <DataGridTextColumn Header="Ngày trả" Binding="{Binding ReturnedText}" Width="120" />
                                 <DataGridTemplateColumn Header="Trạng thái" Width="110">
-                <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                    <Border Style="{StaticResource UnifiedStatusBadge}">
-                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource UnifiedStatusText}" />
-                    </Border>
-                </DataTemplate></DataGridTemplateColumn.CellTemplate>
-            </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource UnifiedStatusBadge}">
+                                                <TextBlock
+                                                    Text="{Binding StatusText}"
+                                                    Style="{StaticResource UnifiedStatusText}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
                 </ScrollViewer>
                 <DockPanel Grid.Row="2" Margin="0,16,0,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Command="{Binding CancelEditCommand}" IsEnabled="{Binding CanSave}" />
-                        <Button Content="Tiếp nhận" Style="{StaticResource PrimaryButton}" Click="Save_Click" IsEnabled="{Binding CanSave}" Margin="8,0,0,0" />
+                        <Button
+                            Content="Hủy"
+                            Style="{StaticResource ToolbarButton}"
+                            Command="{Binding CancelEditCommand}"
+                            IsEnabled="{Binding CanSave}" />
+                        <Button
+                            Content="Tiếp nhận"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="Save_Click"
+                            IsEnabled="{Binding CanSave}"
+                            Margin="8,0,0,0" />
                     </StackPanel>
-                    <TextBlock Text="{Binding Notice}" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+                    <TextBlock
+                        Text="{Binding Notice}"
+                        Foreground="{StaticResource DangerBrush}"
+                        VerticalAlignment="Center"
+                        TextWrapping="Wrap"
+                        Margin="0,0,12,0" />
                 </DockPanel>
             </Grid>
         </Border>

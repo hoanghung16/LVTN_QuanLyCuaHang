@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Data.Repositories;
 using LVTN_HoangHung.Items;
@@ -27,6 +27,7 @@ public partial class ReportViewModel : ObservableObject
     [ObservableProperty] private List<ReportOption> products = new();
     public static string[] Kinds { get; } = { "Doanh thu", "Bán hàng", "Nhập hàng", "Tồn kho", "Bảo hành" };
     public static string[] Periods { get; } = { "Hôm nay", "7 ngày gần nhất", "30 ngày gần nhất", "Tháng này", "Tháng trước", "Tùy chọn" };
+
     public ReportViewModel() : this(new ReportRepository()) { }
     public ReportViewModel(IReportRepository repository)
     {
@@ -34,15 +35,20 @@ public partial class ReportViewModel : ObservableObject
         brands = new() { new(0, "Tất cả thương hiệu") };
         categories = new() { new(0, "Tất cả danh mục") };
         products = new() { new(0, "Tất cả sản phẩm") };
-        brand = brands[0]; category = categories[0]; product = products[0];
+        brand = brands[0];
+        category = categories[0];
+        product = products[0];
     }
+
     public bool IsIdle => !IsBusy;
     public bool CanOutput => Data != null && !IsBusy && Error.Length == 0 && MatchesApplied;
     private ReportFilter? CurrentFilter => From is { } f && To is { } t ? new(f.Date, t.Date, Brand?.Id ?? 0, Category?.Id ?? 0, Product?.Id ?? 0,
         string.Join(" • ", new[] { Brand?.Name ?? "Tất cả thương hiệu", Category?.Name ?? "Tất cả danh mục", Product?.Name ?? "Tất cả sản phẩm" })) : null;
     public bool MatchesApplied => CurrentFilter == Data?.Filter;
     public string UpdateText => IsBusy ? "Đang tải báo cáo…" : Data == null ? "Chưa tải dữ liệu" : $"Dữ liệu: {Data.Filter.Period} • Cập nhật {Data.Updated:HH:mm:ss dd/MM/yyyy}";
-    public string FilterNotice => Data != null && !MatchesApplied ? "Bộ lọc đã thay đổi. Bấm Xem báo cáo để áp dụng." : "Doanh thu: hóa đơn đã xác nhận và thanh toán. Nhập hàng: phiếu đã xác nhận. Tồn kho: hiện tại. Bảo hành: theo ngày tiếp nhận, trạng thái hiện tại.";
+    public string FilterNotice => Data != null && !MatchesApplied
+        ? "Bộ lọc đã thay đổi. Bấm Xem báo cáo để áp dụng."
+        : "Doanh thu: hóa đơn đã xác nhận và thanh toán. Nhập hàng: phiếu đã xác nhận. Tồn kho: hiện tại. Bảo hành: theo ngày tiếp nhận, trạng thái hiện tại.";
     public DataView? Detail => Data?.Table(Kind).DefaultView;
     public DataView? StockDetail => Data?.Table("Tồn kho").DefaultView;
     public List<ReportBar> Chart => Data?.Bars ?? new();
@@ -50,7 +56,9 @@ public partial class ReportViewModel : ObservableObject
     public string ChartTitle => Data != null && (Data.Filter.To - Data.Filter.From).Days > 30 ? "Doanh thu theo tháng" : "Doanh thu theo ngày";
     public string DetailTitle => $"Chi tiết {Kind.ToLower()}";
     public string EmptyText => Data == null ? "Chưa có dữ liệu báo cáo." : Kind == "Doanh thu" && Data.Sales.Count == 0 || Detail?.Count == 0 ? "Không có giao dịch phù hợp trong kỳ." : "";
-    public string StockCaption => Data == null ? "Tồn hiện tại" : $"{Data.Stock.Count:N0} biến thể • Tồn hiện tại lúc {Data.Updated:HH:mm dd/MM/yyyy} • Không phải tồn cuối kỳ";
+    public string StockCaption => Data == null
+        ? "Tồn hiện tại"
+        : $"{Data.Stock.Count:N0} biến thể • Tồn hiện tại lúc {Data.Updated:HH:mm dd/MM/yyyy} • Không phải tồn cuối kỳ";
     public string StockTotal => Data == null ? "—" : $"Tổng theo bộ lọc: {Data.CurrentStock:N0} sản phẩm";
     public string WarrantyText => Data?.WarrantySummary ?? "Chưa tải dữ liệu";
     public string TotalText => Data == null ? "" : Kind switch
@@ -60,74 +68,159 @@ public partial class ReportViewModel : ObservableObject
         "Bảo hành" => $"Tổng {Data.Warranties.Count:N0} phiếu • {WarrantyText}",
         _ => $"Tổng: {Data.InvoiceCount:N0} hóa đơn • {Data.Sold:N0} sản phẩm • Tiền hàng {ReportSnapshot.Money(Data.Gross)} • Giảm {ReportSnapshot.Money(Data.Discount)} • Thuần {ReportSnapshot.Money(Data.Net)}"
     };
+
     public string GrossText => Data == null ? "—" : ReportSnapshot.Money(Data.Gross);
     public string DiscountText => Data == null ? "—" : ReportSnapshot.Money(Data.Discount);
     public string NetText => Data == null ? "—" : ReportSnapshot.Money(Data.Net);
     public string CountText => Data == null ? "—" : $"{Data.InvoiceCount:N0} HĐ · {Data.Sold:N0} SP";
+
     partial void OnPeriodChanged(string value)
     {
         var today = DateTime.Today;
         switch (value)
         {
-            case "Hôm nay": From = To = today; break;
-            case "7 ngày gần nhất": From = today.AddDays(-6); To = today; break;
-            case "30 ngày gần nhất": From = today.AddDays(-29); To = today; break;
-            case "Tháng này": From = new DateTime(today.Year, today.Month, 1); To = today; break;
-            case "Tháng trước": To = new DateTime(today.Year, today.Month, 1).AddDays(-1); From = new DateTime(To.Value.Year, To.Value.Month, 1); break;
+            case "Hôm nay":
+                From = To = today;
+                break;
+            case "7 ngày gần nhất":
+                From = today.AddDays(-6);
+                To = today;
+                break;
+            case "30 ngày gần nhất":
+                From = today.AddDays(-29);
+                To = today;
+                break;
+            case "Tháng này":
+                From = new DateTime(today.Year, today.Month, 1);
+                To = today;
+                break;
+            case "Tháng trước":
+                To = new DateTime(today.Year, today.Month, 1).AddDays(-1);
+                From = new DateTime(To.Value.Year, To.Value.Month, 1);
+                break;
         }
         // Date change handlers mark custom input; restore the selected preset afterwards.
-        period = value; OnPropertyChanged(nameof(Period)); Notify();
+        period = value;
+        OnPropertyChanged(nameof(Period));
+        Notify();
     }
-    partial void OnFromChanged(DateTime? value) { period = "Tùy chọn"; OnPropertyChanged(nameof(Period)); Notify(); }
-    partial void OnToChanged(DateTime? value) { period = "Tùy chọn"; OnPropertyChanged(nameof(Period)); Notify(); }
-    partial void OnBrandChanged(ReportOption? value) { FilterProducts(); Notify(); }
-    partial void OnCategoryChanged(ReportOption? value) { FilterProducts(); Notify(); }
+
+    partial void OnFromChanged(DateTime? value)
+    {
+        period = "Tùy chọn";
+        OnPropertyChanged(nameof(Period));
+        Notify();
+    }
+
+    partial void OnToChanged(DateTime? value)
+    {
+        period = "Tùy chọn";
+        OnPropertyChanged(nameof(Period));
+        Notify();
+    }
+
+    partial void OnBrandChanged(ReportOption? value)
+    {
+        FilterProducts();
+        Notify();
+    }
+
+    partial void OnCategoryChanged(ReportOption? value)
+    {
+        FilterProducts();
+        Notify();
+    }
+
     partial void OnProductChanged(ReportOption? value) => Notify();
     partial void OnKindChanged(string value) => Notify();
     partial void OnIsBusyChanged(bool value) => Notify();
     partial void OnErrorChanged(string value) => Notify();
+
     private void FilterProducts()
     {
         var previous = Product?.Id;
         Products = new[] { new ReportOption(0, "Tất cả sản phẩm") }.Concat(catalog?.Products.Where(p => (Brand?.Id is null or 0 || p.BrandId == Brand.Id) && (Category?.Id is null or 0 || p.CategoryId == Category.Id)) ?? Enumerable.Empty<ReportOption>()).ToList();
         Product = Products.FirstOrDefault(x => x.Id == previous) ?? Products[0];
     }
-    [RelayCommand] public void Reset()
+
+    [RelayCommand]
+    public void Reset()
     {
-        Brand = Brands.FirstOrDefault(); Category = Categories.FirstOrDefault(); FilterProducts(); Product = Products[0];
-        Period = "Tùy chọn"; Period = "7 ngày gần nhất"; Error = ""; Notify();
+        Brand = Brands.FirstOrDefault();
+        Category = Categories.FirstOrDefault();
+        FilterProducts();
+        Product = Products[0];
+        Period = "Tùy chọn";
+        Period = "7 ngày gần nhất";
+        Error = "";
+        Notify();
     }
-    [RelayCommand] public async Task LoadAsync()
+
+    [RelayCommand]
+    public async Task LoadAsync()
     {
         CancelLoading();
         var request = version;
-        using var source = new CancellationTokenSource(); pending = source;
-        IsBusy = true; Error = "";
+        using var source = new CancellationTokenSource();
+        pending = source;
+        IsBusy = true;
+        Error = "";
         try
         {
-            if (CurrentFilter is not { } filter) throw new ArgumentException("Chọn đủ ngày bắt đầu và kết thúc.");
+            if (CurrentFilter is not { } filter)
+                throw new ArgumentException("Chọn đủ ngày bắt đầu và kết thúc.");
             filter.Validate();
             if (catalog == null)
             {
                 var loadedCatalog = await repository.LoadCatalogAsync(source.Token);
-                if (request != version) return;
+                if (request != version)
+                    return;
                 catalog = loadedCatalog;
                 Brands = new[] { new ReportOption(0, "Tất cả thương hiệu") }.Concat(catalog.Brands).ToList();
                 Categories = new[] { new ReportOption(0, "Tất cả danh mục") }.Concat(catalog.Categories).ToList();
-                Brand = Brands[0]; Category = Categories[0]; FilterProducts();
+                Brand = Brands[0];
+                Category = Categories[0];
+                FilterProducts();
                 filter = CurrentFilter!;
             }
             var result = await repository.LoadAsync(filter, source.Token);
-            if (request == version && !source.IsCancellationRequested) { Data = result; Notify(); }
+            if (request == version && !source.IsCancellationRequested)
+            {
+                Data = result;
+                Notify();
+            }
         }
         catch (OperationCanceledException) { }
-        catch (ArgumentException ex) { if (request == version) Error = ex.Message; }
-        catch (Exception) { if (request == version) Error = "Không tải được báo cáo. Kiểm tra kết nối CSDL rồi thử lại. Dữ liệu cũ (nếu có) chưa được cập nhật."; }
+        catch (ArgumentException ex)
+        {
+            if (request == version)
+                Error = ex.Message;
+        }
+        catch (Exception)
+        {
+            if (request == version)
+                Error = "Không tải được báo cáo. Kiểm tra kết nối CSDL rồi thử lại. Dữ liệu cũ (nếu có) chưa được cập nhật.";
+        }
         finally { if (request == version) { pending = null; IsBusy = false; Notify(); } }
     }
-    public void CancelLoading() { ++version; pending?.Cancel(); pending = null; IsBusy = false; }
+
+    public void CancelLoading()
+    {
+        ++version;
+        pending?.Cancel();
+        pending = null;
+        IsBusy = false;
+    }
+
     private void Notify()
     {
-        foreach (var name in new[] { nameof(IsIdle), nameof(CanOutput), nameof(UpdateText), nameof(FilterNotice), nameof(Detail), nameof(StockDetail), nameof(Chart), nameof(BrandRevenue), nameof(ChartTitle), nameof(DetailTitle), nameof(EmptyText), nameof(StockCaption), nameof(StockTotal), nameof(WarrantyText), nameof(TotalText), nameof(GrossText), nameof(DiscountText), nameof(NetText), nameof(CountText) }) OnPropertyChanged(name);
+        foreach (var name in new[]
+        {
+            nameof(IsIdle), nameof(CanOutput), nameof(UpdateText), nameof(FilterNotice), nameof(Detail),
+            nameof(StockDetail), nameof(Chart), nameof(BrandRevenue), nameof(ChartTitle), nameof(DetailTitle),
+            nameof(EmptyText), nameof(StockCaption), nameof(StockTotal), nameof(WarrantyText),
+            nameof(TotalText), nameof(GrossText), nameof(DiscountText), nameof(NetText), nameof(CountText)
+        })
+            OnPropertyChanged(name);
     }
 }

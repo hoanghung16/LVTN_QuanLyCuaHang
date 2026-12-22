@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.Views.Purchases.Dialogs.CancelPurchaseDialog"
@@ -6,8 +6,7 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary
-                    Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -18,9 +17,7 @@
             Margin="0,0,0,18"
             confirmation:ConfirmationText.Message="Chuyển phiếu sang Đã hủy. Giữ dữ liệu phiếu và chi tiết liên quan. Các thay đổi chưa lưu sẽ được bỏ. Lý do hủy được lưu trong ghi chú của phiếu."
             confirmation:ConfirmationText.Emphasis="Đã hủy" />
-        <TextBlock
-            Text="Ghi chú lý do hủy (tùy chọn)"
-            Style="{StaticResource Label}" />
+        <TextBlock Text="Ghi chú lý do hủy (tùy chọn)" Style="{StaticResource Label}" />
         <TextBox
             Text="{Binding CancelReason, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
             Style="{StaticResource PurchaseField}"

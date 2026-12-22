@@ -11,6 +11,7 @@ namespace LVTN_HoangHung.Views.Purchases;
 public partial class PurchaseManagementView : UserControl
 {
     private bool loaded;
+
     public PurchaseManagementView() : this(new PurchaseManagementViewModel()) { }
     public PurchaseManagementView(PurchaseManagementViewModel vm, bool loadOnOpen = true)
     {
@@ -49,6 +50,7 @@ public partial class PurchaseManagementView : UserControl
             }
         };
     }
+
     private void ReceiptDate_Error(object? sender, DatePickerDateValidationErrorEventArgs e)
     {
         e.ThrowException = false;

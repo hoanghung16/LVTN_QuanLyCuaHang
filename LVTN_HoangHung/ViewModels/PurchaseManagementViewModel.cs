@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Data.Repositories;
@@ -94,7 +94,9 @@ public partial class PurchaseManagementViewModel : FormModel
     public bool CanBrowse => IsIdle && !HasDialog;
     public bool IsHistoryVisible => !IsEditorOpen;
     public string PageTitle => IsEditorOpen ? (saved.Id == 0 ? "Thêm phiếu nhập" : "Chi tiết phiếu nhập") : "Lịch sử nhập hàng";
-    public string PageDescription => IsEditorOpen ? "Ghi nhận nhà cung cấp, số lượng và đơn giá nhập hàng hóa." : "Tra cứu phiếu nhập đã lưu hoặc thêm một phiếu nhập mới.";
+    public string PageDescription => IsEditorOpen
+        ? "Ghi nhận nhà cung cấp, số lượng và đơn giá nhập hàng hóa."
+        : "Tra cứu phiếu nhập đã lưu hoặc thêm một phiếu nhập mới.";
     public bool CanEdit => IsEditorOpen && saved.Status == "NHAP" && !IsBusy;
     public bool CanSaveSupplier => IsIdle && !SupplierDraft.HasErrors;
     public bool CanSaveReceipt => CanEdit && SelectedSupplier != null && ReceiptDate.HasValue && ReceiptDate.Value.Date <= DateTime.Today
@@ -136,6 +138,7 @@ public partial class PurchaseManagementViewModel : FormModel
     public string DialogTitle => Dialog switch { "picker" => "Chọn sản phẩm / biến thể", "confirm" => "Xác nhận nhập", "cancel" => "Xác nhận hủy phiếu nhập", "supplier" => "Nhà cung cấp", "payment" => "Cập nhật trạng thái thanh toán", "preview" => "Chi tiết phiếu nhập", _ => "Bỏ thay đổi chưa lưu?" };
     public bool HasChanges => IsEditorOpen && (Snapshot().Fingerprint != cleanFingerprint ||
         Lines.Any(line => pendingLineInputs.TryGetValue(line.VariantId, out var input) && input != InputFor(line)));
+
     public PurchaseManagementViewModel()
     {
         LinesView = CollectionViewSource.GetDefaultView(Lines);
@@ -154,12 +157,15 @@ public partial class PurchaseManagementViewModel : FormModel
         Variants.CollectionChanged += (_, e) =>
         {
             if (e.OldItems != null)
-                foreach (PurchaseVariantItem item in e.OldItems) item.PropertyChanged -= VariantSelectionChanged;
+                foreach (PurchaseVariantItem item in e.OldItems)
+                    item.PropertyChanged -= VariantSelectionChanged;
             if (e.NewItems != null)
-                foreach (PurchaseVariantItem item in e.NewItems) item.PropertyChanged += VariantSelectionChanged;
+                foreach (PurchaseVariantItem item in e.NewItems)
+                    item.PropertyChanged += VariantSelectionChanged;
             NotifyVariantSelection();
         };
     }
+
     private static bool Match(string value, string search) => value.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase);
     partial void OnLineSearchChanged(string value) => LinesView.Refresh();
     partial void OnVariantSearchChanged(string value) => VariantsView.Refresh();
@@ -168,6 +174,7 @@ public partial class PurchaseManagementViewModel : FormModel
     partial void OnHistoryPaymentFilterChanged(string value) => RefreshHistory();
     partial void OnFromDateChanged(DateTime? value) => RefreshHistory();
     partial void OnToDateChanged(DateTime? value) => RefreshHistory();
+
     private void RefreshHistory()
     {
         HistoryView.Refresh();
@@ -178,6 +185,7 @@ public partial class PurchaseManagementViewModel : FormModel
         else if (Feedback == "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.")
             Feedback = "";
     }
+
     partial void OnSelectedLineChanged(PurchaseLineItem? value)
     {
         var input = value != null && pendingLineInputs.TryGetValue(value.VariantId, out var pending)
@@ -192,14 +200,17 @@ public partial class PurchaseManagementViewModel : FormModel
         {
             loadingLineInput = false;
         }
-        if (PendingLineError() is { } error) Feedback = error;
+        if (PendingLineError() is { } error)
+            Feedback = error;
         NotifyTotals();
     }
+
     partial void OnQuantityInputChanged(string value)
     {
         ValidateProperty(PriceInput, nameof(PriceInput));
         RememberLineInput();
     }
+
     partial void OnPriceInputChanged(string value) => RememberLineInput();
 
     private static LineInput InputFor(PurchaseLineItem line) => new(
@@ -207,7 +218,8 @@ public partial class PurchaseManagementViewModel : FormModel
 
     private void RememberLineInput()
     {
-        if (loadingLineInput || SelectedLine == null) return;
+        if (loadingLineInput || SelectedLine == null)
+            return;
         pendingLineInputs[SelectedLine.VariantId] = new LineInput(QuantityInput, PriceInput);
         NotifyTotals();
         OnPropertyChanged(nameof(HasChanges));
@@ -217,7 +229,8 @@ public partial class PurchaseManagementViewModel : FormModel
     {
         quantity = 0;
         price = 0;
-        if (PurchaseFieldValidation.QuantityError(input.Quantity) is { } error) return error;
+        if (PurchaseFieldValidation.QuantityError(input.Quantity) is { } error)
+            return error;
         PurchaseFieldValidation.TryQuantity(input.Quantity, out quantity);
         if (!PurchaseFieldValidation.TryPrice(input.Price, out price))
             return "Đơn giá không hợp lệ. Ví dụ: 22.000.000 hoặc 22000000,50.";
@@ -231,28 +244,40 @@ public partial class PurchaseManagementViewModel : FormModel
                 return $"Dòng BT{line.VariantId:D3}: {error}";
         return null;
     }
+
     partial void OnSupplierDraftChanged(SupplierItem? oldValue, SupplierItem newValue)
     {
-        if (oldValue != null) oldValue.ErrorsChanged -= SupplierErrorsChanged;
+        if (oldValue != null)
+            oldValue.ErrorsChanged -= SupplierErrorsChanged;
         newValue.ErrorsChanged += SupplierErrorsChanged;
         newValue.NameExists = name => Suppliers.Any(x => x.Id != newValue.Id && x.Name.Trim().Equals(name, StringComparison.OrdinalIgnoreCase));
         newValue.Validate();
         OnPropertyChanged(nameof(CanSaveSupplier));
     }
+
     private void SupplierErrorsChanged(object? sender, System.ComponentModel.DataErrorsChangedEventArgs e) => OnPropertyChanged(nameof(CanSaveSupplier));
     partial void OnManagedSupplierChanged(SupplierItem? value) => SupplierDraft = value?.Copy() ?? new();
+
     partial void OnDialogChanged(string value)
     {
-        foreach (var name in new[] { nameof(HasDialog), nameof(CanBrowse), nameof(IsPicker), nameof(IsConfirm), nameof(IsCancel), nameof(IsSupplier), nameof(IsDiscard), nameof(IsPayment), nameof(IsPreview), nameof(DialogWidth), nameof(DialogBodyMaxHeight), nameof(DialogCancelText), nameof(DialogTitle) })
+        foreach (var name in new[]
+        {
+            nameof(HasDialog), nameof(CanBrowse), nameof(IsPicker), nameof(IsConfirm), nameof(IsCancel),
+            nameof(IsSupplier), nameof(IsDiscard), nameof(IsPayment), nameof(IsPreview), nameof(DialogWidth),
+            nameof(DialogBodyMaxHeight), nameof(DialogCancelText), nameof(DialogTitle)
+        })
             OnPropertyChanged(name);
         DialogError = "";
     }
+
     partial void OnIsBusyChanged(bool value) => NotifyTotals();
+
     partial void OnIsEditorOpenChanged(bool value)
     {
         OnPropertyChanged(nameof(IsHistoryVisible));
         NotifyTotals();
     }
+
     private void NotifyTotals()
     {
         OnPropertyChanged(nameof(CanChangePayment));
@@ -260,9 +285,17 @@ public partial class PurchaseManagementViewModel : FormModel
         OnPropertyChanged(nameof(PaymentStatusText));
         OnPropertyChanged(nameof(PaymentActionText));
         OnPropertyChanged(nameof(CanAddSelected));
-        foreach (var name in new[] { nameof(IsIdle), nameof(CanBrowse), nameof(CanEdit), nameof(CanCancel), nameof(CanSaveSupplier), nameof(CanSaveReceipt), nameof(CanConfirmReceipt), nameof(CanUpdateLine), nameof(Code), nameof(StatusText), nameof(TotalQuantity), nameof(QuantityText), nameof(LinesSummary), nameof(TotalText), nameof(StockText), nameof(StockHint), nameof(PageTitle), nameof(PageDescription) })
+        foreach (var name in new[]
+        {
+            nameof(IsIdle), nameof(CanBrowse), nameof(CanEdit), nameof(CanCancel), nameof(CanSaveSupplier),
+            nameof(CanSaveReceipt), nameof(CanConfirmReceipt), nameof(CanUpdateLine), nameof(Code),
+            nameof(StatusText), nameof(TotalQuantity), nameof(QuantityText), nameof(LinesSummary),
+            nameof(TotalText), nameof(StockText), nameof(StockHint), nameof(PageTitle),
+            nameof(PageDescription)
+        })
             OnPropertyChanged(name);
     }
+
     private PurchaseReceiptItem Snapshot() => new()
     {
         Id = saved.Id,
@@ -274,6 +307,7 @@ public partial class PurchaseManagementViewModel : FormModel
         Status = saved.Status,
         Lines = Lines.ToList()
     };
+
     private void Apply(PurchaseReceiptItem item)
     {
         pendingLineInputs.Clear();
@@ -291,6 +325,7 @@ public partial class PurchaseManagementViewModel : FormModel
         cleanFingerprint = Snapshot().Fingerprint;
         NotifyTotals();
     }
+
     private async Task Guard(Func<Task> work)
     {
         if (IsBusy)
@@ -315,6 +350,7 @@ public partial class PurchaseManagementViewModel : FormModel
             IsBusy = false;
         }
     }
+
     public Task LoadAsync() => Guard(async () =>
     {
         await ReloadLookups();
@@ -322,6 +358,7 @@ public partial class PurchaseManagementViewModel : FormModel
         ConnectionText = "Đã kết nối cơ sở dữ liệu";
         UpdatedText = $"Dữ liệu cập nhật {DateTime.Now:HH:mm · dd/MM/yyyy}";
     });
+
     private async Task ReloadLookups()
     {
         var supplierId = SelectedSupplier?.Id;
@@ -335,6 +372,7 @@ public partial class PurchaseManagementViewModel : FormModel
         foreach (var variant in variants)
             Variants.Add(variant);
     }
+
     private async Task ReloadHistory()
     {
         var rows = await repository.LoadHistoryAsync();
@@ -342,6 +380,7 @@ public partial class PurchaseManagementViewModel : FormModel
         foreach (var row in rows)
             History.Add(row);
     }
+
     [RelayCommand]
     private void NewReceipt()
     {
@@ -356,6 +395,7 @@ public partial class PurchaseManagementViewModel : FormModel
         }
         BeginNewReceipt();
     }
+
     private int? pendingOpenId;
     private bool pendingHistory;
 
@@ -370,7 +410,8 @@ public partial class PurchaseManagementViewModel : FormModel
     [RelayCommand]
     private void ClearReceipt()
     {
-        if (!CanEdit || HasDialog) return;
+        if (!CanEdit || HasDialog)
+            return;
         // Bỏ bản nhập ở màn hình; không gửi lệnh xóa/hủy đến Repository.
         pendingOpenId = null;
         pendingHistory = false;
@@ -386,7 +427,8 @@ public partial class PurchaseManagementViewModel : FormModel
     [RelayCommand]
     private void ShowHistory()
     {
-        if (IsBusy || !IsEditorOpen) return;
+        if (IsBusy || !IsEditorOpen)
+            return;
         if (HasChanges)
         {
             pendingOpenId = null;
@@ -403,6 +445,7 @@ public partial class PurchaseManagementViewModel : FormModel
         IsEditorOpen = false;
         Feedback = "";
     }
+
     [RelayCommand]
     private async Task OpenReceiptAsync(PurchaseReceiptItem? item)
     {
@@ -417,6 +460,7 @@ public partial class PurchaseManagementViewModel : FormModel
         }
         await OpenById(item.Id);
     }
+
     private Task OpenById(int id) => Guard(async () =>
     {
         await ReloadLookups();
@@ -424,10 +468,12 @@ public partial class PurchaseManagementViewModel : FormModel
         IsEditorOpen = true;
         Feedback = "Đã mở " + Code;
     });
+
     [RelayCommand]
     private async Task DiscardAsync()
     {
-        if (IsBusy || !IsDiscard) return;
+        if (IsBusy || !IsDiscard)
+            return;
         var openId = pendingOpenId;
         var showHistory = pendingHistory;
         pendingOpenId = null;
@@ -440,24 +486,29 @@ public partial class PurchaseManagementViewModel : FormModel
         else
             BeginNewReceipt();
     }
+
     [RelayCommand]
     private void ShowPicker()
     {
         if (CanEdit)
         {
-            if (!ApplyAllLineInputs()) return;
+            if (!ApplyAllLineInputs())
+                return;
             VariantSearch = "";
             SelectedVariant = null;
-            foreach (var variant in Variants) variant.IsSelected = false;
+            foreach (var variant in Variants)
+                variant.IsSelected = false;
             Dialog = "picker";
         }
     }
+
     [RelayCommand]
     private void CloseDialog()
     {
         if (!IsBusy)
             Dialog = "";
     }
+
     [RelayCommand]
     private void AddVariant()
     {
@@ -479,7 +530,8 @@ public partial class PurchaseManagementViewModel : FormModel
 
     private void VariantSelectionChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PurchaseVariantItem.IsSelected)) NotifyVariantSelection();
+        if (e.PropertyName == nameof(PurchaseVariantItem.IsSelected))
+            NotifyVariantSelection();
     }
 
     private void NotifyVariantSelection()
@@ -493,19 +545,22 @@ public partial class PurchaseManagementViewModel : FormModel
     [RelayCommand]
     private void SelectVisibleVariants()
     {
-        foreach (PurchaseVariantItem variant in VariantsView) variant.IsSelected = true;
+        foreach (PurchaseVariantItem variant in VariantsView)
+            variant.IsSelected = true;
     }
 
     [RelayCommand]
     private void ClearVariantSelection()
     {
-        foreach (var variant in Variants) variant.IsSelected = false;
+        foreach (var variant in Variants)
+            variant.IsSelected = false;
     }
 
     [RelayCommand]
     private void AddSelectedVariants()
     {
-        if (!CanAddSelected) return;
+        if (!CanAddSelected)
+            return;
         var selected = Variants.Where(x => x.IsActive && x.IsSelected).DistinctBy(x => x.Id).ToList();
         foreach (var variant in selected)
         {
@@ -526,7 +581,8 @@ public partial class PurchaseManagementViewModel : FormModel
     [RelayCommand]
     private void ShowPayment()
     {
-        if (!CanChangePayment) return;
+        if (!CanChangePayment)
+            return;
         if (HasChanges)
         {
             Feedback = "Hãy lưu hoặc bỏ các thay đổi đang nhập trước khi cập nhật thanh toán.";
@@ -542,11 +598,13 @@ public partial class PurchaseManagementViewModel : FormModel
     [RelayCommand]
     private Task ConfirmPaymentAsync() => Guard(async () =>
     {
-        if (!IsPayment || paymentReceipt == null) return;
+        if (!IsPayment || paymentReceipt == null)
+            return;
         var result = await repository.SetPaymentAsync(paymentReceipt.Id, targetPaid, paymentReceipt.Fingerprint);
         Apply(result);
         var previous = History.FirstOrDefault(x => x.Id == result.Id);
-        if (previous != null) History.Remove(previous);
+        if (previous != null)
+            History.Remove(previous);
         History.Insert(0, result);
         HistoryView.Refresh();
         Dialog = "";
@@ -558,10 +616,12 @@ public partial class PurchaseManagementViewModel : FormModel
     [RelayCommand]
     private Task ViewReceiptDetailsAsync(PurchaseReceiptItem? receipt) => Guard(async () =>
     {
-        if (receipt == null) return;
+        if (receipt == null)
+            return;
         ViewedReceipt = await repository.LoadAsync(receipt.Id);
         Dialog = "preview";
     });
+
     [RelayCommand]
     private void RemoveLine(PurchaseLineItem? line)
     {
@@ -573,12 +633,14 @@ public partial class PurchaseManagementViewModel : FormModel
         Lines.Remove(line);
         NotifyTotals();
     }
+
     [RelayCommand]
     private void UpdateLine()
     {
         if (ApplyLineInput())
             Feedback = "Đã cập nhật dòng. Phiếu chưa được lưu.";
     }
+
     private bool ApplyLineInput()
     {
         if (!CanUpdateLine || SelectedLine is null)
@@ -603,7 +665,8 @@ public partial class PurchaseManagementViewModel : FormModel
         for (var index = 0; index < Lines.Count; index++)
         {
             var line = Lines[index];
-            if (!pendingLineInputs.TryGetValue(line.VariantId, out var input)) continue;
+            if (!pendingLineInputs.TryGetValue(line.VariantId, out var input))
+                continue;
             if (ParseLineInput(input, out var quantity, out var price) is { } error)
             {
                 LineSearch = "";
@@ -615,11 +678,13 @@ public partial class PurchaseManagementViewModel : FormModel
         }
         var selectedId = SelectedLine?.VariantId;
         pendingLineInputs.Clear();
-        foreach (var (index, line) in replacements) Lines[index] = line;
+        foreach (var (index, line) in replacements)
+            Lines[index] = line;
         SelectedLine = Lines.FirstOrDefault(x => x.VariantId == selectedId);
         NotifyTotals();
         return true;
     }
+
     private bool Validate(bool confirm)
     {
         if (!ApplyAllLineInputs())
@@ -633,18 +698,21 @@ public partial class PurchaseManagementViewModel : FormModel
         }
         return true;
     }
+
     [RelayCommand]
     private async Task SaveDraftAsync()
     {
         if (CanEdit && Validate(false))
             await Persist("NHAP");
     }
+
     [RelayCommand]
     private void ShowConfirm()
     {
         if (CanEdit && Validate(true))
             Dialog = "confirm";
     }
+
     [RelayCommand]
     private void ShowCancel()
     {
@@ -654,12 +722,14 @@ public partial class PurchaseManagementViewModel : FormModel
             Dialog = "cancel";
         }
     }
+
     [RelayCommand]
     private async Task ConfirmAsync()
     {
         if (CanEdit && Validate(true))
             await Persist("DA_XAC_NHAN");
     }
+
     [RelayCommand]
     private async Task CancelReceiptAsync()
     {
@@ -674,6 +744,7 @@ public partial class PurchaseManagementViewModel : FormModel
         var cancel = new PurchaseReceiptItem { Id = saved.Id, Notes = notes };
         await Persist("DA_HUY", cancel);
     }
+
     private Task Persist(string action, PurchaseReceiptItem? cancel = null) => Guard(async () =>
     {
         var result = await repository.SaveAsync(cancel ?? Snapshot(), saved.Id == 0 ? null : saved.Fingerprint, action);
@@ -704,6 +775,7 @@ public partial class PurchaseManagementViewModel : FormModel
             Feedback += " Chưa tải lại được danh sách sản phẩm/nhà cung cấp.";
         }
     });
+
     [RelayCommand]
     private void ManageSuppliers()
     {
@@ -713,6 +785,7 @@ public partial class PurchaseManagementViewModel : FormModel
         SupplierDraft = SelectedSupplier?.Copy() ?? new();
         Dialog = "supplier";
     }
+
     [RelayCommand]
     private void AddSupplier()
     {
@@ -722,17 +795,20 @@ public partial class PurchaseManagementViewModel : FormModel
         SupplierDraft = new();
         Dialog = "supplier";
     }
+
     [RelayCommand]
     private void NewSupplierDraft()
     {
         ManagedSupplier = null;
         SupplierDraft = new();
     }
+
     [RelayCommand]
     private Task SaveSupplierAsync() => Guard(async () =>
     {
         SupplierDraft.Validate();
-        if (SupplierDraft.HasErrors) return;
+        if (SupplierDraft.HasErrors)
+            return;
         var id = await supplierRepository.SaveAsync(SupplierDraft);
         Dialog = "";
         SupplierDraft = new();
@@ -748,5 +824,7 @@ public partial class PurchaseManagementViewModel : FormModel
             Feedback += " Dữ liệu đã được ghi nhưng chưa tải lại được danh sách. Bấm Tải lại để cập nhật.";
         }
     });
-    [RelayCommand] private Task RefreshAsync() => LoadAsync();
+
+    [RelayCommand]
+    private Task RefreshAsync() => LoadAsync();
 }

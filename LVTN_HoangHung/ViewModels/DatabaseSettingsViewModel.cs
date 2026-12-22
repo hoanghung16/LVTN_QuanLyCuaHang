@@ -1,4 +1,4 @@
-using LVTN_HoangHung.Configuration;
+﻿using LVTN_HoangHung.Configuration;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Services;
@@ -26,34 +26,58 @@ public partial class DatabaseSettingsViewModel : ObservableObject
     public DatabaseSettingsViewModel() : this(DatabaseSettingsStore.Instance, new DatabaseConnectionTester()) { }
     public DatabaseSettingsViewModel(DatabaseSettingsStore store, IDatabaseConnectionTester tester)
     {
-        this.store = store; this.tester = tester;
+        this.store = store;
+        this.tester = tester;
         Reset();
     }
+
     public DatabaseConnectionOptions Snapshot() => new DatabaseConnectionOptions
     {
-        Server = Server, Database = Database, UseWindowsAuthentication = UseWindowsAuthentication, UserName = UserName,
-        Password = Password, Encrypt = Encrypt, TrustServerCertificate = TrustServerCertificate
+        Server = Server,
+        Database = Database,
+        UseWindowsAuthentication = UseWindowsAuthentication,
+        UserName = UserName,
+        Password = Password,
+        Encrypt = Encrypt,
+        TrustServerCertificate = TrustServerCertificate
     }.Normalize();
 
-    [RelayCommand] private void Reset()
+    [RelayCommand]
+    private void Reset()
     {
-        if (IsBusy) return;
+        if (IsBusy)
+            return;
         var value = store.Current;
-        Server = value.Server; Database = value.Database; UseWindowsAuthentication = value.UseWindowsAuthentication;
-        UserName = value.UserName; Password = value.Password; Encrypt = value.Encrypt; TrustServerCertificate = value.TrustServerCertificate;
-        Message = store.LoadError; HasError = Message.Length > 0;
+        Server = value.Server;
+        Database = value.Database;
+        UseWindowsAuthentication = value.UseWindowsAuthentication;
+        UserName = value.UserName;
+        Password = value.Password;
+        Encrypt = value.Encrypt;
+        TrustServerCertificate = value.TrustServerCertificate;
+        Message = store.LoadError;
+        HasError = Message.Length > 0;
     }
-    [RelayCommand] private Task TestAsync() => RunAsync(false);
-    [RelayCommand] private Task SaveAsync() => RunAsync(true);
+
+    [RelayCommand]
+    private Task TestAsync() => RunAsync(false);
+
+    [RelayCommand]
+    private Task SaveAsync() => RunAsync(true);
+
     private async Task RunAsync(bool save)
     {
-        if (IsBusy) return;
-        IsBusy = true; Message = "Đang kiểm tra kết nối CSDL…"; HasError = false;
+        if (IsBusy)
+            return;
+        IsBusy = true;
+        Message = "Đang kiểm tra kết nối CSDL…";
+        HasError = false;
         try
         {
             var options = Snapshot();
             var result = await tester.TestAsync(options);
-            HasError = !result.Success; Message = result.Message;
+            HasError = !result.Success;
+            Message = result.Message;
             if (result.Success && save)
             {
                 await store.SaveAsync(options);
@@ -61,8 +85,19 @@ public partial class DatabaseSettingsViewModel : ObservableObject
                 Saved?.Invoke();
             }
         }
-        catch (InvalidOperationException ex) { HasError = true; Message = ex.Message; }
-        catch (Exception) { HasError = true; Message = "Không lưu được cấu hình kết nối trên máy này. Hãy kiểm tra quyền ghi tệp rồi thử lại."; }
-        finally { IsBusy = false; }
+        catch (InvalidOperationException ex)
+        {
+            HasError = true;
+            Message = ex.Message;
+        }
+        catch (Exception)
+        {
+            HasError = true;
+            Message = "Không lưu được cấu hình kết nối trên máy này. Hãy kiểm tra quyền ghi tệp rồi thử lại.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }

@@ -1,4 +1,4 @@
-using LVTN_HoangHung.Validation;
+﻿using LVTN_HoangHung.Validation;
 using System.ComponentModel.DataAnnotations;
 using LVTN_HoangHung.Items;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,7 +20,9 @@ public partial class SpecificationManagementViewModel : FormModel
     public string FieldLabel => Kind == "RAM" ? "Dung lượng RAM" : Kind == "Dung lượng" ? "Tên dung lượng" : "Tên màu";
     public bool IsNumeric => SpecificationValidation.IsNumeric(Kind);
     public string InputHint => Kind == "RAM" ? "Ví dụ: 8 (tự thêm GB)" : Kind == "Dung lượng" ? "Ví dụ: 128 (tự thêm GB)" : "Ví dụ: Đen, Trắng, Xanh (tối đa 50 ký tự)";
-    public string FormNote => IsNumeric ? "Chỉ cần nhập số, ví dụ 8. Đơn vị GB được thêm tự động. Thuộc tính đang được dùng không thể đổi giá trị hoặc xóa; hãy thêm giá trị mới." : "Mã tự sinh. Tên màu tối đa 50 ký tự. Màu đang được dùng không thể đổi sang màu khác hoặc xóa; hãy thêm màu mới.";
+    public string FormNote => IsNumeric
+        ? "Chỉ cần nhập số, ví dụ 8. Đơn vị GB được thêm tự động. Thuộc tính đang được dùng không thể đổi giá trị hoặc xóa; hãy thêm giá trị mới."
+        : "Mã tự sinh. Tên màu tối đa 50 ký tự. Màu đang được dùng không thể đổi sang màu khác hoặc xóa; hãy thêm màu mới.";
     public bool HasSelection => SelectedItem != null;
 
     [ObservableProperty]
@@ -38,7 +40,9 @@ public partial class SpecificationManagementViewModel : FormModel
     [ObservableProperty]
     bool isBusy;
     public bool IsIdle => !IsBusy;
-    public string DuplicateError => Items.Any(x => x.Id != SelectedItem?.Id && SpecificationValidation.Equivalent(Kind, x.Name, Value)) ? "Giá trị đã tồn tại." : "";
+    public string DuplicateError => Items.Any(x => x.Id != SelectedItem?.Id && SpecificationValidation.Equivalent(Kind, x.Name, Value))
+        ? "Giá trị đã tồn tại."
+        : "";
     public string ValueError => GetErrors(nameof(Value)).FirstOrDefault()?.ErrorMessage ?? DuplicateError;
     public bool CanAdd => IsIdle && ValueError == "" && !Items.Any(x => SpecificationValidation.Equivalent(Kind, x.Name, Value));
     public bool CanEdit => IsIdle && SelectedItem != null && ValueError == "";
@@ -52,14 +56,13 @@ public partial class SpecificationManagementViewModel : FormModel
             nameof(DuplicateError),
             nameof(CanAdd),
             nameof(CanEdit)
-        }
-
-        )
+        })
             OnPropertyChanged(n);
     }
 
     partial void OnValueChanged(string value) => RefreshValidation();
     partial void OnItemsChanged(List<SpecificationItem> value) => RefreshValidation();
+
     partial void OnIsBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(IsIdle));
@@ -85,6 +88,7 @@ public partial class SpecificationManagementViewModel : FormModel
 
     [RelayCommand]
     async Task AddAsync() => await SaveAsync(0, false);
+
     [RelayCommand]
     async Task EditAsync()
     {

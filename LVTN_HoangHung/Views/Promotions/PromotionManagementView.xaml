@@ -1,118 +1,251 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:LVTN_HoangHung.Views.Promotions" xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Promotions.Dialogs" xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors" x:Class="LVTN_HoangHung.Views.Promotions.PromotionManagementView" Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}" FontFamily="Segoe UI" FontSize="12"
+﻿<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:LVTN_HoangHung.Views.Promotions"
+    xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Promotions.Dialogs"
+    xmlns:common="clr-namespace:LVTN_HoangHung.Views.Common"
+    xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    x:Class="LVTN_HoangHung.Views.Promotions.PromotionManagementView"
+    Background="{StaticResource PageBrush}"
+    Foreground="{StaticResource InkBrush}"
+    FontFamily="Segoe UI"
+    FontSize="12"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d">
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PromotionControls.xaml"/>
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PromotionControls.xaml" />
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/ManagementDialog.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <ContextMenu x:Key="PromotionActions" Style="{StaticResource RowMenu}">
+                <MenuItem Header="Xem chi tiết" Icon="&#xE890;" Command="{Binding ViewDetailsCommand}" />
+                <MenuItem
+                    Header="Sửa khuyến mãi"
+                    Icon="&#xE70F;"
+                    Command="{Binding EditCommand}"
+                    IsEnabled="{Binding CanEdit}" />
+                <MenuItem
+                    Header="Điều chỉnh thời hạn"
+                    Icon="&#xE787;"
+                    Command="{Binding AdjustPeriodCommand}"
+                    IsEnabled="{Binding CanEdit}" />
+                <Separator Margin="8,4" Background="{StaticResource BorderBrush}" />
+                <MenuItem
+                    Header="Xóa khuyến mãi"
+                    Icon="&#xE74D;"
+                    Command="{Binding DeleteCommand}"
+                    Foreground="{StaticResource DangerBrush}" />
+            </ContextMenu>
         </ResourceDictionary>
     </UserControl.Resources>
+
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="112"/>
-            <RowDefinition/>
-            <RowDefinition Height="32"/>
-        </Grid.RowDefinitions>
-        <Grid Margin="28,0" IsEnabled="{Binding IsPageEnabled}">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Khuyến mãi" FontSize="28"/>
-                <TextBlock Text="Thiết lập ưu đãi và quản lý chương trình giảm giá tại cửa hàng." Style="{StaticResource MutedText}" Margin="0,7,0,0"/>
-            </StackPanel>
-            <Button Content="+  Thêm khuyến mãi" Command="{Binding AddCommand}" IsEnabled="{Binding CanBrowse}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-        </Grid>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding IsPageEnabled}" behaviors:MouseWheelScrollBehavior.IsEnabled="True">
-            <Grid Margin="28,0,28,24">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition x:Name="DetailsGap" Width="0"/>
-                    <ColumnDefinition x:Name="DetailsColumn" Width="0"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel>
+        <Grid Style="{StaticResource ManagementPage}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="112" />
+                <RowDefinition />
+                <RowDefinition Height="32" />
+            </Grid.RowDefinitions>
+            <Grid Margin="28,0" IsEnabled="{Binding IsPageEnabled}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Khuyến mãi" FontSize="28" />
+                    <TextBlock
+                        Text="Thiết lập ưu đãi và quản lý chương trình giảm giá tại cửa hàng."
+                        Style="{StaticResource MutedText}"
+                        Margin="0,7,0,0" />
+                </StackPanel>
+                <Button
+                    Content="+  Thêm khuyến mãi"
+                    Command="{Binding AddCommand}"
+                    IsEnabled="{Binding CanBrowse}"
+                    Style="{StaticResource PrimaryButton}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center" />
+            </Grid>
+            <ScrollViewer
+                Grid.Row="1"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled"
+                IsEnabled="{Binding IsPageEnabled}"
+                behaviors:MouseWheelScrollBehavior.IsEnabled="True">
+                <StackPanel Margin="28,0,28,24">
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
-                            <TextBlock Text="Chương trình khuyến mãi" Style="{StaticResource Heading}"/>
-                            <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}"/>
+                            <TextBlock Text="Chương trình khuyến mãi" Style="{StaticResource Heading}" />
+                            <TextBlock Text="{Binding Summary}" Style="{StaticResource MutedText}" />
                             <Grid Margin="0,18,0,16">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="175"/>
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="175" />
                                 </Grid.ColumnDefinitions>
-                                <TextBox Style="{StaticResource FieldBox}" Tag="Tìm mã hoặc tên chương trình..." Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanBrowse}"/>
-                                <ComboBox Grid.Column="2" Style="{StaticResource DesignComboBox}" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding StatusFilter}" IsEnabled="{Binding CanBrowse}"/>
+                                <TextBox
+                                    Style="{StaticResource FieldBox}"
+                                    Tag="Tìm mã hoặc tên chương trình..."
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                    IsEnabled="{Binding CanBrowse}" />
+                                <ComboBox
+                                    Grid.Column="2"
+                                    Style="{StaticResource DesignComboBox}"
+                                    ItemsSource="{Binding StatusOptions}"
+                                    SelectedItem="{Binding StatusFilter}"
+                                    IsEnabled="{Binding CanBrowse}" />
                             </Grid>
-                            <StackPanel Margin="0,0,0,16">
-                                <WrapPanel HorizontalAlignment="Right">
-                                    <Button Content="Tải lại" Style="{StaticResource ToolbarButton}" Command="{Binding ReloadCommand}" IsEnabled="{Binding CanBrowse}"/>
-                                    <Button Content="Sửa" Style="{StaticResource ToolbarButton}" Command="{Binding EditCommand}" IsEnabled="{Binding CanEdit}"/>
-                                    <Button Content="Xóa" Style="{StaticResource AppDangerButton}" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanEdit}"/>
-                                    <Button Content="Điều chỉnh thời hạn" Style="{StaticResource ToolbarButton}" Command="{Binding AdjustPeriodCommand}" IsEnabled="{Binding CanEdit}"/>
-                                </WrapPanel>
-                                <TextBlock Text="{Binding SelectionSummary}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                            </StackPanel>
-                            <DataGrid x:Name="PromotionList" ItemsSource="{Binding Promotions}" SelectedItem="{Binding SelectedPromotion, Mode=TwoWay}" IsEnabled="{Binding CanBrowse}" CanUserSortColumns="False" MaxHeight="430" MinHeight="150" AutomationProperties.Name="Chọn chương trình để hiện thông tin khuyến mãi">
+                            <DockPanel Margin="0,0,0,12">
+                                <Button
+                                    DockPanel.Dock="Right"
+                                    Content="Tải lại"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Command="{Binding ReloadCommand}"
+                                    IsEnabled="{Binding CanBrowse}"
+                                    Margin="0" />
+                                <TextBlock
+                                    Text="{Binding SelectionSummary}"
+                                    Style="{StaticResource MutedText}"
+                                    TextWrapping="Wrap"
+                                    VerticalAlignment="Center" />
+                            </DockPanel>
+                            <DataGrid
+                                x:Name="PromotionList"
+                                behaviors:RowActions.Menu="{StaticResource PromotionActions}"
+                                behaviors:RowActions.ViewCommand="{Binding ViewDetailsCommand}"
+                                ItemsSource="{Binding Promotions}"
+                                SelectedItem="{Binding SelectedPromotion, Mode=TwoWay}"
+                                IsEnabled="{Binding CanBrowse}"
+                                CanUserSortColumns="False"
+                                MaxHeight="430"
+                                MinHeight="150"
+                                AutomationProperties.Name="Danh sách khuyến mãi, nhấp đúp để xem chi tiết">
                                 <DataGrid.Columns>
                                     <DataGridTemplateColumn Header="Chương trình" Width="2*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Margin="8,14">
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="{Binding ProductSummary}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                                    <TextBlock
+                                                        Text="{Binding Name}"
+                                                        FontWeight="SemiBold"
+                                                        TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Text="{Binding ProductSummary}"
+                                                        Foreground="{StaticResource MutedBrush}"
+                                                        TextWrapping="Wrap"
+                                                        Margin="0,6,0,0" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Thời hạn" Binding="{Binding Period}" Width="125" ElementStyle="{StaticResource PromotionText}"/>
-                                    <DataGridTextColumn Header="Mức giảm" Binding="{Binding DiscountText}" Width="100" ElementStyle="{StaticResource PromotionText}"/>
+                                    <DataGridTextColumn
+                                        Header="Thời hạn"
+                                        Binding="{Binding Period}"
+                                        Width="125"
+                                        ElementStyle="{StaticResource PromotionText}" />
+                                    <DataGridTextColumn
+                                        Header="Mức giảm"
+                                        Binding="{Binding DiscountText}"
+                                        Width="100"
+                                        ElementStyle="{StaticResource PromotionText}" />
                                     <DataGridTemplateColumn Header="Trạng thái" Width="115">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border Style="{StaticResource UnifiedStatusBadge}" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                    <TextBlock Text="{Binding Status}" Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}"/>
+                                                <Border
+                                                    Style="{StaticResource UnifiedStatusBadge}"
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Left">
+                                                    <TextBlock
+                                                        Text="{Binding Status}"
+                                                        Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn
+                                        Header="Thao tác"
+                                        Width="80"
+                                        CanUserSort="False"
+                                        CanUserResize="False"
+                                        CanUserReorder="False"
+                                        CellTemplate="{StaticResource NamedRowMenuCell}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                             <DockPanel Margin="0,16,0,0">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Content="Trước" Style="{StaticResource PaginationButton}" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}"/>
+                                    <Button
+                                        Content="Trước"
+                                        Style="{StaticResource PaginationButton}"
+                                        Command="{Binding PreviousCommand}"
+                                        IsEnabled="{Binding CanPrevious}" />
                                     <Border Style="{StaticResource CurrentPageBadge}">
                                         <TextBlock Text="{Binding PageText}" Style="{StaticResource CurrentPageText}" />
                                     </Border>
-                                    <Button Content="Sau" Style="{StaticResource PaginationButton}" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}"/>
+                                    <Button
+                                        Content="Sau"
+                                        Style="{StaticResource PaginationButton}"
+                                        Command="{Binding NextCommand}"
+                                        IsEnabled="{Binding CanNext}" />
                                 </StackPanel>
-                                <TextBlock Text="{Binding PaginationSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                                <TextBlock
+                                    Text="{Binding PaginationSummary}"
+                                    Style="{StaticResource MutedText}"
+                                    VerticalAlignment="Center" />
                             </DockPanel>
-                            <TextBlock Text="{Binding Notice}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            <TextBlock
+                                Text="{Binding Notice}"
+                                Style="{StaticResource MutedText}"
+                                TextWrapping="Wrap"
+                                Margin="0,12,0,0" />
                         </StackPanel>
                     </Border>
-
                 </StackPanel>
-                <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top" Visibility="{Binding HasDetails, Converter={StaticResource Visible}}">
-                    <StackPanel>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseDetailsCommand}" IsEnabled="{Binding CanBrowse}" Style="{StaticResource AppIconButton}" Padding="0" />
-                            <TextBlock Text="Thông tin khuyến mãi" Style="{StaticResource Heading}"/>
-                        </DockPanel>
-                        <TextBlock Text="{Binding SelectedPromotion.Status}" Foreground="{Binding SelectedPromotion.Status, Converter={StaticResource StatusForegroundBrush}}" Margin="0,6,0,4"/>
-                        <local:PromotionEditor/>
-                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding IsEditing, Converter={StaticResource Visible}}">
-                            <Button Content="Lưu thay đổi" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"/>
-                            <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Command="{Binding CancelCommand}" Margin="8,0,0,0"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </ScrollViewer>
-        <DockPanel Grid.Row="2" Background="White" Margin="0,1,0,0">
-            <TextBlock Text="{Binding ConnectionSummary}" Margin="28,8" Foreground="{StaticResource MutedBrush}"/>
-            <TextBlock Text="{Binding LastUpdated}" HorizontalAlignment="Right" Margin="28,8" Foreground="{StaticResource MutedBrush}"/>
-        </DockPanel>
-        <dialogs:AddPromotionForm Grid.RowSpan="3" Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" IsEnabled="{Binding IsIdle}" d:Visibility="Collapsed" />
-        <dialogs:AdjustPeriodDialog Grid.RowSpan="3" Visibility="{Binding IsPeriodOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" IsEnabled="{Binding IsIdle}" d:Visibility="Collapsed" />
-        <dialogs:FeedbackDialog x:Name="FeedbackOverlay" Grid.RowSpan="3" Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}" d:Visibility="Collapsed" />
+            </ScrollViewer>
+            <DockPanel Grid.Row="2" Background="White" Margin="0,1,0,0">
+                <TextBlock Text="{Binding ConnectionSummary}" Margin="28,8" Foreground="{StaticResource MutedBrush}" />
+                <TextBlock
+                    Text="{Binding LastUpdated}"
+                    HorizontalAlignment="Right"
+                    Margin="28,8"
+                    Foreground="{StaticResource MutedBrush}" />
+            </DockPanel>
+        </Grid>
+
+        <common:ManagementDialog
+            x:Name="DetailsOverlay"
+            OwnerList="{Binding ElementName=PromotionList}"
+            Tag="khuyến mãi"
+            d:Visibility="Collapsed">
+            <StackPanel>
+                <StackPanel Style="{StaticResource DetailSummary}">
+                    <UniformGrid Columns="2">
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Mã khuyến mãi" Content="{Binding SelectedPromotion.Code}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Tên chương trình" Content="{Binding SelectedPromotion.Name}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Mức giảm" Content="{Binding SelectedPromotion.DiscountText}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Đối tượng" Content="{Binding SelectedPromotion.Audience}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Thời gian áp dụng" Content="{Binding SelectedPromotion.Period}" />
+                        <ContentControl Style="{StaticResource DetailField}" Tag="Trạng thái" Content="{Binding SelectedPromotion.Status}" />
+                    </UniformGrid>
+                    <ContentControl Style="{StaticResource DetailField}" Tag="Sản phẩm áp dụng" Content="{Binding SelectedPromotion.ProductSummary}" />
+                    <ContentControl Style="{StaticResource DetailField}" Tag="Mô tả" Content="{Binding SelectedPromotion.Description}" />
+                    <ContentControl Style="{StaticResource DetailField}" Tag="Ghi chú" Content="{Binding SelectedPromotion.Notes}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource RowActionVisibility}}">
+                    <local:PromotionEditor />
+                </StackPanel>
+            </StackPanel>
+        </common:ManagementDialog>
+
+        <dialogs:AddPromotionForm
+            Visibility="{Binding IsAddOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+            IsEnabled="{Binding IsIdle}"
+            d:Visibility="Collapsed" />
+        <dialogs:AdjustPeriodDialog
+            Visibility="{Binding IsPeriodOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+            IsEnabled="{Binding IsIdle}"
+            d:Visibility="Collapsed" />
+        <dialogs:FeedbackDialog
+            x:Name="FeedbackOverlay"
+            Visibility="{Binding IsDialogOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
+            d:Visibility="Collapsed" />
     </Grid>
 </UserControl>

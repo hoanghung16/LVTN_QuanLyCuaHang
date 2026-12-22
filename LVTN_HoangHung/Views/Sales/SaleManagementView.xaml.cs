@@ -1,3 +1,4 @@
+﻿using LVTN_HoangHung.Views.Common.Behaviors;
 using LVTN_HoangHung.Configuration;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,6 +19,7 @@ public partial class SaleManagementView : UserControl
     private IInputElement? focusOutsideFeedback;
     private bool pendingDashboardHistory;
     private int? dashboardInvoiceId;
+
     public SaleManagementView() : this(new SaleManagementViewModel()) { }
     public SaleManagementView(SaleManagementViewModel viewModel, bool autoLoad = true)
     {
@@ -26,7 +28,8 @@ public partial class SaleManagementView : UserControl
         DataContext = viewModel;
         SizeChanged += (_, _) => UpdateResponsiveLayout();
         Loaded += (_, _) => UpdateResponsiveLayout();
-        if (autoLoad) Loaded += async (_, _) =>
+        if (autoLoad)
+            Loaded += async (_, _) =>
         {
             await viewModel.LoadAsync();
             if (pendingDashboardHistory && !viewModel.IsBusy)
@@ -56,28 +59,43 @@ public partial class SaleManagementView : UserControl
                             SerialBox.Focus();
                             SerialBox.SelectAll();
                         }
-                        else returnFocus?.Focus();
+                        else
+                            returnFocus?.Focus();
                     }
                 }, DispatcherPriority.Input);
             }
             if (e.PropertyName == nameof(viewModel.IsAddOpen) && viewModel.IsAddOpen)
-            { previousFocus = Keyboard.FocusedElement; Dispatcher.BeginInvoke(() => AddOverlay.FocusName()); }
+            {
+                previousFocus = Keyboard.FocusedElement;
+                Dispatcher.BeginInvoke(() => AddOverlay.FocusName());
+            }
             if (e.PropertyName == nameof(viewModel.IsDetailsOpen) && viewModel.IsDetailsOpen)
-            { previousFocus = Keyboard.FocusedElement; Dispatcher.BeginInvoke(() => DetailsOverlay.FocusClose()); }
+            {
+                previousFocus = Keyboard.FocusedElement;
+                Dispatcher.BeginInvoke(() => DetailsOverlay.FocusClose());
+            }
             if (e.PropertyName == nameof(viewModel.SelectedVariant) && viewModel.NeedsSerial)
                 Dispatcher.BeginInvoke(() => { if (viewModel.CanEdit) SerialBox.Focus(); });
-            if (e.PropertyName == nameof(viewModel.SelectedVariant)) UpdateResponsiveLayout();
+            if (e.PropertyName == nameof(viewModel.SelectedVariant))
+                UpdateResponsiveLayout();
             if (e.PropertyName is nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDetailsOpen)
-                && !viewModel.IsDialogOpen && !viewModel.IsAddOpen && !viewModel.IsDetailsOpen) previousFocus?.Focus();
+                && !viewModel.IsDialogOpen && !viewModel.IsAddOpen && !viewModel.IsDetailsOpen)
+                previousFocus?.Focus();
         };
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Escape || viewModel.IsBusy) return;
-            if (viewModel.IsDialogOpen) viewModel.CloseDialogCommand.Execute(null);
-            else if (viewModel.IsDetailsOpen) viewModel.CloseDetailsCommand.Execute(null);
-            else if (viewModel.IsAddOpen) viewModel.CancelAddCommand.Execute(null);
-            else if (viewModel.IsCustomerSearchOpen) viewModel.CloseCustomerSearchCommand.Execute(null);
-            else return;
+            if (e.Key != Key.Escape || viewModel.IsBusy)
+                return;
+            if (viewModel.IsDialogOpen)
+                viewModel.CloseDialogCommand.Execute(null);
+            else if (viewModel.IsDetailsOpen)
+                viewModel.CloseDetailsCommand.Execute(null);
+            else if (viewModel.IsAddOpen)
+                viewModel.CancelAddCommand.Execute(null);
+            else if (viewModel.IsCustomerSearchOpen)
+                viewModel.CloseCustomerSearchCommand.Execute(null);
+            else
+                return;
             e.Handled = true;
         };
     }
@@ -89,16 +107,19 @@ public partial class SaleManagementView : UserControl
     {
         Dispatcher.BeginInvoke(() =>
         {
-            if (!CustomerSearchArea.IsKeyboardFocusWithin) viewModel.CloseCustomerSearchCommand.Execute(null);
+            if (!CustomerSearchArea.IsKeyboardFocusWithin)
+                viewModel.CloseCustomerSearchCommand.Execute(null);
         });
     }
 
     private void CustomerSearchBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (!viewModel.CanEdit) return;
+        if (!viewModel.CanEdit)
+            return;
         if (e.Key is Key.Down or Key.Up)
         {
-            if (!viewModel.IsCustomerSearchOpen) viewModel.ShowCustomerSearchCommand.Execute(null);
+            if (!viewModel.IsCustomerSearchOpen)
+                viewModel.ShowCustomerSearchCommand.Execute(null);
             var count = viewModel.CustomerMatches.Count;
             if (count > 0)
             {
@@ -129,7 +150,10 @@ public partial class SaleManagementView : UserControl
     }
 
     public void QueueDashboardHistory(int? invoiceId)
-    { pendingDashboardHistory = true; dashboardInvoiceId = invoiceId; }
+    {
+        pendingDashboardHistory = true;
+        dashboardInvoiceId = invoiceId;
+    }
 
     private void UpdateResponsiveLayout()
     {
@@ -164,23 +188,31 @@ public partial class SaleManagementView : UserControl
             customerCard.MaxHeight = Math.Clamp(ActualHeight - 48, 220, 820);
         }
     }
+
     private void History_Click(object sender, RoutedEventArgs e) => viewModel.SelectedTab = 1;
+
     private async void SerialBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter) return;
+        if (e.Key != Key.Enter)
+            return;
         e.Handled = true;
         await viewModel.ScanCommand.ExecuteAsync(null);
-        if (viewModel.CanEdit) SerialBox.Focus();
+        if (viewModel.CanEdit)
+            SerialBox.Focus();
     }
+
     private void HistoryList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (ItemsControl.ContainerFromElement(HistoryList, e.OriginalSource as DependencyObject) is DataGridRow)
+        if (RowActions.IsDataRow(HistoryList, e))
             viewModel.ViewDetailsCommand.Execute(null);
     }
+
     private void PrintCurrent_Click(object sender, RoutedEventArgs e)
     {
-        if (viewModel.CanPrint) PrintInvoice(viewModel.Snapshot(), this);
+        if (viewModel.CanPrint)
+            PrintInvoice(viewModel.Snapshot(), this);
     }
+
     public static FlowDocument CreateInvoiceDocument(SaleInvoiceItem invoice, StoreSettings? settings = null) =>
         InvoiceDocumentBuilder.Create(invoice, settings);
 
@@ -189,7 +221,8 @@ public partial class SaleManagementView : UserControl
         var print = new PrintDialog();
         try
         {
-            if (print.ShowDialog() != true) return;
+            if (print.ShowDialog() != true)
+                return;
             var document = InvoiceDocumentBuilder.Create(invoice, pageWidth: print.PrintableAreaWidth, pageHeight: print.PrintableAreaHeight);
             print.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, invoice.Code);
         }

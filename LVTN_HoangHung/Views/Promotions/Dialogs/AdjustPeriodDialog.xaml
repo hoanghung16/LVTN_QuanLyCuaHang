@@ -1,36 +1,74 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="LVTN_HoangHung.Views.Promotions.Dialogs.AdjustPeriodDialog">
+﻿<UserControl
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="LVTN_HoangHung.Views.Promotions.Dialogs.AdjustPeriodDialog">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PromotionControls.xaml"/>
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PromotionControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+
     <Grid Background="#B30F192B" KeyboardNavigation.TabNavigation="Cycle">
-        <Border Background="White" CornerRadius="8" MaxWidth="580" Margin="24" Padding="24" VerticalAlignment="Center">
+        <Border
+            Background="White"
+            CornerRadius="8"
+            MaxWidth="580"
+            Margin="24"
+            Padding="24"
+            VerticalAlignment="Center">
             <StackPanel>
-                <TextBlock Text="Điều chỉnh thời hạn chương trình" FontSize="20" FontWeight="SemiBold"/>
-                <TextBlock Text="{Binding SelectedPromotion.ProductSummary}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,20"/>
-                <TextBlock Text="Thay đổi ngày bắt đầu và kết thúc. Hiệu lực chương trình được tính từ hai ngày này, không lưu trạng thái ngừng riêng." TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock Text="Điều chỉnh thời hạn chương trình" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock
+                    Text="{Binding SelectedPromotion.ProductSummary}"
+                    Style="{StaticResource MutedText}"
+                    TextWrapping="Wrap"
+                    Margin="0,8,0,20" />
+                <TextBlock
+                    Text="Thay đổi ngày bắt đầu và kết thúc. Hiệu lực chương trình được tính từ hai ngày này, không lưu trạng thái ngừng riêng."
+                    TextWrapping="Wrap"
+                    Foreground="{StaticResource MutedBrush}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="14"/>
-                        <ColumnDefinition/>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock  Style="{StaticResource Label}"><Run Text="Ngày bắt đầu " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
-                        <DatePicker Style="{StaticResource ValidationDatePicker}" Language="vi-VN" IsEnabled="{Binding IsEditing}" SelectedDate="{Binding Draft.StartDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
+                        <TextBlock Style="{StaticResource Label}">
+                            <Run Text="Ngày bắt đầu " />
+                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
+                        </TextBlock>
+                        <DatePicker
+                            Style="{StaticResource ValidationDatePicker}"
+                            Language="vi-VN"
+                            IsEnabled="{Binding IsEditing}"
+                            SelectedDate="{Binding Draft.StartDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <TextBlock  Style="{StaticResource Label}"><Run Text="Ngày kết thúc " /><Run Text="*" Foreground="{StaticResource DangerBrush}" /></TextBlock>
-                        <DatePicker Style="{StaticResource ValidationDatePicker}" Language="vi-VN" IsEnabled="{Binding IsEditing}" SelectedDate="{Binding Draft.EndDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"/>
+                        <TextBlock Style="{StaticResource Label}">
+                            <Run Text="Ngày kết thúc " />
+                            <Run Text="*" Foreground="{StaticResource DangerBrush}" />
+                        </TextBlock>
+                        <DatePicker
+                            Style="{StaticResource ValidationDatePicker}"
+                            Language="vi-VN"
+                            IsEnabled="{Binding IsEditing}"
+                            SelectedDate="{Binding Draft.EndDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
                     </StackPanel>
                 </Grid>
-                <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <TextBlock
+                    Text="{Binding Error}"
+                    Foreground="{StaticResource DangerBrush}"
+                    TextWrapping="Wrap"
+                    Margin="0,12,0,0" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                    <Button Content="Hủy" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}"/>
-                    <Button Content="Lưu thời hạn" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}"/>
+                    <Button Content="Hủy" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}" />
+                    <Button
+                        Content="Lưu thời hạn"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource PrimaryButton}" />
                 </StackPanel>
             </StackPanel>
         </Border>

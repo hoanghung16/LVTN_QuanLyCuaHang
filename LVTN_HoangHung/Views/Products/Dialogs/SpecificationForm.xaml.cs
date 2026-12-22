@@ -4,9 +4,11 @@ using System.Windows.Input;
 using LVTN_HoangHung.ViewModels;
 
 namespace LVTN_HoangHung.Views.Products.Dialogs;
+
 public partial class SpecificationForm : UserControl
 {
     public event RoutedEventHandler? CloseRequested;
+
     public SpecificationForm()
     {
         InitializeComponent();

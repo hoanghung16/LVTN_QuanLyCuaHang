@@ -99,7 +99,7 @@ public static class InvoiceDocumentBuilder
         var number = 0;
         foreach (var item in invoice.Lines)
         {
-            var description = string.Join("\n", new[] { item.Name, item.Description, item.SerialText,
+            var description = string.Join("\n", new[] { item.Name, item.Description, item.SerialText, item.WarrantyText,
                 item.Promotions.Count == 0 ? "" : $"Khuyến mãi: {item.Promotion}" }.Where(x => !string.IsNullOrWhiteSpace(x)));
             AddRow(false, (++number).ToString(), description, item.Quantity.ToString(), item.PriceText, item.DiscountText, item.TotalText);
         }

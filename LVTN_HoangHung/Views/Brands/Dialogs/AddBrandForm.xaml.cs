@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using LVTN_HoangHung.Items;
 
@@ -8,7 +8,10 @@ public partial class AddBrandForm : UserControl
 {
     public event RoutedEventHandler? SaveRequested;
     public event RoutedEventHandler? CancelRequested;
-    public Func<string, bool>? IsDuplicate { get; set; }
+    public Func<string, bool>? IsDuplicate
+    {
+        get; set;
+    }
     public BrandItem FormDraft { get; } = new("", "", "", 0, 0, "Đang sử dụng");
     private bool initialized;
 
@@ -27,7 +30,8 @@ public partial class AddBrandForm : UserControl
 
     private void ValidateInputs()
     {
-        if (!initialized) return;
+        if (!initialized)
+            return;
         NewBrandName.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         NewBrandDescription.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         NewBrandStatus.GetBindingExpression(ComboBox.SelectedValueProperty)?.UpdateSource();
@@ -39,7 +43,9 @@ public partial class AddBrandForm : UserControl
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         ValidateInputs();
-        if (!FormDraft.HasErrors) SaveRequested?.Invoke(this, e);
+        if (!FormDraft.HasErrors)
+            SaveRequested?.Invoke(this, e);
     }
+
     private void Cancel_Click(object sender, RoutedEventArgs e) => CancelRequested?.Invoke(this, e);
 }

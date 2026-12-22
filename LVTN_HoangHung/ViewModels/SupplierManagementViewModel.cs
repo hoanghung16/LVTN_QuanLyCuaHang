@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LVTN_HoangHung.Data.Repositories;
 using LVTN_HoangHung.Items;
@@ -35,6 +35,7 @@ public partial class SupplierManagementViewModel : ObservableObject
     [ObservableProperty] private string receiptFilter = "Tất cả trạng thái";
     [ObservableProperty] private string receiptPaymentFilter = "Tất cả thanh toán";
     [ObservableProperty] private bool isEditing;
+    [ObservableProperty] private bool isDetailOpen;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isDialogOpen;
     [ObservableProperty] private bool isReasonVisible;
@@ -49,11 +50,10 @@ public partial class SupplierManagementViewModel : ObservableObject
     [ObservableProperty] private string connectionSummary = "Chưa tải dữ liệu CSDL";
     [ObservableProperty] private string lastUpdated = "";
     public bool IsIdle => !IsBusy;
-    public bool CanBrowse => !IsBusy && !IsEditing && !IsAddOpen && !IsReceiptOpen;
+    public bool CanBrowse => !IsBusy && !IsEditing && !IsAddOpen && !IsReceiptOpen && !IsDialogOpen;
     public bool CanEditNew => IsAddOpen && !IsBusy;
     public bool CanSaveNew => CanEditNew && !AddDraft.HasErrors;
     public bool IsFormReadOnly => !IsEditing || IsBusy;
-    public bool HasDraft => Draft != null;
     public bool CanEdit => CanBrowse && SelectedSupplier != null;
     public bool CanDisable => CanEdit && SelectedSupplier?.Status == SupplierItem.Active;
     public bool CanEnable => CanEdit && SelectedSupplier?.Status == SupplierItem.Inactive;
@@ -65,12 +65,14 @@ public partial class SupplierManagementViewModel : ObservableObject
     public string PageText => page.ToString();
     public string Summary => $"{all.Count} nhà cung cấp · {all.Sum(x => x.ReceiptCount)} phiếu nhập liên kết";
     public string ActiveSummary => $"{all.Count(x => x.Status == SupplierItem.Active)} đang sử dụng";
-    public string SelectionSummary => SelectedSupplier == null ? "Chưa chọn nhà cung cấp" : $"Đã chọn: {SelectedSupplier.Code} · {SelectedSupplier.Name}";
-    public string PaginationSummary => filteredCount == 0 ? "Không có nhà cung cấp phù hợp" : $"Hiển thị {(page - 1) * PageSize + 1}–{Math.Min(page * PageSize, filteredCount)} trên {filteredCount} bản ghi";
+    public string SelectionSummary => SelectedSupplier == null
+        ? "Chưa chọn nhà cung cấp"
+        : $"Đã chọn: {SelectedSupplier.Code} · {SelectedSupplier.Name}";
+    public string PaginationSummary => filteredCount == 0
+        ? "Không có nhà cung cấp phù hợp"
+        : $"Hiển thị {(page - 1) * PageSize + 1}–{Math.Min(page * PageSize, filteredCount)} trên {filteredCount} bản ghi";
     public string ReceiptTitle => SelectedSupplier == null ? "Phiếu nhập liên kết" : $"Phiếu nhập liên kết · {SelectedSupplier.Code}";
     public string ReceiptSummary => $"{Receipts.Count} / {SelectedSupplier?.ReceiptCount ?? 0} phiếu";
-    public string FormTitle => Draft?.Id == 0 ? "Thêm nhà cung cấp" : "Thông tin nhà cung cấp";
-    public string FormSubtitle => IsEditing ? "Đang chỉnh sửa · Lưu để áp dụng thay đổi" : "Thông tin đang chọn";
 
     partial void OnSelectedSupplierChanged(SupplierItem? value)
     {
@@ -85,12 +87,12 @@ public partial class SupplierManagementViewModel : ObservableObject
             : "Chỉ xóa nhà cung cấp khi không còn phiếu nhập liên kết. Không xóa kèm dữ liệu liên quan.";
         NotifyState();
     }
+
     partial void OnDraftChanged(SupplierItem? value)
     {
         ConfigureValidation(value);
-        OnPropertyChanged(nameof(HasDraft));
-        OnPropertyChanged(nameof(FormTitle));
     }
+
     partial void OnAddDraftChanged(SupplierItem value) => ConfigureValidation(value);
 
     private void ConfigureValidation(SupplierItem? item)
@@ -118,36 +120,50 @@ public partial class SupplierManagementViewModel : ObservableObject
         if (ReferenceEquals(sender, Draft))
             Error = "";
     }
+
     partial void OnIsEditingChanged(bool value) => NotifyState();
     partial void OnIsAddOpenChanged(bool value) => NotifyState();
+    partial void OnIsDialogOpenChanged(bool value) => NotifyState();
     partial void OnIsReceiptOpenChanged(bool value) => NotifyState();
     partial void OnIsBusyChanged(bool value) => NotifyState();
+
     partial void OnSearchTextChanged(string value)
     {
         page = 1;
         Filter();
     }
+
     partial void OnSelectedFilterChanged(string value)
     {
         page = 1;
         Filter();
     }
+
     partial void OnReceiptSearchChanged(string value) => FilterReceipts();
     partial void OnReceiptFilterChanged(string value) => FilterReceipts();
     partial void OnReceiptPaymentFilterChanged(string value) => FilterReceipts();
 
     private void NotifyState()
     {
-        foreach (var name in new[] { nameof(IsIdle), nameof(CanBrowse), nameof(CanSaveNew), nameof(CanEditNew), nameof(CanEditDraft), nameof(IsFormReadOnly), nameof(CanEdit), nameof(CanDisable), nameof(CanEnable), nameof(CanSave), nameof(CanPrevious), nameof(CanNext), nameof(SelectionSummary), nameof(ReceiptTitle), nameof(FormSubtitle) })
+        foreach (var name in new[]
+        {
+            nameof(IsIdle), nameof(CanBrowse), nameof(CanSaveNew), nameof(CanEditNew), nameof(CanEditDraft),
+            nameof(IsFormReadOnly), nameof(CanEdit), nameof(CanDisable), nameof(CanEnable), nameof(CanSave),
+            nameof(CanPrevious), nameof(CanNext), nameof(SelectionSummary), nameof(ReceiptTitle)
+        })
             OnPropertyChanged(name);
     }
+
     [RelayCommand]
     private void Search()
     {
         page = 1;
         Filter();
     }
-    [RelayCommand] private void SearchReceipts() => FilterReceipts();
+
+    [RelayCommand]
+    private void SearchReceipts() => FilterReceipts();
+
     [RelayCommand]
     private void Previous()
     {
@@ -157,6 +173,7 @@ public partial class SupplierManagementViewModel : ObservableObject
             Filter();
         }
     }
+
     [RelayCommand]
     private void Next()
     {
@@ -166,6 +183,7 @@ public partial class SupplierManagementViewModel : ObservableObject
             Filter();
         }
     }
+
     private void Filter(int? selectId = null)
     {
         var query = SearchText.Trim();
@@ -173,6 +191,12 @@ public partial class SupplierManagementViewModel : ObservableObject
             (query.Length == 0 || x.Code.Contains(query, StringComparison.OrdinalIgnoreCase) || x.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || x.Phone.Contains(query, StringComparison.OrdinalIgnoreCase)))
             .ToList();
         filteredCount = rows.Count;
+        if (selectId.HasValue)
+        {
+            var index = rows.FindIndex(x => x.Id == selectId);
+            if (index >= 0)
+                page = index / PageSize + 1;
+        }
         page = Math.Clamp(page, 1, Math.Max(1, (rows.Count + PageSize - 1) / PageSize));
         var oldId = selectId ?? SelectedSupplier?.Id;
         Suppliers.Clear();
@@ -183,6 +207,7 @@ public partial class SupplierManagementViewModel : ObservableObject
             OnPropertyChanged(name);
         NotifyState();
     }
+
     private void FilterReceipts()
     {
         Receipts.Clear();
@@ -194,7 +219,9 @@ public partial class SupplierManagementViewModel : ObservableObject
         OnPropertyChanged(nameof(ReceiptSummary));
     }
 
-    [RelayCommand] private Task Reload() => LoadAsync();
+    [RelayCommand]
+    private Task Reload() => LoadAsync();
+
     public async Task LoadAsync()
     {
         if (IsBusy || IsEditing || IsAddOpen)
@@ -213,6 +240,7 @@ public partial class SupplierManagementViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
     private async Task ReloadAsync(int? id = null)
     {
         all = await repository.LoadAsync();
@@ -220,6 +248,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         LastUpdated = $"Dữ liệu cập nhật {DateTime.Now:HH:mm · dd/MM/yyyy}";
         Filter(id);
     }
+
     [RelayCommand]
     private void Add()
     {
@@ -229,6 +258,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         AddError = "";
         IsAddOpen = true;
     }
+
     [RelayCommand]
     private void CancelAdd()
     {
@@ -238,6 +268,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         AddDraft = new SupplierItem();
         AddError = "";
     }
+
     [RelayCommand]
     private async Task SaveNewAsync()
     {
@@ -255,25 +286,39 @@ public partial class SupplierManagementViewModel : ObservableObject
         var snapshot = AddDraft.Copy();
         await PersistAsync(async () => await repository.SaveAsync(snapshot), "Đã thêm nhà cung cấp.");
     }
+
+    public IRelayCommand CloseDetailsCommand => CancelCommand;
+
+    [RelayCommand]
+    private void ViewDetails()
+    {
+        if (CanEdit)
+            IsDetailOpen = true;
+    }
+
     [RelayCommand]
     private void Edit()
     {
         if (CanEdit)
         {
             Draft = SelectedSupplier!.Copy();
+            IsDetailOpen = true;
             IsEditing = true;
             Error = "";
         }
     }
+
     [RelayCommand]
     private void Cancel()
     {
         if (IsBusy)
             return;
         Draft = SelectedSupplier?.Copy();
+        IsDetailOpen = false;
         IsEditing = false;
         Error = "";
     }
+
     [RelayCommand]
     private async Task SaveAsync()
     {
@@ -297,6 +342,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         }
         await PersistAsync(async () => await repository.SaveAsync(snapshot), "Đã lưu nhà cung cấp.");
     }
+
     private async Task PersistAsync(Func<Task<int?>> write, string message)
     {
         if (IsBusy)
@@ -306,12 +352,15 @@ public partial class SupplierManagementViewModel : ObservableObject
         {
             var id = await write();
             IsAddOpen = false;
+            var keepFilters = IsDetailOpen;
+            IsDetailOpen = false;
             IsEditing = false;
             Error = "";
-            SearchText = "";
-            SelectedFilter = StatusFilters[0];
-            if (id.HasValue)
-                page = Math.Max(1, (all.Count(x => x.Id < id.Value) / PageSize) + 1);
+            if (!keepFilters)
+            {
+                SearchText = "";
+                SelectedFilter = StatusFilters[0];
+            }
             try
             {
                 await ReloadAsync(id);
@@ -337,32 +386,43 @@ public partial class SupplierManagementViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
     [RelayCommand]
     private void Disable()
     {
         if (!CanDisable)
             return;
         var item = SelectedSupplier!;
-        ShowDialog("Xác nhận ngừng sử dụng", $"Ngừng sử dụng {item.Code} · {item.Name}? Nhà cung cấp sẽ không được chọn cho phiếu nhập mới. Các phiếu nhập và dữ liệu liên kết được giữ nguyên.", "", "Ngừng sử dụng",
+        ShowDialog(
+            "Xác nhận ngừng sử dụng",
+            $"Ngừng sử dụng {item.Code} · {item.Name}? Nhà cung cấp sẽ không được chọn cho phiếu nhập mới. Các phiếu nhập và dữ liệu liên kết được giữ nguyên.",
+            "",
+            "Ngừng sử dụng",
             () => PersistAsync(async () =>
             {
                 await repository.SetStatusAsync(item.Id, false, Reason, item.OriginalState);
                 return item.Id;
             }, "Đã ngừng sử dụng nhà cung cấp."), reason: true);
     }
+
     [RelayCommand]
     private void Enable()
     {
         if (!CanEnable)
             return;
         var item = SelectedSupplier!;
-        ShowDialog("Xác nhận sử dụng lại", $"Sử dụng lại {item.Code} · {item.Name}?", "Nhà cung cấp có thể được chọn cho phiếu nhập mới.", "Sử dụng lại",
+        ShowDialog(
+            "Xác nhận sử dụng lại",
+            $"Sử dụng lại {item.Code} · {item.Name}?",
+            "Nhà cung cấp có thể được chọn cho phiếu nhập mới.",
+            "Sử dụng lại",
             () => PersistAsync(async () =>
             {
                 await repository.SetStatusAsync(item.Id, true, "", item.OriginalState);
                 return item.Id;
             }, "Đã sử dụng lại nhà cung cấp."));
     }
+
     [RelayCommand]
     private void Delete()
     {
@@ -372,16 +432,24 @@ public partial class SupplierManagementViewModel : ObservableObject
         if (item.ReceiptCount > 0)
         {
             var receipt = item.LatestReceipt!;
-            ShowDialog("Không thể xóa nhà cung cấp", $"{item.Code} · {item.Name} còn phiếu nhập {receipt.Code} ({receipt.Status}) nên không thể xóa. Không xóa dây chuyền. Phiếu đã xác nhận hoặc đã hủy vẫn là dữ liệu cần giữ.", "Có thể chọn Ngừng sử dụng để ngăn chọn cho phiếu nhập mới và giữ nguyên lịch sử.");
+            ShowDialog(
+                "Không thể xóa nhà cung cấp",
+                $"{item.Code} · {item.Name} còn phiếu nhập {receipt.Code} ({receipt.Status}) nên không thể xóa. Không xóa dây chuyền. Phiếu đã xác nhận hoặc đã hủy vẫn là dữ liệu cần giữ.",
+                "Có thể chọn Ngừng sử dụng để ngăn chọn cho phiếu nhập mới và giữ nguyên lịch sử.");
             return;
         }
-        ShowDialog("Xác nhận xóa nhà cung cấp", $"Xóa {item.Code} · {item.Name}? Chỉ xóa khi không còn phiếu nhập hoặc giao dịch cần giữ. Không xóa kèm dữ liệu liên quan. Hành động không thể hoàn tác.", "", "Xóa",
+        ShowDialog(
+            "Xác nhận xóa nhà cung cấp",
+            $"Xóa {item.Code} · {item.Name}? Chỉ xóa khi không còn phiếu nhập hoặc giao dịch cần giữ. Không xóa kèm dữ liệu liên quan. Hành động không thể hoàn tác.",
+            "",
+            "Xóa",
             () => PersistAsync(async () =>
             {
                 await repository.DeleteAsync(item.Id, item.OriginalState);
                 return null;
             }, "Đã xóa nhà cung cấp."), destructive: true);
     }
+
     [RelayCommand]
     private async Task ViewReceiptAsync(SupplierReceiptItem? receipt)
     {
@@ -402,17 +470,21 @@ public partial class SupplierManagementViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
     [RelayCommand]
     private void CloseReceipt()
     {
-        if (!IsBusy) IsReceiptOpen = false;
+        if (!IsBusy)
+            IsReceiptOpen = false;
     }
+
     [RelayCommand]
     private void CloseDialog()
     {
         if (!IsBusy)
             IsDialogOpen = false;
     }
+
     [RelayCommand]
     private async Task ConfirmAsync()
     {
@@ -423,6 +495,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         if (action != null)
             await action();
     }
+
     private void ShowDialog(string title, string message, string detail = "", string confirm = "Đóng", Func<Task>? action = null, bool reason = false, bool destructive = false)
     {
         DialogTitle = title;
@@ -436,6 +509,7 @@ public partial class SupplierManagementViewModel : ObservableObject
         IsDestructive = destructive;
         IsDialogOpen = true;
     }
+
     private void Report(Exception ex)
     {
         System.Diagnostics.Debug.WriteLine(ex);

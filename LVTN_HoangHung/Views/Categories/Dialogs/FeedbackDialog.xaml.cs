@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 
 namespace LVTN_HoangHung.Views.Categories.Dialogs;
+
 public partial class FeedbackDialog : UserControl
 {
     public FeedbackDialog() => InitializeComponent();
@@ -13,6 +14,7 @@ public partial class FeedbackDialog : UserControl
 
     private Action? _feedbackAction;
     private IInputElement? _feedbackFocus;
+
     public void Show(string title, string message, string detail, string confirm, Action? action, bool blocked = false)
     {
         _feedbackFocus = System.Windows.Input.Keyboard.FocusedElement;

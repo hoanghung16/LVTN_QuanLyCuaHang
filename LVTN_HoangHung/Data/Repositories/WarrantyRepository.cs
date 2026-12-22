@@ -80,11 +80,16 @@ public sealed class WarrantyRepository : IWarrantyRepository
         await using var command = db.Database.GetDbConnection().CreateCommand();
         command.CommandText = "SELECT CASE WHEN COL_LENGTH('dbo.THIET_BI', 'ngay_bat_dau_bao_hanh') IS NOT NULL AND COL_LENGTH('dbo.THIET_BI', 'ngay_ket_thuc_bao_hanh') IS NOT NULL THEN 1 ELSE 0 END";
         if (Convert.ToInt32(await command.ExecuteScalarAsync()) != 1) return;
-        command.CommandText = "SELECT ma_seri, ngay_bat_dau_bao_hanh, ngay_ket_thuc_bao_hanh FROM dbo.THIET_BI";
+        command.CommandText = "SELECT CASE WHEN COL_LENGTH('dbo.CT_HOA_DON', 'so_thang_bao_hanh') IS NULL THEN 0 ELSE 1 END";
+        var hasMonths = Convert.ToInt32(await command.ExecuteScalarAsync()) == 1;
+        command.CommandText = "SELECT t.ma_seri, t.ngay_bat_dau_bao_hanh, t.ngay_ket_thuc_bao_hanh, " +
+            (hasMonths ? "c.so_thang_bao_hanh" : "CAST(NULL AS int)") +
+            " FROM dbo.THIET_BI t LEFT JOIN dbo.CT_HOA_DON c ON c.ma_ct_hd=t.ma_ct_hd";
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())
         {
             if (!devices.TryGetValue(reader.GetString(0), out var device)) continue;
+            device.WarrantyMonths = reader.IsDBNull(3) ? null : reader.GetInt32(3);
             device.WarrantyStart = reader.IsDBNull(1) ? null : reader.GetDateTime(1);
             device.WarrantyEnd = reader.IsDBNull(2) ? null : reader.GetDateTime(2);
         }

@@ -32,6 +32,8 @@ public static class SaleValidation
         var serials = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var line in invoice.Lines)
         {
+            if (line.WarrantyMonths is not (0 or 3 or 6 or 12 or 24))
+                return $"{line.Name}: Hãy chọn thời hạn bảo hành (không bảo hành, 3, 6, 12 hoặc 24 tháng).";
             if (line.SkipPromotions && (line.Discount != 0 || line.Promotions.Count != 0))
                 return "Đã bỏ khuyến mãi thì dòng hàng phải có tiền giảm bằng 0 và không có chương trình đã chọn.";
             if (line.Quantity is < 1 or > 1000000) return "Số lượng phải từ 1 đến 1.000.000.";

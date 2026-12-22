@@ -1,4 +1,4 @@
-using LVTN_HoangHung.Items;
+﻿using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Validation;
 using LVTN_HoangHung.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -68,7 +68,20 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<CategoryFeedbackRequest>? FeedbackRequested;
     public event Action? AddRequested;
-    public event Action? EditRequested;
+
+    public bool IsDetailOpen
+    {
+        get; private set;
+    }
+    public bool IsEditing
+    {
+        get; private set;
+    }
+    public IRelayCommand ViewDetailsCommand
+    {
+        get;
+    }
+    public IRelayCommand CloseDetailsCommand => CancelCommand;
     public IRelayCommand AddCommand
     {
         get;
@@ -137,13 +150,10 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         CategoriesView = CollectionViewSource.GetDefaultView(Categories);
         CategoriesView.Filter = FilterCategory;
         AddCommand = new RelayCommand(() => AddRequested?.Invoke());
-        EditCommand = new RelayCommand(() => EditRequested?.Invoke());
+        ViewDetailsCommand = new RelayCommand(() => OpenDetails(false));
+        EditCommand = new RelayCommand(() => OpenDetails(true));
         SaveCommand = new AsyncRelayCommand(SaveCategoryAsync, () => CanSave);
-        CancelCommand = new RelayCommand(() =>
-        {
-            SelectedCategory = null;
-            ResetDraft();
-        });
+        CancelCommand = new RelayCommand(CloseDetails);
         DisableCommand = new RelayCommand(DisableCategory);
         EnableCommand = new RelayCommand(EnableCategory);
         DeleteCommand = new RelayCommand(DeleteCategory);
@@ -164,9 +174,31 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     }
 
     public bool IsIdle => !IsBusy;
+
+    private void OpenDetails(bool edit)
+    {
+        if (!HasSelection || IsBusy)
+            return;
+        IsEditing = edit;
+        IsDetailOpen = true;
+        OnPropertyChanged(nameof(IsEditing));
+        OnPropertyChanged(nameof(IsDetailOpen));
+    }
+
+    private void CloseDetails()
+    {
+        if (!IsDetailOpen)
+            return;
+        IsDetailOpen = false;
+        IsEditing = false;
+        OnPropertyChanged(nameof(IsDetailOpen));
+        OnPropertyChanged(nameof(IsEditing));
+        ResetDraft();
+    }
     public string ConnectionSummary { get; private set; } = "Chưa tải dữ liệu CSDL";
 
     private static int Id(CategoryItem brand) => int.Parse(brand.Code[2..]);
+
     public async Task LoadAsync()
     {
         if (IsBusy)
@@ -218,6 +250,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         try
         {
             await write();
+            CloseDetails();
             try
             {
                 await ReloadAsync(selectedId);
@@ -225,7 +258,12 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                ShowFeedback("Đã lưu CSDL", "Dữ liệu đã được ghi nhưng chưa tải lại được danh sách.", "Mở lại trang để cập nhật dữ liệu.", "Đóng", null);
+                ShowFeedback(
+                    "Đã lưu CSDL",
+                    "Dữ liệu đã được ghi nhưng chưa tải lại được danh sách.",
+                    "Mở lại trang để cập nhật dữ liệu.",
+                    "Đóng",
+                    null);
                 return;
             }
 
@@ -299,7 +337,12 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                ShowFeedback("Đã thêm danh mục", "CSDL đã lưu nhưng chưa tải lại được danh sách.", "Mở lại trang để cập nhật dữ liệu.", "Đóng", null);
+                ShowFeedback(
+                    "Đã thêm danh mục",
+                    "CSDL đã lưu nhưng chưa tải lại được danh sách.",
+                    "Mở lại trang để cập nhật dữ liệu.",
+                    "Đóng",
+                    null);
                 return null;
             }
 
@@ -351,7 +394,9 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         }, Id(brand), "Đã lưu thay đổi vào CSDL.");
     }
 
-    public string NameError => EditDraft is null ? "" : CategoryValidation.Name(EditDraft.Name, Categories.Any(b => b != SelectedCategory && string.Equals(b.Name, (EditDraft.Name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)));
+    public string NameError => EditDraft is null
+        ? ""
+        : CategoryValidation.Name(EditDraft.Name, Categories.Any(b => b != SelectedCategory && string.Equals(b.Name, (EditDraft.Name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)));
     public string DescriptionError => EditDraft is null ? "" : CategoryValidation.Description(EditDraft.Description);
     public string StatusError => EditDraft is null ? "" : CategoryValidation.Status(EditDraft.Status);
     public bool CanSave => !IsBusy && EditDraft is not null && NameError == "" && DescriptionError == "" && StatusError == "";
@@ -386,6 +431,7 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
     }
 
     private string? _draftStatus;
+
     private void EditDraft_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         UpdateValidation();
@@ -396,7 +442,12 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         if (previous == next)
             return;
         _draftStatus = next;
-        ShowFeedback(next == InactiveStatus ? "Xác nhận ngừng sử dụng" : "Xác nhận sử dụng lại", $"Chuyển danh mục {draft.Name} sang trạng thái {next}?", next == InactiveStatus ? "Danh mục ngừng sử dụng không áp dụng cho sản phẩm mới. Thay đổi có hiệu lực sau khi lưu; dữ liệu liên kết được giữ nguyên." : "Danh mục có thể áp dụng cho sản phẩm mới sau khi lưu.", "Xác nhận", () =>
+        ShowFeedback(
+            next == InactiveStatus ? "Xác nhận ngừng sử dụng" : "Xác nhận sử dụng lại",
+            $"Chuyển danh mục {draft.Name} sang trạng thái {next}?",
+            next == InactiveStatus ? "Danh mục ngừng sử dụng không áp dụng cho sản phẩm mới. Thay đổi có hiệu lực sau khi lưu; dữ liệu liên kết được giữ nguyên." : "Danh mục có thể áp dụng cho sản phẩm mới sau khi lưu.",
+            "Xác nhận",
+            () =>
         {
         }, cancel: () =>
         {
@@ -413,7 +464,12 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
         if (SelectedCategory is null)
             return;
         var brand = SelectedCategory;
-        ShowFeedback("Xác nhận ngừng sử dụng", "Danh mục sẽ được chuyển sang trạng thái Ngừng sử dụng.", "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.", "Ngừng sử dụng", () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus, brand.OriginalState), Id(brand), "Đã ngừng sử dụng danh mục."));
+        ShowFeedback(
+            "Xác nhận ngừng sử dụng",
+            "Danh mục sẽ được chuyển sang trạng thái Ngừng sử dụng.",
+            "Dữ liệu lịch sử và sản phẩm đã liên kết được giữ nguyên, nhưng không thể chọn cho sản phẩm mới.",
+            "Ngừng sử dụng",
+            () => _ = PersistAsync(() => _repository.SetStatusAsync(Id(brand), InactiveStatus, brand.OriginalState), Id(brand), "Đã ngừng sử dụng danh mục."));
     }
 
     private void EnableCategory()
@@ -430,12 +486,23 @@ public class CategoryManagementViewModel : INotifyPropertyChanged
             return;
         if (SelectedCategory.ProductCount > 0)
         {
-            ShowFeedback("Không thể xóa danh mục", $"Danh mục {SelectedCategory.Name} ({SelectedCategory.Code}) không thể xóa vì hiện còn {SelectedCategory.ProductCount} sản phẩm liên kết.", "Bạn có thể chuyển sang trạng thái Ngừng sử dụng để ngăn chọn cho sản phẩm mới, đồng thời giữ nguyên dữ liệu và lịch sử.", "Đóng", null, true);
+            ShowFeedback(
+                "Không thể xóa danh mục",
+                $"Danh mục {SelectedCategory.Name} ({SelectedCategory.Code}) không thể xóa vì hiện còn {SelectedCategory.ProductCount} sản phẩm liên kết.",
+                "Bạn có thể chuyển sang trạng thái Ngừng sử dụng để ngăn chọn cho sản phẩm mới, đồng thời giữ nguyên dữ liệu và lịch sử.",
+                "Đóng",
+                null,
+                true);
             return;
         }
 
         var brand = SelectedCategory;
-        ShowFeedback("Xác nhận xóa danh mục", $"Bạn có chắc muốn xóa danh mục {brand.Name} ({brand.Code})? Hành động này không thể hoàn tác.", "Danh mục không còn sản phẩm liên kết và đủ điều kiện xóa vĩnh viễn khỏi hệ thống.", "Xóa danh mục", () =>
+        ShowFeedback(
+            "Xác nhận xóa danh mục",
+            $"Bạn có chắc muốn xóa danh mục {brand.Name} ({brand.Code})? Hành động này không thể hoàn tác.",
+            "Danh mục không còn sản phẩm liên kết và đủ điều kiện xóa vĩnh viễn khỏi hệ thống.",
+            "Xóa danh mục",
+            () =>
         {
             _ = PersistAsync(() => _repository.DeleteAsync(Id(brand), brand.OriginalState), null, "Đã xóa danh mục khỏi CSDL.");
         });

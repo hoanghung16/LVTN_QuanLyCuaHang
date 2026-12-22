@@ -1,3 +1,4 @@
+﻿using LVTN_HoangHung.Views.Common.Behaviors;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.ViewModels;
 using System.Windows;
@@ -21,7 +22,8 @@ public partial class CustomerManagementView : UserControl
         InitializeComponent();
         this.viewModel = viewModel;
         DataContext = viewModel;
-        if (loadOnOpen) Loaded += async (_, _) => await viewModel.LoadAsync();
+        if (loadOnOpen)
+            Loaded += async (_, _) => await viewModel.LoadAsync();
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(viewModel.IsAddOpen))
@@ -31,16 +33,9 @@ public partial class CustomerManagementView : UserControl
                     addFocus = Keyboard.FocusedElement;
                     Dispatcher.BeginInvoke(() => AddOverlay.FocusName());
                 }
-                else addFocus?.Focus();
+                else
+                    addFocus?.Focus();
             }
-            if (e.PropertyName == nameof(viewModel.HasDraft))
-            {
-                DetailsColumn.Width = viewModel.HasDraft ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-                DetailsColumn.MinWidth = viewModel.HasDraft ? 300 : 0;
-                DetailsGap.Width = new GridLength(viewModel.HasDraft ? 20 : 0);
-            }
-            if (e.PropertyName == nameof(viewModel.IsEditing) && viewModel.IsEditing)
-                Dispatcher.BeginInvoke(() => { EditName.Focus(); EditName.SelectAll(); });
             if (e.PropertyName == nameof(viewModel.IsDialogOpen) && viewModel.IsDialogOpen)
             {
                 previousFocus = Keyboard.FocusedElement;
@@ -57,27 +52,33 @@ public partial class CustomerManagementView : UserControl
         };
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Escape || viewModel.IsBusy) return;
-            if (viewModel.IsDialogOpen) viewModel.CloseDialogCommand.Execute(null);
-            else if (viewModel.IsInvoiceOpen) viewModel.CloseInvoiceCommand.Execute(null);
-            else if (viewModel.IsAddOpen) viewModel.CancelAddCommand.Execute(null);
-            else if (viewModel.IsEditing) viewModel.CancelCommand.Execute(null);
-            else viewModel.CloseDetailsCommand.Execute(null);
+            if (e.Key != Key.Escape || viewModel.IsBusy)
+                return;
+            if (viewModel.IsDialogOpen)
+                viewModel.CloseDialogCommand.Execute(null);
+            else if (viewModel.IsInvoiceOpen)
+                viewModel.CloseInvoiceCommand.Execute(null);
+            else if (viewModel.IsAddOpen)
+                viewModel.CancelAddCommand.Execute(null);
+            else
+                return;
             e.Handled = true;
         };
     }
 
     private void InvoiceList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (ItemsControl.ContainerFromElement(InvoiceList, e.OriginalSource as DependencyObject) is DataGridRow)
+        if (RowActions.IsDataRow(InvoiceList, e))
             viewModel.OpenInvoiceCommand.Execute(null);
     }
 
     private void PrintInvoice_Click(object sender, RoutedEventArgs e)
     {
-        if (!viewModel.CanViewInvoice || viewModel.SelectedInvoice is not { } invoice) return;
+        if (!viewModel.CanViewInvoice || viewModel.SelectedInvoice is not { } invoice)
+            return;
         var print = new PrintDialog();
-        if (print.ShowDialog() != true) return;
+        if (print.ShowDialog() != true)
+            return;
         try
         {
             var document = CreateInvoiceDocument(invoice, viewModel.SelectedCustomer!);
@@ -98,17 +99,20 @@ public partial class CustomerManagementView : UserControl
         document.Blocks.Add(new Paragraph(new Run("HOÀNG HƯNG · HÓA ĐƠN BÁN HÀNG")) { FontSize = 20, FontWeight = FontWeights.Bold });
         document.Blocks.Add(new Paragraph(new Run($"{invoice.Code} · {invoice.Date:dd/MM/yyyy HH:mm}\n{invoice.StatusText}\nKhách hàng: {customer.Code} · {customer.Name}\nĐiện thoại: {customer.Phone}\nĐịa chỉ: {customer.Address}")));
         var table = new Table { CellSpacing = 0 };
-        foreach (var width in new[] { 3d, 1d, 1.7d, 1.7d, 1.7d }) table.Columns.Add(new TableColumn { Width = new GridLength(width, GridUnitType.Star) });
+        foreach (var width in new[] { 3d, 1d, 1.7d, 1.7d, 1.7d })
+            table.Columns.Add(new TableColumn { Width = new GridLength(width, GridUnitType.Star) });
         var group = new TableRowGroup();
         table.RowGroups.Add(group);
         void AddRow(params string[] cells)
         {
             var row = new TableRow();
-            foreach (var cell in cells) row.Cells.Add(new TableCell(new Paragraph(new Run(cell))) { Padding = new Thickness(5), BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(0, 0, 0, 1) });
+            foreach (var cell in cells)
+                row.Cells.Add(new TableCell(new Paragraph(new Run(cell))) { Padding = new Thickness(5), BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(0, 0, 0, 1) });
             group.Rows.Add(row);
         }
         AddRow("Sản phẩm / Biến thể", "SL", "Đơn giá", "Giảm giá", "Thành tiền");
-        foreach (var line in invoice.Lines) AddRow($"{line.Product}\n{line.Variant}", line.Quantity.ToString(), line.PriceText, CustomerInvoiceItem.Money(line.Discount), line.TotalText);
+        foreach (var line in invoice.Lines)
+            AddRow($"{line.Product}\n{line.Variant}", line.Quantity.ToString(), line.PriceText, CustomerInvoiceItem.Money(line.Discount), line.TotalText);
         document.Blocks.Add(table);
         document.Blocks.Add(new Paragraph(new Run($"Tổng thanh toán: {invoice.TotalText}")) { FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Right });
         return document;

@@ -18,15 +18,10 @@ public partial class SupplierManagementView : UserControl
         InitializeComponent();
         this.viewModel = viewModel;
         DataContext = viewModel;
-        if (loadOnOpen) Loaded += async (_, _) => await viewModel.LoadAsync();
+        if (loadOnOpen)
+            Loaded += async (_, _) => await viewModel.LoadAsync();
         viewModel.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(viewModel.IsEditing) && viewModel.IsEditing)
-                Dispatcher.BeginInvoke(() =>
-                {
-                    EditName.Focus();
-                    EditName.SelectAll();
-                });
             if (e.PropertyName == nameof(viewModel.IsReceiptOpen))
             {
                 if (viewModel.IsReceiptOpen)
@@ -34,7 +29,8 @@ public partial class SupplierManagementView : UserControl
                     receiptFocus = Keyboard.FocusedElement;
                     Dispatcher.BeginInvoke(() => ReceiptOverlay.FocusClose());
                 }
-                else receiptFocus?.Focus();
+                else
+                    receiptFocus?.Focus();
             }
             if (e.PropertyName == nameof(viewModel.IsAddOpen))
             {
@@ -75,16 +71,5 @@ public partial class SupplierManagementView : UserControl
                 e.Handled = true;
             }
         };
-    }
-
-    private void Table_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (sender is not DataGrid table)
-            return;
-        var available = Math.Max(0, table.ActualWidth - 22);
-        if (table.Columns.Count != 5)
-            return;
-        var fixedWidth = table.Columns.Where((_, index) => index != 1).Sum(column => column.Width.Value);
-        table.Columns[1].Width = new DataGridLength(Math.Max(90, available - fixedWidth));
     }
 }
