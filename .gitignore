@@ -33,3 +33,6 @@ TestResults/
 
 # WPF temporary projects generated during build
 *_wpftmp.csproj
+
+# Keep local smoke tests out of the application repository
+/verification/
