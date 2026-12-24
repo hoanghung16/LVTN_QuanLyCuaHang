@@ -24,7 +24,7 @@ public sealed record ReportSaleLine(int InvoiceId, DateTime Date, int VariantId,
     public decimal Net => Gross - Discount;
 }
 public sealed record ReportPurchaseLine(int ReceiptId, DateTime Date, int VariantId, long Quantity, decimal Amount);
-public sealed record ReportStock(int VariantId, string Name, string Configuration, long Stock);
+public sealed record ReportStock(int VariantId, string Name, string Configuration, long Stock, int ProductId, bool ProductActive);
 public sealed record ReportWarranty(int Id, DateTime Date, string Serial, string Name, string Status);
 public sealed record ReportBar(string Label, decimal Amount, double Height)
 {
@@ -45,9 +45,30 @@ public sealed class ReportSnapshot
     public decimal Gross => Sales.Sum(x => x.Gross);
     public decimal Discount => Sales.Sum(x => x.Discount);
     public decimal Net => Sales.Sum(x => x.Net);
+    public decimal PurchaseTotal => Purchases.Sum(x => x.Amount);
+    public decimal SalesPurchaseDifference => Net - PurchaseTotal;
+    public int DifferenceSign => Math.Sign(SalesPurchaseDifference);
+    public string DifferenceText => Money(SalesPurchaseDifference);
+    public string DifferenceTitle => DifferenceSign switch
+    {
+        < 0 when Sales.Count == 0 => "Đã nhập hàng, chưa có doanh thu trong kỳ",
+        < 0 => "Doanh thu chưa đủ bù giá trị hàng nhập",
+        > 0 => "Doanh thu cao hơn giá trị hàng nhập",
+        _ when Sales.Count == 0 && Purchases.Count == 0 => "Chưa phát sinh bán hoặc nhập hàng",
+        _ => "Doanh thu bằng giá trị hàng nhập"
+    };
+    public string DifferenceCalculation => $"Doanh thu thuần {Money(Net)} − Giá trị hàng nhập {Money(PurchaseTotal)}";
+    public const string DifferenceNote = "Tính cả phiếu nhập chưa thanh toán. Chênh lệch này chưa phản ánh lãi lỗ thực tế.";
     public long Sold => Sales.Sum(x => x.Quantity);
     public long Imported => Purchases.Sum(x => x.Quantity);
+    public int ReceiptCount => Purchases.Select(x => x.ReceiptId).Distinct().Count();
     public long CurrentStock => Stock.Sum(x => x.Stock);
+    public (int Low, int Empty) StockAlerts(int threshold)
+    {
+        var quantities = Stock.Where(x => x.ProductActive).GroupBy(x => x.ProductId)
+            .Select(group => group.Sum(x => x.Stock)).ToList();
+        return (quantities.Count(q => q > 0 && q <= threshold), quantities.Count(q => q == 0));
+    }
     public int InvoiceCount => Sales.Select(x => x.InvoiceId).Distinct().Count();
     public List<ReportBrand> Brands => Sales.GroupBy(x => x.Brand).Select(g => new ReportBrand(g.Key, g.Sum(x => x.Net), Net == 0 ? 0 : (double)(g.Sum(x => x.Net) / Net * 100))).OrderByDescending(x => x.Amount).ToList();
     // Group long periods by month to keep chart labels readable; daily detail remains complete.
@@ -63,7 +84,7 @@ public sealed class ReportSnapshot
             return points.Select(x => new ReportBar(x.Label, x.Value, (double)(x.Value / max * 170))).ToList();
         }
     }
-    public static string Money(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
+    public static string Money(decimal value) => value.ToString("#,##0.##", CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
     public DataTable Table(string kind)
     {
         var table = new DataTable(kind) { Locale = CultureInfo.GetCultureInfo("vi-VN") };

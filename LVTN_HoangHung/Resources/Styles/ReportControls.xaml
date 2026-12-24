@@ -17,6 +17,15 @@
         <Setter Property="FontSize" Value="12" />
     </Style>
 
+    <Style x:Key="ReportMessage" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+        <Setter Property="Margin" Value="0,8,0,0" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="Heading" TargetType="TextBlock">
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -28,6 +37,28 @@
         <Setter Property="Margin" Value="0,0,12,12" />
     </Style>
 
+    <Style x:Key="ReportCellText" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="ReportNumberText" TargetType="TextBlock" BasedOn="{StaticResource ReportCellText}">
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+
+    <DataTemplate x:Key="ReportHeaderText">
+        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+    </DataTemplate>
+
+    <Style x:Key="ReportHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter Property="Padding" Value="10,9" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="ReportNumberHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ReportHeader}">
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+
     <Style x:Key="ReportGrid" TargetType="DataGrid">
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="AutoGenerateColumns" Value="True" />
@@ -35,11 +66,11 @@
         <Setter Property="CanUserDeleteRows" Value="False" />
         <Setter Property="MaxHeight" Value="440" />
         <Setter Property="MinHeight" Value="80" />
-        <Setter Property="ColumnWidth" Value="SizeToHeader" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="EnableRowVirtualization" Value="True" />
-        <Setter Property="EnableColumnVirtualization" Value="True" />
-        <Setter Property="RowHeight" Value="38" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="MinRowHeight" Value="40" />
         <Setter Property="GridLinesVisibility" Value="Horizontal" />
         <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderBrush}" />
     </Style>
@@ -61,9 +92,14 @@
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
+                        <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Tab" Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Tab" Property="Background" Value="{StaticResource PrimaryBrush}" />
+                            <Setter TargetName="Tab" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -87,29 +123,41 @@
     <SolidColorBrush x:Key="ReportGreenBrush" Color="#147D45" />
     <SolidColorBrush x:Key="ReportGreenSoftBrush" Color="#EDF9F1" />
 
-    <Style x:Key="ReportGreenCard" TargetType="Border" BasedOn="{StaticResource Card}">
-        <Setter Property="Background" Value="{StaticResource ReportGreenSoftBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ReportGreenBrush}" />
-        <Setter Property="BorderThickness" Value="4,1,1,1" />
-    </Style>
-
-    <Style x:Key="ReportGreenValue" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource ReportGreenBrush}" />
-        <Setter Property="FontSize" Value="27" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
     <SolidColorBrush x:Key="ReportRedBrush" Color="#B42318" />
     <SolidColorBrush x:Key="ReportRedSoftBrush" Color="#FFF1F0" />
 
-    <Style x:Key="ReportRedCard" TargetType="Border" BasedOn="{StaticResource Card}">
-        <Setter Property="Background" Value="{StaticResource ReportRedSoftBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource ReportRedBrush}" />
-        <Setter Property="BorderThickness" Value="4,1,1,1" />
-    </Style>
+    <DataTemplate x:Key="ReportMetricTemplate">
+        <Border x:Name="Panel" Style="{StaticResource ReportBlueCard}" Margin="6,0,6,14" Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,5">
+                    <TextBlock Text="{Binding Value}" Style="{StaticResource ReportBlueValue}"
+                               Foreground="{Binding BorderBrush, ElementName=Panel}" />
+                </Viewbox>
+                <TextBlock Text="{Binding Caption}" Style="{StaticResource Muted}" />
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Tone}" Value="Positive">
+                <Setter TargetName="Panel" Property="Background" Value="{StaticResource ReportGreenSoftBrush}" />
+                <Setter TargetName="Panel" Property="BorderBrush" Value="{StaticResource ReportGreenBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tone}" Value="Attention">
+                <Setter TargetName="Panel" Property="Background" Value="{StaticResource ReportRedSoftBrush}" />
+                <Setter TargetName="Panel" Property="BorderBrush" Value="{StaticResource ReportRedBrush}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 
-    <Style x:Key="ReportRedValue" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource ReportRedBrush}" />
-        <Setter Property="FontSize" Value="27" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style x:Key="ReportSection" TargetType="Expander">
+        <Setter Property="IsExpanded" Value="True" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="HeaderTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" FontSize="17" FontWeight="SemiBold" Margin="6,8" TextWrapping="Wrap" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 </ResourceDictionary>

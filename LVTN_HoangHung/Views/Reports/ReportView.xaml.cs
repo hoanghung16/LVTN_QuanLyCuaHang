@@ -1,7 +1,11 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
-using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Threading;
+using System.ComponentModel;
+using System.Printing;
 using LVTN_HoangHung.Services;
 using LVTN_HoangHung.ViewModels;
 using Microsoft.Win32;
@@ -11,6 +15,7 @@ namespace LVTN_HoangHung.Views.Reports;
 public partial class ReportView : UserControl
 {
     private readonly ReportViewModel viewModel;
+    private readonly DispatcherTimer refreshTimer = new();
 
     public ReportView() : this(new ReportViewModel()) { }
     public ReportView(ReportViewModel viewModel, bool autoLoad = true)
@@ -18,11 +23,25 @@ public partial class ReportView : UserControl
         InitializeComponent();
         this.viewModel = viewModel;
         DataContext = viewModel;
-        Loaded += async (_, _) => { if (autoLoad) await viewModel.LoadAsync(); };
-        Unloaded += (_, _) => viewModel.CancelLoading();
+        refreshTimer.Tick += async (_, _) =>
+        {
+            refreshTimer.Stop();
+            if (!viewModel.MatchesApplied || viewModel.Error.Length > 0)
+                await viewModel.LoadAsync();
+        };
+        Loaded += async (_, _) =>
+        {
+            viewModel.PropertyChanged += FilterChanged;
+            if (autoLoad) await viewModel.LoadAsync();
+        };
+        Unloaded += (_, _) =>
+        {
+            refreshTimer.Stop();
+            viewModel.PropertyChanged -= FilterChanged;
+            viewModel.CancelLoading();
+        };
         SizeChanged += (_, _) =>
         {
-            StatsGrid.Columns = ActualWidth < 1000 ? 2 : 4;
             Grid.SetRow(HeaderActions, ActualWidth < 720 ? 1 : 0);
             Grid.SetColumn(HeaderActions, ActualWidth < 720 ? 0 : 1);
             HeaderActions.HorizontalAlignment = ActualWidth < 720 ? HorizontalAlignment.Left : HorizontalAlignment.Right;
@@ -34,14 +53,54 @@ public partial class ReportView : UserControl
         };
     }
 
+    private void FilterChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (viewModel.IsBusy)
+        {
+            refreshTimer.Stop();
+            return;
+        }
+        if (e.PropertyName is not (nameof(viewModel.From) or nameof(viewModel.To) or nameof(viewModel.Period)
+            or nameof(viewModel.Brand) or nameof(viewModel.Category) or nameof(viewModel.Product)))
+            return;
+        // Gộp các thay đổi liên tiếp do chọn kỳ hoặc lọc lại danh sách sản phẩm.
+        refreshTimer.Stop();
+        refreshTimer.Interval = TimeSpan.FromMilliseconds(e.PropertyName is nameof(viewModel.From) or nameof(viewModel.To) ? 500 : 50);
+        refreshTimer.Start();
+    }
+
+    private void MetricsGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        ((UniformGrid)sender).Columns = e.NewSize.Width < 860 ? 2 : 4;
+    }
+
+    private void KindSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && e.AddedItems.Count > 0)
+            PageScroll.ScrollToTop();
+    }
+
     private void Grid_AutoGeneratingColumn(object? sender, DataGridAutoGeneratingColumnEventArgs e)
     {
         if (e.Column is DataGridTextColumn column && column.Binding is Binding binding)
         {
-            binding.StringFormat = e.PropertyType == typeof(DateTime) ? "dd/MM/yyyy" : e.PropertyType == typeof(decimal) || e.PropertyType == typeof(long) || e.PropertyType == typeof(int) ? "N0" : null;
+            var numeric = e.PropertyType == typeof(decimal) || e.PropertyType == typeof(long) || e.PropertyType == typeof(int);
+            binding.StringFormat = e.PropertyType == typeof(DateTime) ? "dd/MM/yyyy" : numeric ? "N0" : null;
             binding.ConverterCulture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
-            column.MinWidth = e.PropertyType == typeof(string) ? 150 : 115;
-            column.Width = new DataGridLength(1, DataGridLengthUnitType.Star);
+            column.HeaderTemplate = (DataTemplate)FindResource("ReportHeaderText");
+            column.HeaderStyle = (Style)FindResource(numeric ? "ReportNumberHeader" : "ReportHeader");
+            column.ElementStyle = (Style)FindResource(numeric ? "ReportNumberText" : "ReportCellText");
+            var (minimum, weight) = e.PropertyName switch
+            {
+                "Tên sản phẩm" => (148, 2.4),
+                "Cấu hình" or "Sê-ri" => (115, 1.7),
+                "Mã biến thể" or "Mã phiếu" => (92, 0.85),
+                _ when e.PropertyType == typeof(int) => (90, 1.0),
+                _ when e.PropertyType == typeof(decimal) => (122, 1.3),
+                _ => (100, 1.0)
+            };
+            column.MinWidth = minimum;
+            column.Width = new DataGridLength(weight, DataGridLengthUnitType.Star);
         }
     }
 
@@ -73,30 +132,38 @@ public partial class ReportView : UserControl
         if (!viewModel.CanOutput || viewModel.Data is not { } snapshot)
             return;
         var kind = viewModel.Kind;
-        var preview = new FlowDocumentScrollViewer { Document = ReportDocumentBuilder.Create(snapshot, kind), IsToolBarVisible = true };
+        var preview = new DocumentViewer { Document = ReportDocumentBuilder.Create(snapshot, kind) };
+        preview.Loaded += (_, _) => preview.FitToWidth();
         var print = new Button { Content = "In báo cáo", Style = (Style)FindResource("AppPrimaryButton"), Margin = new Thickness(12) };
         var panel = new DockPanel();
         DockPanel.SetDock(print, Dock.Top);
         panel.Children.Add(print);
         panel.Children.Add(preview);
         var window = new Window { Title = "Xem trước báo cáo", Width = 1120, Height = 780, Owner = Window.GetWindow(this), Content = panel, WindowStartupLocation = WindowStartupLocation.CenterOwner };
-        print.Click += (_, _) =>
+        void PrintReport()
         {
             try
             {
                 var dialog = new PrintDialog();
+                dialog.PrintTicket.PageOrientation = PageOrientation.Landscape;
+                dialog.PrintTicket.PageMediaSize = new PageMediaSize(PageMediaSizeName.ISOA4);
                 if (dialog.ShowDialog() != true)
                     return;
-                var document = ReportDocumentBuilder.Create(snapshot, kind);
-                document.PageWidth = dialog.PrintableAreaWidth;
-                document.PageHeight = dialog.PrintableAreaHeight;
-                dialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, "Báo cáo " + kind);
+                var area = new Size(dialog.PrintableAreaWidth, dialog.PrintableAreaHeight);
+                var document = ReportDocumentBuilder.Create(snapshot, kind, area);
+                dialog.PrintDocument(document.DocumentPaginator, "Báo cáo " + kind);
             }
             catch (Exception)
             {
                 MessageBox.Show(window, "Không in được báo cáo. Kiểm tra máy in và thử lại.", "Báo cáo", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-        };
+        }
+        print.Click += (_, _) => PrintReport();
+        preview.CommandBindings.Add(new CommandBinding(ApplicationCommands.Print, (_, args) =>
+        {
+            args.Handled = true;
+            PrintReport();
+        }));
         window.ShowDialog();
     }
 }

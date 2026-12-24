@@ -2,13 +2,10 @@ using ClosedXML.Excel;
 using LVTN_HoangHung.Items;
 using System.Data;
 using System.Globalization;
-using System.Windows;
-using System.Windows.Documents;
-using System.Windows.Media;
 
 namespace LVTN_HoangHung.Services;
 
-public static class ReportDocumentBuilder
+public static partial class ReportDocumentBuilder
 {
     public static void Export(ReportSnapshot snapshot, string path)
     {
@@ -24,7 +21,16 @@ public static class ReportDocumentBuilder
             ("Doanh thu thuần", ReportSnapshot.Money(snapshot.Net)), ("Số hóa đơn", snapshot.InvoiceCount.ToString()),
             ("SL bán", snapshot.Sold.ToString()), ("Tồn hiện tại", snapshot.CurrentStock.ToString()) };
         for (var i = 0; i < metadata.Length; i++) { info.Cell(i + 1, 1).Value = metadata[i].Item1; info.Cell(i + 1, 2).Value = metadata[i].Item2; }
-        info.Column(1).Width = 24; info.Column(2).Width = 100; info.Column(2).Style.Alignment.WrapText = true;
+        var purchaseRow = metadata.Length + 1;
+        info.Cell(purchaseRow, 1).Value = "Giá trị hàng nhập";
+        info.Cell(purchaseRow, 2).Value = snapshot.PurchaseTotal;
+        info.Cell(purchaseRow + 1, 1).Value = "Chênh lệch bán – nhập";
+        info.Cell(purchaseRow + 1, 2).Value = snapshot.SalesPurchaseDifference;
+        foreach (var cell in info.Range(purchaseRow, 2, purchaseRow + 1, 2).Cells())
+            cell.Style.NumberFormat.Format = cell.GetValue<decimal>() % 1 == 0 ? "#,##0;[Red]-#,##0;0" : "#,##0.00;[Red]-#,##0.00;0";
+        info.Cell(purchaseRow + 2, 1).Value = "Cách tính";
+        info.Cell(purchaseRow + 2, 2).Value = "Doanh thu thuần trừ giá trị hàng nhập trong kỳ. " + ReportSnapshot.DifferenceNote;
+        info.Column(1).Width = 28; info.Column(2).Width = 100; info.Column(2).Style.Alignment.WrapText = true;
         foreach (var kind in ViewModels.ReportViewModel.Kinds)
         {
             var table = snapshot.Table(kind);
@@ -60,37 +66,12 @@ public static class ReportDocumentBuilder
                 sheet.Cell(totalRow, c + 1).Style.NumberFormat.Format = "#,##0";
             }
             sheet.Range(totalRow, 1, totalRow, table.Columns.Count).Style.Font.Bold = true;
-            sheet.Columns(1, table.Columns.Count).AdjustToContents(5, Math.Max(5, table.Rows.Count + 5));
+            sheet.Columns(1, table.Columns.Count).AdjustToContents(5, totalRow);
             foreach (var col in sheet.Columns(1, table.Columns.Count)) col.Width = Math.Clamp(col.Width, 15, 48);
+            if (table.Rows.Count > 0)
+                sheet.Range(6, 1, table.Rows.Count + 5, table.Columns.Count).Style.Alignment.WrapText = true;
             sheet.SheetView.FreezeRows(5);
         }
         book.SaveAs(path);
-    }
-    public static FlowDocument Create(ReportSnapshot snapshot, string kind)
-    {
-        var document = new FlowDocument { FontFamily = new FontFamily("Segoe UI"), FontSize = 10,
-            PageWidth = 1122.5, PageHeight = 793.7, PagePadding = new Thickness(32), ColumnWidth = double.PositiveInfinity };
-        void Text(string value, double size = 10) => document.Blocks.Add(new Paragraph(new Run(value)) { FontSize = size, Margin = new Thickness(0, 0, 0, 8) });
-        Text(AppSettingsStore.Instance.Current.StoreName, 16); Text("BÁO CÁO " + kind.ToUpperInvariant(), 20);
-        Text($"{snapshot.Filter.Period} • {snapshot.Filter.Label}");
-        Text($"Cập nhật: {snapshot.Updated:HH:mm:ss dd/MM/yyyy} • Đơn vị: VNĐ / sản phẩm");
-        Text("Doanh thu: hóa đơn đã xác nhận và thanh toán. Nhập: phiếu đã xác nhận. Tồn: hiện tại. Bảo hành: ngày tiếp nhận, trạng thái hiện tại.");
-        var data = snapshot.Table(kind); var table = new Table { CellSpacing = 0 };
-        for (var c = 0; c < data.Columns.Count; c++) table.Columns.Add(new TableColumn());
-        var group = new TableRowGroup(); table.RowGroups.Add(group);
-        void Row(IEnumerable<string> values, bool header = false)
-        {
-            var row = new TableRow { Background = header ? new SolidColorBrush(Color.FromRgb(233, 238, 255)) : Brushes.White };
-            foreach (var value in values) row.Cells.Add(new TableCell(new Paragraph(new Run(value)) { Margin = new Thickness(0) })
-            { Padding = new Thickness(6), BorderThickness = new Thickness(0, 0, 0, 0.5), BorderBrush = Brushes.LightGray, FontWeight = header ? FontWeights.SemiBold : FontWeights.Normal });
-            group.Rows.Add(row);
-        }
-        Row(data.Columns.Cast<DataColumn>().Select(x => x.ColumnName), true);
-        foreach (DataRow row in data.Rows) Row(row.ItemArray.Select(v => v switch { DateTime d => d.ToString("dd/MM/yyyy"), decimal m => m.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")), _ => v?.ToString() ?? "" }));
-        document.Blocks.Add(table);
-        Text(kind switch { "Nhập hàng" => $"Tổng nhập: {snapshot.Imported:N0} sản phẩm • {ReportSnapshot.Money(snapshot.Purchases.Sum(x => x.Amount))}",
-            "Tồn kho" => $"Tồn hiện tại: {snapshot.CurrentStock:N0} sản phẩm", "Bảo hành" => snapshot.WarrantySummary,
-            _ => $"{snapshot.InvoiceCount:N0} hóa đơn • {snapshot.Sold:N0} sản phẩm • Tiền hàng {ReportSnapshot.Money(snapshot.Gross)} • Giảm {ReportSnapshot.Money(snapshot.Discount)} • Thuần {ReportSnapshot.Money(snapshot.Net)}" });
-        return document;
     }
 }
