@@ -8,38 +8,39 @@ namespace LVTN_HoangHung.Validation;
 // Dùng chung quy tắc khi nhập từng trường và khi lưu ở Repository.
 public static class SupplierValidation
 {
-    public static ValidationResult? Field(object? value, ValidationContext context)
+    public static ValidationResult? KiemTraTruong(object? value, ValidationContext context)
     {
-        var error = FieldError((SupplierItem)context.ObjectInstance, context.MemberName ?? "", value as string ?? "");
+        var error = LayLoiTruong((PartnerContact)context.ObjectInstance, context.MemberName ?? "", value as string ?? "");
         return error == null ? ValidationResult.Success : new ValidationResult(error);
     }
 
-    public static string? Validate(SupplierItem item)
+    public static string? KiemTraHopLe(PartnerContact item)
     {
         foreach (var (property, value) in new[]
         {
             (nameof(item.Name), item.Name), (nameof(item.Phone), item.Phone),
             (nameof(item.Email), item.Email), (nameof(item.Address), item.Address),
-            (nameof(item.Notes), item.Notes), (nameof(item.Status), item.Status)
+            (nameof(item.Notes), item.Notes)
         })
         {
-            if (FieldError(item, property, value ?? "") is { } error)
+            if (LayLoiTruong(item, property, value ?? "") is { } error)
                 return error;
         }
-        return null;
+        return item is SupplierItem supplier ? LayLoiTruong(item, nameof(supplier.Status), supplier.Status) : null;
     }
 
-    private static string? FieldError(SupplierItem item, string property, string value)
+    private static string? LayLoiTruong(PartnerContact item, string property, string value)
     {
         switch (property)
         {
-            case nameof(SupplierItem.Name):
+            case nameof(PartnerContact.Name):
+                var label = item is FinanceCompanyItem ? "công ty tài chính" : "nhà cung cấp";
                 if (string.IsNullOrWhiteSpace(value))
-                    return "Vui lòng nhập tên nhà cung cấp.";
+                    return $"Vui lòng nhập tên {label}.";
                 if (value.Trim().Length > 200)
-                    return "Tên nhà cung cấp tối đa 200 ký tự.";
+                    return $"Tên {label} tối đa 200 ký tự.";
                 if (item.NameExists?.Invoke(value.Trim()) == true)
-                    return "Tên nhà cung cấp đã tồn tại.";
+                    return $"Tên {label} đã tồn tại.";
                 break;
             case nameof(SupplierItem.Phone):
                 if (value.Length > 30 || (value.Trim().Length > 0 &&

@@ -27,18 +27,16 @@
                 </Grid.RowDefinitions>
                 <Border Background="#F4F6FA" CornerRadius="8,8,0,0" Padding="20,16">
                     <DockPanel>
-                        <Button
+                        <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                             DockPanel.Dock="Right"
                             Content="×"
-                            Command="{Binding CloseDialogCommand}"
+                            Command="{Binding DongHopThoaiCommand}"
                             BorderThickness="0"
                             Padding="0"
                             Background="Transparent"
                             Style="{StaticResource AppIconButton}" />
-                        <TextBlock
+                        <TextBlock Style="{StaticResource AppFeedbackTitle}"
                             Text="{Binding DialogTitle}"
-                            FontSize="17"
-                            FontWeight="SemiBold"
                             TextWrapping="Wrap" />
                     </DockPanel>
                 </Border>
@@ -52,9 +50,18 @@
                             confirmation:ConfirmationText.Action="{Binding ConfirmText}" />
                         <TextBlock
                             Text="{Binding DialogDetail}"
-                            Style="{StaticResource MutedText}"
                             TextWrapping="Wrap"
-                            Margin="0,14,0,0" />
+                            Margin="0,14,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DialogDetail}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <StackPanel Visibility="{Binding IsReasonVisible, Converter={StaticResource Visible}}">
                             <TextBlock Text="Ghi chú (lý do ngừng sử dụng)" Style="{StaticResource Label}" />
                             <TextBox
@@ -69,13 +76,13 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                         <Button
                             Content="Hủy"
-                            Command="{Binding CloseDialogCommand}"
+                            Command="{Binding DongHopThoaiCommand}"
                             Style="{StaticResource ToolbarButton}"
                             Visibility="{Binding HasConfirmAction, Converter={StaticResource Visible}}" />
                         <Button
                             x:Name="DialogConfirm"
                             Content="{Binding ConfirmText}"
-                            Command="{Binding ConfirmCommand}">
+                            Command="{Binding XacNhanCommand}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
                                     <Style.Triggers>

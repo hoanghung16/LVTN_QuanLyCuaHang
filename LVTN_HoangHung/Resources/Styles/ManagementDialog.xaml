@@ -47,7 +47,7 @@
 
     <Style TargetType="common:ManagementDialog">
         <Setter Property="IsEditing" Value="{Binding IsEditing}" />
-        <Setter Property="SaveCommand" Value="{Binding SaveCommand}" />
+        <Setter Property="SaveCommand" Value="{Binding LuuCommand}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
         <Setter Property="KeyboardNavigation.ControlTabNavigation" Value="Cycle" />
@@ -73,12 +73,11 @@
                                         FontSize="22"
                                         ToolTip="Đóng (Esc)"
                                         AutomationProperties.Name="Đóng"
-                                        Command="{Binding CloseDetailsCommand}" />
+                                        Command="{Binding DongChiTietCommand}" />
                                     <TextBlock
                                         x:Name="Title"
                                         Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, StringFormat='Chi tiết {0}'}"
-                                        FontSize="20"
-                                        FontWeight="SemiBold"
+                                        Style="{StaticResource AppDialogTitle}"
                                         VerticalAlignment="Center" />
                                 </DockPanel>
                                 <Border
@@ -91,13 +90,13 @@
                                             x:Name="Cancel"
                                             Content="Đóng"
                                             Style="{StaticResource AppButton}"
-                                            Command="{Binding CloseDetailsCommand}" />
+                                            Command="{Binding DongChiTietCommand}" />
                                         <Button
                                             x:Name="Edit"
                                             Content="Chỉnh sửa"
                                             Margin="0"
                                             Style="{StaticResource AppPrimaryButton}"
-                                            Command="{Binding EditCommand}" />
+                                            Command="{Binding SuaCommand}" />
                                         <Button
                                             x:Name="Save"
                                             Content="Lưu thay đổi"
@@ -126,6 +125,10 @@
                             <Setter TargetName="Edit" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Cancel" Property="Content" Value="Hủy" />
                             <Setter TargetName="Save" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsAdding" Value="True">
+                            <Setter TargetName="Title" Property="Text" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, StringFormat='Thêm {0}'}" />
+                            <Setter TargetName="Save" Property="Content" Value="Lưu" />
                         </Trigger>
                         <Trigger SourceName="Edit" Property="IsEnabled" Value="False">
                             <Setter TargetName="Edit" Property="Visibility" Value="Collapsed" />

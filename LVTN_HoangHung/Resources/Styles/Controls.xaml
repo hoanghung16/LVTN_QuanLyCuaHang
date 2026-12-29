@@ -21,8 +21,41 @@
     <converters:StatusBrushConverter x:Key="StatusBackgroundBrush" IsBackground="True" />
     <converters:StatusBrushConverter x:Key="StatusForegroundBrush" />
 
+    <FontFamily x:Key="AppFontFamily">Segoe UI</FontFamily>
+
+    <Style x:Key="AppControlText" TargetType="Control">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <Style x:Key="AppTableHeader" TargetType="Control" BasedOn="{StaticResource AppControlText}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="EmptyListMessage" TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="Margin" Value="16,44,16,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="False"/>
+                    <Condition Binding="{Binding IsBusy}" Value="False"/>
+                    <Condition Binding="{Binding Notices.LoadError}" Value="{x:Null}"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Visibility" Value="Visible"/>
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="AppButton" TargetType="Button">
-        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="MinHeight" Value="40" />
@@ -119,6 +152,7 @@
     <Style x:Key="RowMenu" TargetType="ContextMenu">
         <Style.Resources>
             <Style TargetType="MenuItem">
+                <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
                 <Setter Property="MinHeight" Value="36" />
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="Template">
@@ -170,7 +204,7 @@
         <Setter Property="HorizontalOffset" Value="-142" />
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
     </Style>
@@ -240,7 +274,7 @@
     </Style>
 
     <Style x:Key="CurrentPageText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
@@ -250,13 +284,38 @@
     </Style>
 
     <Style x:Key="BodyText" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
         <Setter Property="FontSize" Value="12" />
     </Style>
 
     <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+
+    <Style x:Key="AppFieldLabel" TargetType="TextBlock" BasedOn="{StaticResource MutedText}" />
+
+    <Style x:Key="AppHeading" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="ChipText" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}" />
+
+    <Style x:Key="AppPageTitle" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}">
+        <Setter Property="FontSize" Value="26" />
+    </Style>
+
+    <Style x:Key="AppSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}">
+        <Setter Property="FontSize" Value="17" />
+    </Style>
+
+    <Style x:Key="AppDialogTitle" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}">
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+
+    <Style x:Key="AppFeedbackTitle" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}">
+        <Setter Property="FontSize" Value="18" />
     </Style>
 
     <Style x:Key="NavItem" TargetType="Button">
@@ -266,7 +325,7 @@
         <Setter Property="Height" Value="43" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="FontFamily" Value="Inter" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -329,10 +388,8 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <Style x:Key="UnifiedStatusText" TargetType="TextBlock">
+    <Style x:Key="UnifiedStatusText" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}">
         <Setter Property="Foreground" Value="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -350,8 +407,7 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="PaymentStatusText" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
-        <Setter Property="FontSize" Value="11" />
+    <Style x:Key="PaymentStatusText" TargetType="TextBlock" BasedOn="{StaticResource AppHeading}">
         <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Style.Triggers>

@@ -1,10 +1,9 @@
-﻿using LVTN_HoangHung.Views.Common.Behaviors;
+using LVTN_HoangHung.Views.Common.Behaviors;
 using LVTN_HoangHung.Configuration;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Threading;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Services;
@@ -19,6 +18,26 @@ public partial class SaleManagementView : UserControl
     private IInputElement? focusOutsideFeedback;
     private bool pendingDashboardHistory;
     private int? dashboardInvoiceId;
+    private CancellationTokenSource? sePaySession;
+
+    private async void TheoDoiSePay(object sender, RoutedEventArgs e)
+    {
+        sePaySession?.Cancel();
+        viewModel.SePayMessage = "";
+        if (!AppSettingsStore.Instance.Current.SePayEnabled) return;
+        using var session = new CancellationTokenSource();
+        sePaySession = session;
+        try
+        {
+            while (!session.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5), session.Token);
+                await viewModel.DoiChieuSePayAsync(SePayClient.Live, AppSettingsStore.Instance.Current, session.Token);
+            }
+        }
+        catch (OperationCanceledException) when (session.IsCancellationRequested) { }
+        finally { if (sePaySession == session) sePaySession = null; }
+    }
 
     public SaleManagementView() : this(new SaleManagementViewModel()) { }
     public SaleManagementView(SaleManagementViewModel viewModel, bool autoLoad = true)
@@ -26,16 +45,22 @@ public partial class SaleManagementView : UserControl
         InitializeComponent();
         this.viewModel = viewModel;
         DataContext = viewModel;
+        if (autoLoad)
+        {
+            Loaded += TheoDoiSePay;
+            Unloaded += (_, _) => sePaySession?.Cancel();
+        }
         SizeChanged += (_, _) => UpdateResponsiveLayout();
         Loaded += (_, _) => UpdateResponsiveLayout();
+        SalesScroller.SizeChanged += (_, _) => UpdateResponsiveLayout();
         if (autoLoad)
             Loaded += async (_, _) =>
         {
-            await viewModel.LoadAsync();
-            if (pendingDashboardHistory && !viewModel.IsBusy)
+            await viewModel.TaiDuLieuAsync();
+            if (pendingDashboardHistory && !viewModel.IsBusy && viewModel.Notices.LoadError == null)
             {
                 pendingDashboardHistory = false;
-                await viewModel.OpenDashboardHistoryAsync(dashboardInvoiceId);
+                await viewModel.MoLichSuTuTongQuanAsync(dashboardInvoiceId);
             }
         };
         GotKeyboardFocus += (_, e) =>
@@ -69,57 +94,88 @@ public partial class SaleManagementView : UserControl
                 previousFocus = Keyboard.FocusedElement;
                 Dispatcher.BeginInvoke(() => AddOverlay.FocusName());
             }
+            if (e.PropertyName == nameof(viewModel.IsQrOpen) && viewModel.IsDetailsOpen)
+                Dispatcher.BeginInvoke(() => DetailsOverlay.FocusClose());
             if (e.PropertyName == nameof(viewModel.IsDetailsOpen) && viewModel.IsDetailsOpen)
             {
                 previousFocus = Keyboard.FocusedElement;
                 Dispatcher.BeginInvoke(() => DetailsOverlay.FocusClose());
             }
-            if (e.PropertyName == nameof(viewModel.SelectedVariant) && viewModel.NeedsSerial)
-                Dispatcher.BeginInvoke(() => { if (viewModel.CanEdit) SerialBox.Focus(); });
-            if (e.PropertyName == nameof(viewModel.SelectedVariant))
-                UpdateResponsiveLayout();
+            if (e.PropertyName == nameof(viewModel.SelectedVariant) && viewModel.SelectedVariant is { } selected
+                && !ProductSearchBox.IsKeyboardFocusWithin)
+            {
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (viewModel.SelectedVariant != selected || !viewModel.CanEdit) return;
+                    ProductList.ScrollIntoView(selected);
+                    if (viewModel.NeedsSerial) SerialBox.Focus();
+                }, DispatcherPriority.Input);
+            }
+            if (e.PropertyName == nameof(viewModel.ScanMessage) && viewModel.NeedsSerial)
+                Dispatcher.InvokeAsync(() => { if (viewModel.CanEdit && viewModel.NeedsSerial) SerialBox.Focus(); }, DispatcherPriority.Input);
             if (e.PropertyName is nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDetailsOpen)
                 && !viewModel.IsDialogOpen && !viewModel.IsAddOpen && !viewModel.IsDetailsOpen)
                 previousFocus?.Focus();
         };
         PreviewKeyDown += (_, e) =>
         {
+            if (viewModel.SelectedTab == 0 && viewModel.CanEdit)
+            {
+                if (e.Key == Key.F2 && viewModel.CanChooseVariant)
+                {
+                    ProductSearchBox.Focus();
+                    ProductSearchBox.SelectAll();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.F3)
+                {
+                    CustomerSearchBox.Focus();
+                    CustomerSearchBox.SelectAll();
+                    viewModel.MoTimKiemKhachHangCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && AddLineButton.IsEnabled && viewModel.HasSelection)
+                {
+                    GhiNhanDongHang();
+                    e.Handled = true;
+                }
+            }
             if (e.Key != Key.Escape || viewModel.IsBusy)
                 return;
             if (viewModel.IsDialogOpen)
-                viewModel.CloseDialogCommand.Execute(null);
+                viewModel.DongHopThoaiCommand.Execute(null);
             else if (viewModel.IsDetailsOpen)
-                viewModel.CloseDetailsCommand.Execute(null);
+                viewModel.DongChiTietCommand.Execute(null);
             else if (viewModel.IsAddOpen)
-                viewModel.CancelAddCommand.Execute(null);
+                viewModel.HuyThemCommand.Execute(null);
             else if (viewModel.IsCustomerSearchOpen)
-                viewModel.CloseCustomerSearchCommand.Execute(null);
+                viewModel.DongTimKiemKhachHangCommand.Execute(null);
             else
                 return;
             e.Handled = true;
         };
     }
 
-    private void CustomerSearchBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-        => viewModel.ShowCustomerSearchCommand.Execute(null);
+    private void MoTimKiemKhachHang(object sender, KeyboardFocusChangedEventArgs e)
+        => viewModel.MoTimKiemKhachHangCommand.Execute(null);
 
-    private void CustomerSearchArea_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    private void DongTimKiemKhiRoiOChon(object sender, KeyboardFocusChangedEventArgs e)
     {
         Dispatcher.BeginInvoke(() =>
         {
             if (!CustomerSearchArea.IsKeyboardFocusWithin)
-                viewModel.CloseCustomerSearchCommand.Execute(null);
+                viewModel.DongTimKiemKhachHangCommand.Execute(null);
         });
     }
 
-    private void CustomerSearchBox_KeyDown(object sender, KeyEventArgs e)
+    private void XuLyPhimTimKhachHang(object sender, KeyEventArgs e)
     {
         if (!viewModel.CanEdit)
             return;
         if (e.Key is Key.Down or Key.Up)
         {
             if (!viewModel.IsCustomerSearchOpen)
-                viewModel.ShowCustomerSearchCommand.Execute(null);
+                viewModel.MoTimKiemKhachHangCommand.Execute(null);
             var count = viewModel.CustomerMatches.Count;
             if (count > 0)
             {
@@ -132,24 +188,27 @@ public partial class SaleManagementView : UserControl
         }
         else if (e.Key == Key.Enter && viewModel.IsCustomerSearchOpen)
         {
-            viewModel.SelectCustomerCommand.Execute(viewModel.HighlightedCustomer);
+            var choice = viewModel.HighlightedCustomer;
+            if (choice == null && viewModel.CustomerMatches.Count == 1 && !string.IsNullOrWhiteSpace(viewModel.CustomerSearchText))
+                choice = viewModel.CustomerMatches[0];
+            viewModel.ChonKhachHangCommand.Execute(choice);
             e.Handled = true;
         }
         else if (e.Key == Key.Escape)
         {
-            viewModel.CloseCustomerSearchCommand.Execute(null);
+            viewModel.DongTimKiemKhachHangCommand.Execute(null);
             e.Handled = true;
         }
     }
 
-    private void CustomerResults_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void XuLyChonKhachHang(object sender, MouseButtonEventArgs e)
     {
         if (ItemsControl.ContainerFromElement(CustomerResults, e.OriginalSource as DependencyObject) is ListBoxItem
             { DataContext: SaleCustomerOption customer })
-            viewModel.SelectCustomerCommand.Execute(customer);
+            viewModel.ChonKhachHangCommand.Execute(customer);
     }
 
-    public void QueueDashboardHistory(int? invoiceId)
+    public void YeuCauMoLichSuTuTongQuan(int? invoiceId)
     {
         pendingDashboardHistory = true;
         dashboardInvoiceId = invoiceId;
@@ -157,30 +216,18 @@ public partial class SaleManagementView : UserControl
 
     private void UpdateResponsiveLayout()
     {
-        var stacked = ActualWidth < 980;
-        SalesColumns.ColumnDefinitions[0].Width = new GridLength(stacked ? 1 : 1.15, GridUnitType.Star);
-        SalesColumns.ColumnDefinitions[1].Width = new GridLength(stacked ? 0 : 20);
-        SalesColumns.ColumnDefinitions[2].Width = stacked ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        var stacked = ActualWidth < 920;
+        var padding = ActualWidth < 1020 ? 14 : 24;
+        var compactHeader = ActualWidth < 750;
+        SaleTabs.Margin = new Thickness(padding, compactHeader ? 64 : 16, padding, 14);
+        HeaderActions.Margin = new Thickness(0, 16, Math.Max(padding, (ActualWidth - 1480) / 2), 0);
+        SalesColumns.Height = stacked ? 1280 : Math.Max(565, SalesScroller.ActualHeight);
+        SalesColumns.RowDefinitions[1].Height = stacked ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         Grid.SetColumnSpan(ProductCard, stacked ? 3 : 1);
         Grid.SetColumn(InvoiceCard, stacked ? 0 : 2);
         Grid.SetRow(InvoiceCard, stacked ? 1 : 0);
         Grid.SetColumnSpan(InvoiceCard, stacked ? 3 : 1);
         InvoiceCard.Margin = new Thickness(0, stacked ? 16 : 0, 0, 0);
-
-        Grid.SetRow(HeaderActions, stacked ? 1 : 0);
-        Grid.SetColumn(HeaderActions, stacked ? 0 : 1);
-        Grid.SetColumnSpan(HeaderActions, stacked ? 2 : 1);
-        HeaderActions.Margin = new Thickness(0, stacked ? 12 : 0, 0, 0);
-        HeaderActions.HorizontalAlignment = stacked ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-
-        var padding = ActualWidth < 720 ? 16 : 28;
-        HeaderGrid.Margin = new Thickness(padding, 24, padding, 16);
-        NoticePanel.Margin = new Thickness(padding, 0, padding, 8);
-        SaleTabs.Margin = new Thickness(padding, 0, padding, 16);
-        ProductScroller.MaxHeight = stacked ? double.PositiveInfinity : Math.Clamp(ActualHeight - 330, 220, 620);
-        ProductScroller.VerticalScrollBarVisibility = stacked ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
-        ProductList.MaxHeight = viewModel.HasSelection ? 210 : Math.Clamp(ActualHeight - 420, 160, 340);
-        InvoiceScroller.MaxHeight = Math.Clamp(ActualHeight - 600, 110, 380);
         HistoryList.MaxHeight = Math.Clamp(ActualHeight - 470, 180, 600);
         if (AddOverlay.Content is Grid customerRoot && customerRoot.Children.OfType<Border>().FirstOrDefault() is { } customerCard)
         {
@@ -189,52 +236,65 @@ public partial class SaleManagementView : UserControl
         }
     }
 
-    private void History_Click(object sender, RoutedEventArgs e) => viewModel.SelectedTab = 1;
+    private void XuLyPhimTimSanPham(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Down) || !viewModel.CanChooseVariant || viewModel.Variants.Count == 0)
+            return;
+        viewModel.SelectedVariant = viewModel.Variants[0];
+        ProductList.ScrollIntoView(viewModel.SelectedVariant);
+        if (viewModel.NeedsSerial)
+            SerialBox.Focus();
+        else
+        {
+            QuantityBox.Focus();
+            QuantityBox.SelectAll();
+        }
+        e.Handled = true;
+    }
 
-    private async void SerialBox_KeyDown(object sender, KeyEventArgs e)
+    private void XuLyPhimNhapSoLuong(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || !AddLineButton.IsEnabled) return;
+        e.Handled = true;
+        GhiNhanDongHang();
+    }
+
+    private void GhiNhanDongHang()
+    {
+        viewModel.ThemDongHangCommand.Execute(null);
+        if (viewModel.CanChooseVariant)
+        {
+            ProductSearchBox.Focus();
+            ProductSearchBox.SelectAll();
+        }
+    }
+
+    private async void XuLyPhimQuetSeri(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter)
             return;
         e.Handled = true;
-        await viewModel.ScanCommand.ExecuteAsync(null);
+        await viewModel.QuetSeriCommand.ExecuteAsync(null);
         if (viewModel.CanEdit)
             SerialBox.Focus();
     }
 
-    private void HistoryList_DoubleClick(object sender, MouseButtonEventArgs e)
+    private void MoHoaDonTuLichSu(object sender, MouseButtonEventArgs e)
     {
         if (RowActions.IsDataRow(HistoryList, e))
-            viewModel.ViewDetailsCommand.Execute(null);
+            viewModel.XemChiTietCommand.Execute(null);
     }
 
-    private void PrintCurrent_Click(object sender, RoutedEventArgs e)
+    private async void InHoaDonHienTai(object sender, RoutedEventArgs e)
     {
         if (viewModel.CanPrint)
-            PrintInvoice(viewModel.Snapshot(), this);
+            await InHoaDonAsync(viewModel.LayDuLieuHoaDon(), this);
     }
 
-    public static FlowDocument CreateInvoiceDocument(SaleInvoiceItem invoice, StoreSettings? settings = null) =>
-        InvoiceDocumentBuilder.Create(invoice, settings);
+    public static FlowDocument TaoBanInHoaDon(SaleInvoiceItem invoice, StoreSettings? settings = null) =>
+        InvoiceDocumentBuilder.TaoBanInHoaDon(invoice, settings);
 
-    public static void PrintInvoice(SaleInvoiceItem invoice, FrameworkElement owner)
-    {
-        var print = new PrintDialog();
-        try
-        {
-            if (print.ShowDialog() != true)
-                return;
-            var document = InvoiceDocumentBuilder.Create(invoice, pageWidth: print.PrintableAreaWidth, pageHeight: print.PrintableAreaHeight);
-            print.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, invoice.Code);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex);
-            const string title = "Không thể in hóa đơn";
-            const string message = "Hãy kiểm tra máy in rồi in lại hóa đơn.";
-            if (owner.DataContext is SaleManagementViewModel model)
-                model.ReportError(title, message);
-            else
-                MessageBox.Show(Window.GetWindow(owner), message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
+    public static Task InHoaDonAsync(SaleInvoiceItem invoice, FrameworkElement owner) =>
+        InvoicePrinter.InHoaDonAsync(owner, invoice.Code, (width, height) =>
+            InvoiceDocumentBuilder.TaoBanInHoaDon(invoice, pageWidth: width, pageHeight: height));
 }

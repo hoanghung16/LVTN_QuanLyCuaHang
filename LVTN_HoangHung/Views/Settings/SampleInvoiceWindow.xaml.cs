@@ -1,7 +1,6 @@
 ﻿using LVTN_HoangHung.Configuration;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Documents;
+using System.Windows.Input;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.Services;
 
@@ -10,30 +9,36 @@ namespace LVTN_HoangHung.Views.Settings;
 public partial class SampleInvoiceWindow : Window
 {
     private readonly StoreSettings settings;
-    private readonly SaleInvoiceItem invoice = InvoiceDocumentBuilder.CreateSample();
+    private readonly SaleInvoiceItem invoice = InvoiceDocumentBuilder.TaoHoaDonMau();
 
     public SampleInvoiceWindow(StoreSettings settings)
     {
         InitializeComponent();
         this.settings = settings;
-        InvoiceViewer.Document = InvoiceDocumentBuilder.Create(invoice, settings, sample: true);
+        InvoiceViewer.Document = InvoiceDocumentBuilder.TaoBanInHoaDon(invoice, settings, sample: true);
+        InvoiceViewer.CommandBindings.Add(new CommandBinding(ApplicationCommands.Print, (sender, args) =>
+        {
+            args.Handled = true;
+            InHoaDonMau(sender, args);
+        }));
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void DongHoaDonMau(object sender, RoutedEventArgs e) => Close();
 
-    private void Print_Click(object sender, RoutedEventArgs e)
+    private async void InHoaDonMau(object sender, RoutedEventArgs e)
     {
+        if (!PrintButton.IsEnabled) return;
+        PrintButton.IsEnabled = false;
+        PrintButton.Content = "Đang xử lý…";
         try
         {
-            var dialog = new PrintDialog();
-            if (dialog.ShowDialog() != true)
-                return;
-            var document = InvoiceDocumentBuilder.Create(invoice, settings, true, dialog.PrintableAreaWidth, dialog.PrintableAreaHeight);
-            dialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, "Hóa đơn mẫu");
+            await InvoicePrinter.InHoaDonAsync(this, "HoaDon-Mau", (width, height) =>
+                InvoiceDocumentBuilder.TaoBanInHoaDon(invoice, settings, true, width, height));
         }
-        catch (Exception)
+        finally
         {
-            MessageBox.Show(this, "Không in được hóa đơn mẫu. Hãy kiểm tra máy in và thử lại.", "In hóa đơn mẫu", MessageBoxButton.OK, MessageBoxImage.Warning);
+            PrintButton.Content = "In hóa đơn mẫu";
+            PrintButton.IsEnabled = true;
         }
     }
 }

@@ -7,18 +7,18 @@ namespace LVTN_HoangHung.Services;
 
 public static partial class ReportDocumentBuilder
 {
-    public static void Export(ReportSnapshot snapshot, string path)
+    public static void XuatExcel(ReportSnapshot snapshot, string path)
     {
         using var book = new XLWorkbook();
         var info = book.Worksheets.Add("Thông tin");
         var metadata = new[] { ("Báo cáo cửa hàng", AppSettingsStore.Instance.Current.StoreName), ("Kỳ báo cáo", snapshot.Filter.Period),
             ("Bộ lọc", snapshot.Filter.Label), ("Cập nhật", snapshot.Updated.ToString("HH:mm:ss dd/MM/yyyy")),
-            ("Đơn vị", "VNĐ / sản phẩm"), ("Doanh thu", "Hóa đơn đã xác nhận và thanh toán, theo ngày lập. Giảm giá tính một lần trên mỗi dòng hàng."),
+            ("Đơn vị", "VNĐ / sản phẩm"), ("Doanh thu", "Theo ngày xác nhận bán, gồm cả hóa đơn trả góp chờ đối tác chuyển tiền. Hóa đơn cũ thiếu ngày xác nhận dùng ngày lập."),
             ("Nhập hàng", "Phiếu đã xác nhận, theo ngày nhập; gồm cả phiếu chưa thanh toán."),
             ("Tồn kho", "Tồn hiện tại tại thời điểm tải, không phải tồn cuối kỳ; gồm biến thể ngừng kinh doanh."),
             ("Bảo hành", "Ngày tiếp nhận trong kỳ, trạng thái hiện tại."),
-            ("Tổng tiền hàng", ReportSnapshot.Money(snapshot.Gross)), ("Tổng giảm", ReportSnapshot.Money(snapshot.Discount)),
-            ("Doanh thu thuần", ReportSnapshot.Money(snapshot.Net)), ("Số hóa đơn", snapshot.InvoiceCount.ToString()),
+            ("Tổng tiền hàng", ReportSnapshot.DinhDangTien(snapshot.Gross)), ("Tổng giảm", ReportSnapshot.DinhDangTien(snapshot.Discount)),
+            ("Doanh thu thuần", ReportSnapshot.DinhDangTien(snapshot.Net)), ("Số hóa đơn", snapshot.InvoiceCount.ToString()),
             ("SL bán", snapshot.Sold.ToString()), ("Tồn hiện tại", snapshot.CurrentStock.ToString()) };
         for (var i = 0; i < metadata.Length; i++) { info.Cell(i + 1, 1).Value = metadata[i].Item1; info.Cell(i + 1, 2).Value = metadata[i].Item2; }
         var purchaseRow = metadata.Length + 1;
@@ -30,13 +30,15 @@ public static partial class ReportDocumentBuilder
             cell.Style.NumberFormat.Format = cell.GetValue<decimal>() % 1 == 0 ? "#,##0;[Red]-#,##0;0" : "#,##0.00;[Red]-#,##0.00;0";
         info.Cell(purchaseRow + 2, 1).Value = "Cách tính";
         info.Cell(purchaseRow + 2, 2).Value = "Doanh thu thuần trừ giá trị hàng nhập trong kỳ. " + ReportSnapshot.DifferenceNote;
+        info.Cell(purchaseRow + 3, 1).Value = "Thực thu";
+        info.Cell(purchaseRow + 3, 2).Value = snapshot.PaymentSummary;
         info.Column(1).Width = 28; info.Column(2).Width = 100; info.Column(2).Style.Alignment.WrapText = true;
         foreach (var kind in ViewModels.ReportViewModel.Kinds)
         {
-            var table = snapshot.Table(kind);
+            var table = snapshot.TaoBangBaoCao(kind);
             var sheet = book.Worksheets.Add(kind);
             sheet.Cell(1, 1).Value = $"{kind} • {snapshot.Filter.Period}";
-            sheet.Cell(2, 1).Value = snapshot.Filter.Label;
+            sheet.Cell(2, 1).Value = snapshot.Filter.Label + (kind == "Thanh toán" ? " • Toàn bộ giao dịch thành công trên hóa đơn phù hợp, theo ngày nhận" : "");
             sheet.Cell(3, 1).Value = $"Cập nhật: {snapshot.Updated:HH:mm:ss dd/MM/yyyy} • VNĐ / sản phẩm";
             for (var c = 0; c < table.Columns.Count; c++) sheet.Cell(5, c + 1).Value = table.Columns[c].ColumnName;
             for (var r = 0; r < table.Rows.Count; r++)

@@ -16,7 +16,7 @@ public static class CatalogConcurrency
         [typeof(KHACH_HANG)] = ["ten_kh", "so_dien_thoai", "email", "dia_chi", "ghi_chu"],
         [typeof(THUONG_HIEU)] = ["ten_thuong_hieu", "mo_ta", "trang_thai"],
         [typeof(DANH_MUC)] = ["ten_danh_muc", "mo_ta", "trang_thai"],
-        [typeof(SAN_PHAM)] = ["ten_sp", "mo_ta", "thuong_hieu", "ma_danh_muc", "trang_thai"],
+        [typeof(SAN_PHAM)] = ["ten_sp", "mo_ta", "thuong_hieu", "ma_danh_muc", "trang_thai", "quan_ly_seri"],
         [typeof(BIEN_THE_SAN_PHAM)] = ["ma_sp", "ma_ram", "ma_dung_luong", "ma_mau", "gia_ban", "trang_thai"],
         [typeof(ANH_SAN_PHAM)] = ["ma_sp", "duong_dan_anh", "mo_ta", "la_anh_dai_dien"],
         [typeof(NHA_CUNG_CAP)] = ["ten_ncc", "so_dien_thoai", "email", "dia_chi", "ghi_chu", "trang_thai"],
@@ -25,14 +25,14 @@ public static class CatalogConcurrency
         [typeof(MAU_SAC)] = ["ten_mau"]
     };
 
-    public static void Configure(ModelBuilder modelBuilder)
+    public static void CauHinhKiemTraDongThoi(ModelBuilder modelBuilder)
     {
         foreach (var (type, fields) in Fields)
             foreach (var field in fields)
                 modelBuilder.Entity(type).Property(field).IsConcurrencyToken();
     }
 
-    public static string Capture(object entity)
+    public static string GhiNhanTrangThai(object entity)
     {
         var type = entity.GetType();
         return JsonSerializer.Serialize(Fields[type].Select(field =>
@@ -48,9 +48,9 @@ public static class CatalogConcurrency
         }).ToArray());
     }
 
-    public static void EnsureUnchanged(object entity, string? originalState)
+    public static void KiemTraTrangThaiGoc(object entity, string? originalState)
     {
-        if (string.IsNullOrEmpty(originalState) || originalState != Capture(entity))
+        if (string.IsNullOrEmpty(originalState) || originalState != GhiNhanTrangThai(entity))
             throw new InvalidOperationException(ConflictMessage);
     }
 }

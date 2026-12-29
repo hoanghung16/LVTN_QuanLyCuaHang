@@ -54,7 +54,7 @@ public static class ConfirmationText
 
     private static (int Index, string Text) FindAction(string message, string action)
     {
-        string[] states = { "Chưa thanh toán", "Đã thanh toán", "Ngừng sử dụng", "Đang sử dụng", "Ngừng kinh doanh", "Đang kinh doanh", "Đã xác nhận", "Đã hủy" };
+        string[] states = { "Chưa thanh toán", "Đã thanh toán", "Ngừng sử dụng", "Đang sử dụng", "Ngừng hợp tác", "Đang hợp tác", "Ngừng kinh doanh", "Đang kinh doanh", "Đã xác nhận", "Đã hủy" };
         var transition = message.LastIndexOf(" sang ", StringComparison.OrdinalIgnoreCase);
         if (transition >= 0)
         {
@@ -64,7 +64,7 @@ public static class ConfirmationText
                 if (index >= 0) return (index, state);
             }
         }
-        foreach (var candidate in new[] { "Ngừng sử dụng", "Ngừng kinh doanh", "Sử dụng lại", "Xóa", "Bỏ thay đổi", "Xác nhận nhập" })
+        foreach (var candidate in new[] { "Ngừng hợp tác", "Hợp tác lại", "Ngừng sử dụng", "Ngừng kinh doanh", "Sử dụng lại", "Xóa", "Bỏ thay đổi", "Xác nhận nhập" })
         {
             if (!action.Contains(candidate, StringComparison.OrdinalIgnoreCase)) continue;
             var index = message.IndexOf(candidate, StringComparison.OrdinalIgnoreCase);

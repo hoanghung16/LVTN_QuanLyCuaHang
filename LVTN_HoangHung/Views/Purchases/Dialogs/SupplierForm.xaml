@@ -11,7 +11,7 @@
     </UserControl.Resources>
     <StackPanel>
         <DockPanel>
-            <Button Content="+ Thêm mới" Command="{Binding NewSupplierDraftCommand}" DockPanel.Dock="Right" />
+            <Button Content="+ Thêm mới" Command="{Binding TaoBanNhapNhaCungCapCommand}" DockPanel.Dock="Right" />
             <ComboBox
                 ItemsSource="{Binding Suppliers}"
                 SelectedItem="{Binding ManagedSupplier, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -27,6 +27,9 @@
             Text="{Binding SupplierDraft.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
             MaxLength="200"
             Style="{StaticResource PurchaseField}" />
+        <Button Content="Dùng nhà cung cấp trùng tên" Command="{Binding ChonNhaCungCapCommand}"
+                Visibility="{Binding CanUseSupplier, Converter={StaticResource BoolVisibility}}"
+                HorizontalAlignment="Left" Margin="0,8,0,0" />
         <TextBlock Text="Điện thoại" Style="{StaticResource Label}" />
         <TextBox
             Text="{Binding SupplierDraft.Phone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"

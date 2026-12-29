@@ -1,6 +1,8 @@
 ﻿using System.Windows;
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RegressionSmoke")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("FeedbackSmoke")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PaymentSmoke")]
 
 [assembly: ThemeInfo(ResourceDictionaryLocation.None, //where theme specific resource dictionaries are located
                                                       //(used if a resource is not found in the page,

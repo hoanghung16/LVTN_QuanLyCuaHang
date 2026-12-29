@@ -3,11 +3,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
+    xmlns:config="clr-namespace:LVTN_HoangHung.Configuration"
     xmlns:images="clr-namespace:LVTN_HoangHung.Views.Common.Converters"
     xmlns:settings="clr-namespace:LVTN_HoangHung.Views.Settings"
     Background="{StaticResource PageBrush}"
     Foreground="{StaticResource InkBrush}"
-    FontFamily="Segoe UI"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="14">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -25,7 +26,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <StackPanel Margin="0,0,0,24">
-            <TextBlock Text="Cài đặt" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Style="{StaticResource AppPageTitle}" Text="Cài đặt" />
             <TextBlock
                 Text="Quản lý thông tin cửa hàng và tùy chọn sử dụng ứng dụng."
                 Foreground="{StaticResource MutedBrush}"
@@ -52,7 +53,7 @@
                 </Grid.RowDefinitions>
                 <Border x:Name="StoreCard" Style="{StaticResource SettingsCard}" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="Thông tin cửa hàng" FontSize="21" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource AppSectionTitle}" Text="Thông tin cửa hàng" />
                         <TextBlock
                             Text="Thông tin hiển thị trên ứng dụng và hóa đơn."
                             Foreground="{StaticResource MutedBrush}"
@@ -99,11 +100,11 @@
                                 <WrapPanel>
                                     <Button
                                         Content="Thay logo"
-                                        Command="{Binding ChooseLogoCommand}"
+                                        Command="{Binding ChonLogoCommand}"
                                         Style="{StaticResource ToolbarButton}" />
                                     <Button
                                         Content="Bỏ logo"
-                                        Command="{Binding RemoveLogoCommand}"
+                                        Command="{Binding BoLogoCommand}"
                                         Style="{StaticResource ToolbarButton}" />
                                 </WrapPanel>
                                 <TextBlock
@@ -147,12 +148,81 @@
                             Text="{Binding Draft.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                             MaxLength="254"
                             Style="{StaticResource SettingsInput}" />
+                        <Separator Margin="0,22,0,20" Background="{StaticResource BorderBrush}" />
+                        <TextBlock Style="{StaticResource AppSectionTitle}" Text="Tài khoản nhận VietQR" />
+                        <TextBlock
+                            Text="Chọn ngân hàng để tạo mã QR theo số tiền khách cần chuyển, kể cả khi trả trước."
+                            Foreground="{StaticResource MutedBrush}"
+                            TextWrapping="Wrap"
+                            Margin="0,8,0,0" />
+                        <TextBlock Text="Ngân hàng" Style="{StaticResource SettingsLabel}" />
+                        <ComboBox
+                            x:Name="VietQrBankInput"
+                            AutomationProperties.Name="Ngân hàng nhận VietQR"
+                            ItemsSource="{x:Static config:VietQrBank.All}"
+                            DisplayMemberPath="Name"
+                            SelectedValuePath="Bin"
+                            SelectedValue="{Binding Draft.BankBin, Mode=TwoWay}"
+                            MaxDropDownHeight="300"
+                            Style="{StaticResource DesignComboBox}" />
+                        <StackPanel Visibility="{Binding Draft.HasBank, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Số tài khoản" Style="{StaticResource SettingsLabel}" />
+                            <TextBox
+                                AutomationProperties.Name="Số tài khoản nhận VietQR"
+                                Text="{Binding Draft.BankAccount, UpdateSourceTrigger=PropertyChanged}"
+                                Style="{StaticResource SettingsInput}" />
+                            <TextBlock Text="Tên chủ tài khoản" Style="{StaticResource SettingsLabel}" />
+                            <TextBox
+                                AutomationProperties.Name="Tên chủ tài khoản nhận VietQR"
+                                Text="{Binding Draft.BankAccountName, UpdateSourceTrigger=PropertyChanged}"
+                                MaxLength="100"
+                                Style="{StaticResource SettingsInput}" />
+                            <TextBlock
+                                Text="{Binding Draft.BankError}"
+                                Foreground="{StaticResource DangerBrush}"
+                                TextWrapping="Wrap"
+                                AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock
+                                Text="Tên chỉ dùng để đối chiếu. Sau khi lưu, hãy quét thử và kiểm tra người nhận trên ứng dụng ngân hàng."
+                                Foreground="{StaticResource MutedBrush}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox Content="Tự đối chiếu chuyển khoản qua SePay" Margin="0,16,0,0"
+                                  IsChecked="{Binding Draft.UseSePay}" />
+                        <StackPanel Visibility="{Binding Draft.UseSePay, Converter={StaticResource Visible}}">
+                            <TextBlock Text="API Token Live" Style="{StaticResource SettingsLabel}" />
+                            <PasswordBox x:Name="SePayTokenInput" PasswordChanged="NhapTokenSePay"
+                                         AutomationProperties.Name="API Token Live của SePay" MaxLength="2048"
+                                         Padding="8,6" MinHeight="36" />
+                            <TextBlock Text="{Binding Draft.TokenHint}" Foreground="{StaticResource MutedBrush}"
+                                       TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <Button Content="Kiểm tra SePay" Command="{Binding KiemTraSePayCommand}"
+                                    HorizontalAlignment="Left" Style="{StaticResource ToolbarButton}" Margin="0,10,0,0" />
+                            <TextBlock Text="{Binding SePayMessage}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Margin" Value="0,8,0,0" />
+                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SePayError}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                            </DataTrigger>
+                                            <Trigger Property="Text" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="Khi mở Bán hàng, khoản chờ có mã SePay khớp sẽ tự ghi nhận tiền và xuất kho khi đã thu đủ."
+                                       TextWrapping="Wrap" Margin="0,6,0,0" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <StackPanel x:Name="InvoiceCards" Grid.Column="2">
                     <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
-                            <TextBlock Text="Nội dung hóa đơn" FontSize="21" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="Nội dung hóa đơn" />
                             <TextBlock
                                 Text="Tùy chỉnh thông tin ở cuối bản in."
                                 Foreground="{StaticResource MutedBrush}"
@@ -216,7 +286,7 @@
                                 Margin="0,12,0,0" />
                             <Button
                                 Content="Xem/in hóa đơn mẫu"
-                                Command="{Binding PreviewInvoiceCommand}"
+                                Command="{Binding XemTruocHoaDonCommand}"
                                 Style="{StaticResource ToolbarButton}"
                                 HorizontalAlignment="Left"
                                 Margin="0,14,0,0" />
@@ -224,7 +294,7 @@
                     </Border>
                     <Border Style="{StaticResource SettingsCard}" Margin="0,20,0,0">
                         <StackPanel>
-                            <TextBlock Text="Cảnh báo tồn kho" FontSize="21" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="Cảnh báo tồn kho" />
                             <TextBlock
                                 Text="Đánh dấu sản phẩm khi tồn kho bằng hoặc thấp hơn ngưỡng đã đặt."
                                 Foreground="{StaticResource MutedBrush}"
@@ -252,7 +322,7 @@
                     </Border>
                     <Border Style="{StaticResource SettingsCard}" Margin="0,20,0,0">
                         <StackPanel>
-                            <TextBlock Text="Kết nối cơ sở dữ liệu" FontSize="21" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="Kết nối cơ sở dữ liệu" />
                             <TextBlock
                                 Text="Kiểm tra và lưu kết nối SQL Server cho lần mở ứng dụng tiếp theo."
                                 Foreground="{StaticResource MutedBrush}"
@@ -289,11 +359,11 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
                     <Button
                         Content="Hủy thay đổi"
-                        Command="{Binding CancelCommand}"
+                        Command="{Binding HuyCommand}"
                         Style="{StaticResource ToolbarButton}" />
                     <Button
                         Content="Lưu cài đặt"
-                        Command="{Binding SaveCommand}"
+                        Command="{Binding LuuCommand}"
                         Style="{StaticResource PrimaryButton}" />
                 </StackPanel>
                 <TextBlock

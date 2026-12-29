@@ -4,11 +4,11 @@ namespace LVTN_HoangHung.Validation;
 
 public static class SettingsValidation
 {
-    public static ValidationResult? Email(object? value, ValidationContext context) =>
+    public static ValidationResult? KiemTraEmail(object? value, ValidationContext context) =>
         string.IsNullOrWhiteSpace(value as string) || value is string text && text.Length <= 254 && new EmailAddressAttribute().IsValid(text)
             ? ValidationResult.Success : new("Email không hợp lệ hoặc dài quá 254 ký tự.");
 
-    public static ValidationResult? Phone(object? value, ValidationContext context)
+    public static ValidationResult? KiemTraSoDienThoai(object? value, ValidationContext context)
     {
         var text = value as string ?? "";
         return text.Length <= 20 && text.Count(char.IsAsciiDigit) is >= 8 and <= 15 &&

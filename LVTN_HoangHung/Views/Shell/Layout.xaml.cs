@@ -1,8 +1,11 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 using System.Windows;
 using System.Windows.Input;
+using LVTN_HoangHung.ViewModels;
 using LVTN_HoangHung.Views.Brands;
 using LVTN_HoangHung.Views.Overview;
+using LVTN_HoangHung.Services;
+using LVTN_HoangHung.Data.Repositories;
 
 namespace LVTN_HoangHung.Views.Shell;
 // Điều hướng các trang và thao tác thanh tiêu đề cửa sổ.
@@ -14,29 +17,56 @@ public partial class Layout : UserControl
         nameof(IsShortNavigation), typeof(bool), typeof(Layout), new PropertyMetadata(false));
     public bool IsSidebarCompact { get => (bool)GetValue(IsSidebarCompactProperty); private set => SetValue(IsSidebarCompactProperty, value); }
     public bool IsShortNavigation { get => (bool)GetValue(IsShortNavigationProperty); private set => SetValue(IsShortNavigationProperty, value); }
-    private LVTN_HoangHung.Views.Reports.ReportView? reportView;
+    private Views.Reports.ReportView? reportView;
     private bool? manualCompact;
     private readonly bool loadDashboardData;
-    private LVTN_HoangHung.Views.Settings.SettingsView? settingsView;
-    private LVTN_HoangHung.Views.Purchases.PurchaseManagementView? purchaseView;
-    private LVTN_HoangHung.Views.Sales.SaleManagementView? salesView;
-    private LVTN_HoangHung.Views.Warranties.WarrantyManagementView? warrantyView;
-    public Layout() : this(true) { }
-    public Layout(bool loadDashboardData)
+    private Views.Settings.SettingsView? settingsView;
+    private Views.Purchases.PurchaseManagementView? purchaseView;
+    private Views.Sales.SaleManagementView? salesView;
+    private Views.Warranties.WarrantyManagementView? warrantyView;
+    private readonly System.Windows.Threading.DispatcherTimer feedbackTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+
+    private readonly UserSession session;
+    private readonly Button[] navigation;
+    public event EventHandler? LogoutRequested;
+
+    public Layout(UserSession session, bool loadDashboardData = true)
     {
+        this.session = session ?? throw new ArgumentNullException(nameof(session));
         this.loadDashboardData = loadDashboardData;
         InitializeComponent();
-        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(ContentControl.ContentProperty, typeof(ContentControl))
-            .AddValueChanged(MainContent, (_, _) =>
-        {
-            ReportNavButton.Style = (Style)FindResource(MainContent.Content is LVTN_HoangHung.Views.Reports.ReportView ? "SidebarButtonSelected" : "SidebarButton");
-            WarrantyNavButton.Style = (Style)FindResource(MainContent.Content is LVTN_HoangHung.Views.Warranties.WarrantyManagementView
-                ? "SidebarButtonSelected" : "SidebarButton");
-        });
+        SessionName.Text = session.FullName;
+        SessionName.ToolTip = session.FullName;
+        SessionRole.Text = session.RoleName;
+        navigation = [DashboardNavButton, ReportNavButton, BrandNavButton, CategoryNavButton,
+            ProductNavButton, SupplierNavButton, PurchaseNavButton, SalesNavButton, CustomerNavButton,
+            PromotionNavButton, WarrantyNavButton, AccountsNavButton, SettingsNavButton];
+        foreach (var button in navigation)
+            if (!DuocMo(button)) button.Visibility = Visibility.Collapsed;
+        if (!session.IsManager)
+            OverviewGroup.Visibility = InventoryGroup.Visibility = Visibility.Collapsed;
+        feedbackTimer.Tick += (_, _) => AnThongBao();
+        Unloaded += (_, _) => AnThongBao();
         SizeChanged += (_, _) => UpdateSidebarLayout();
         Loaded += (_, _) => UpdateSidebarLayout();
-        DashboardNavButton_Click(this, new RoutedEventArgs());
+        if (session.IsManager) MoTongQuan(this, new RoutedEventArgs());
+        else MoBanHang(this, new RoutedEventArgs());
     }
+
+    private bool DuocMo(Button button) => session.IsManager ||
+        button == SalesNavButton || button == CustomerNavButton || button == WarrantyNavButton;
+
+    private void DangXuat(object sender, RoutedEventArgs e) => LogoutRequested?.Invoke(this, EventArgs.Empty);
+
+    private void DoiMatKhau(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Views.Accounts.ChangePasswordWindow(session) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() == true)
+            HienThongBao(new(NoticeKind.Success, "Đã đổi mật khẩu. Dùng mật khẩu mới ở lần đăng nhập tiếp theo."));
+    }
+
+    private void MoTaiKhoan(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(AccountsNavButton, () => new Views.Accounts.AccountManagementView(session));
 
     private void UpdateSidebarLayout()
     {
@@ -59,158 +89,128 @@ public partial class Layout : UserControl
         UpdateSidebarLayout();
     }
 
-    private void DashboardNavButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    private object? CurrentPage => (MainContent.Content as FrameworkElement)?.DataContext;
+
+    private bool EditingForm => CurrentPage switch
     {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        CustomerNavButton.Style = (Style)FindResource("SidebarButton");
-        PurchaseNavButton.Style = (Style)FindResource("SidebarButton");
-        ProductNavButton.Style = (Style)FindResource("SidebarButton");
-        CategoryNavButton.Style = (Style)FindResource("SidebarButton");
-        SupplierNavButton.Style = (Style)FindResource("SidebarButton");
-        var dashboard = new DashboardView(new LVTN_HoangHung.ViewModels.DashboardViewModel(), loadDashboardData);
-        dashboard.NavigationRequested += DashboardNavigate;
-        MainContent.Content = dashboard;
-        DashboardNavButton.Style = (System.Windows.Style)FindResource("SidebarButtonSelected");
-        BrandNavButton.Style = (System.Windows.Style)FindResource("SidebarButton");
+        BrandManagementViewModel vm => vm.IsEditing || MainContent.Content is BrandManagementView { DialogOverlay.IsVisible: true },
+        CategoryManagementViewModel vm => vm.IsEditing || MainContent.Content is Views.Categories.CategoryManagementView { DialogOverlay.IsVisible: true },
+        ProductManagementViewModel vm => vm.IsEditingProduct || vm.IsAddOpen || vm.IsVariantOpen ||
+            vm.IsImageEditorOpen || vm.IsSpecificationOpen,
+        SupplierManagementViewModel vm => vm.IsEditing || vm.IsAddOpen || vm.Finance.IsEditing,
+        CustomerManagementViewModel vm => vm.IsEditing || vm.IsAddOpen,
+        PromotionManagementViewModel vm => vm.IsEditing || vm.IsAddOpen || vm.IsPeriodOpen,
+        _ => false
+    };
+
+    // Các truy vấn thống kê hủy được khi rời trang. Thao tác ghi cần hoàn tất trước.
+    private bool PageBusy => Busy && CurrentPage is not (DashboardViewModel or ReportViewModel { Notices.Activity: null });
+
+    private static bool XacNhanBoThayDoi(string message) => MessageBox.Show(message, "Dữ liệu chưa lưu",
+        MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+
+    internal bool CoTheDong()
+    {
+        var purchase = purchaseView?.DataContext as PurchaseManagementViewModel;
+        var sale = salesView?.DataContext as SaleManagementViewModel;
+        var warranty = warrantyView?.DataContext as WarrantyManagementViewModel;
+        var settings = settingsView?.DataContext as SettingsViewModel;
+        if (PageBusy || purchase?.IsBusy == true || sale?.IsBusy == true || warranty?.IsBusy == true ||
+            settings?.IsBusy == true || settings?.DatabaseSettings.IsBusy == true)
+        {
+            MessageBox.Show("Đang xử lý dữ liệu. Vui lòng chờ hoàn tất trước khi đóng.");
+            return false;
+        }
+        if (purchase?.NeedsReview == true || sale?.NeedsReview == true)
+            return XacNhanBoThayDoi("Có giao dịch chưa rõ kết quả. Phải tra cứu lịch sử trước khi ghi lại. Vẫn đóng và bỏ nội dung chưa lưu?");
+        if (EditingForm || purchase?.HasChanges == true || purchase?.IsSupplier == true ||
+            sale is { IsEditable: true, HasChanges: true } || sale?.IsAddOpen == true ||
+            warranty?.IsEditing == true || warranty?.IsAddOpen == true || settings?.HasChanges == true)
+            return XacNhanBoThayDoi("Kết thúc phiên sẽ bỏ các thay đổi chưa lưu và mã đã quét trên phiếu nháp. Tiếp tục?");
+        return true;
     }
 
-    private void DashboardNavigate(LVTN_HoangHung.Items.DashboardNavigationRequest request)
+    private void ChuyenTrang(Button selected, Func<UserControl> open)
+    {
+        if (!DuocMo(selected)) return;
+        if (PageBusy)
+        {
+            MessageBox.Show("Đang xử lý dữ liệu. Vui lòng chờ trước khi chuyển trang.");
+            return;
+        }
+        if (EditingForm && !XacNhanBoThayDoi("Chuyển trang sẽ bỏ nội dung biểu mẫu đang sửa. Tiếp tục?")) return;
+        var page = open();
+        if (page == MainContent.Content)
+        {
+            HienThongBao(new(NoticeKind.Info, $"Bạn đang ở mục {selected.ToolTip}."));
+            return;
+        }
+        HuyDangKyThongBao();
+        MainContent.Content = page;
+        DangKyThongBao();
+        foreach (var button in navigation)
+            button.Style = (Style)FindResource(button == selected ? "SidebarButtonSelected" : "SidebarButton");
+    }
+
+    private void MoTongQuan(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(DashboardNavButton, () =>
+        {
+            var dashboard = new DashboardView(new DashboardViewModel(), loadDashboardData);
+            dashboard.NavigationRequested += DieuHuongTuTongQuan;
+            return dashboard;
+        });
+
+    private void DieuHuongTuTongQuan(LVTN_HoangHung.Items.DashboardNavigationRequest request)
     {
         switch (request.Destination)
         {
             case LVTN_HoangHung.Items.DashboardDestination.Sales:
-                SalesNavButton_Click(this, new RoutedEventArgs()); break;
+                MoBanHang(this, new RoutedEventArgs()); break;
             case LVTN_HoangHung.Items.DashboardDestination.Purchases:
-                PurchaseNavButton_Click(this, new RoutedEventArgs()); break;
+                MoNhapHang(this, new RoutedEventArgs()); break;
             case LVTN_HoangHung.Items.DashboardDestination.Products:
-                ProductNavButton_Click(this, new RoutedEventArgs()); break;
+                MoQuanLySanPham(this, new RoutedEventArgs()); break;
             case LVTN_HoangHung.Items.DashboardDestination.SalesHistory:
-                salesView ??= new LVTN_HoangHung.Views.Sales.SaleManagementView();
-                salesView.QueueDashboardHistory(request.InvoiceId);
-                SalesNavButton_Click(this, new RoutedEventArgs()); break;
+                TrangBanHang.YeuCauMoLichSuTuTongQuan(request.InvoiceId);
+                MoBanHang(this, new RoutedEventArgs()); break;
         }
     }
 
-    private void BrandNavButton_Click(object sender, System.Windows.RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        CustomerNavButton.Style = (Style)FindResource("SidebarButton");
-        PurchaseNavButton.Style = (Style)FindResource("SidebarButton");
-        ProductNavButton.Style = (Style)FindResource("SidebarButton");
-        CategoryNavButton.Style = (Style)FindResource("SidebarButton");
-        SupplierNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = new BrandManagementView();
-        BrandNavButton.Style = (System.Windows.Style)FindResource("SidebarButtonSelected");
-        DashboardNavButton.Style = (System.Windows.Style)FindResource("SidebarButton");
-    }
+    private void MoQuanLyThuongHieu(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(BrandNavButton, () => new BrandManagementView());
 
-    private void CategoryNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        CustomerNavButton.Style = (Style)FindResource("SidebarButton");
-        PurchaseNavButton.Style = (Style)FindResource("SidebarButton");
-        ProductNavButton.Style = (Style)FindResource("SidebarButton");
-        SupplierNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = new LVTN_HoangHung.Views.Categories.CategoryManagementView();
-        CategoryNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        BrandNavButton.Style = (Style)FindResource("SidebarButton");
-        DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
+    private void MoQuanLyDanhMuc(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(CategoryNavButton, () => new Views.Categories.CategoryManagementView());
 
-    private void ProductNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        CustomerNavButton.Style = (Style)FindResource("SidebarButton");
-        PurchaseNavButton.Style = (Style)FindResource("SidebarButton");
-        SupplierNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = new LVTN_HoangHung.Views.Products.ProductManagementView();
-        ProductNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
+    private void MoQuanLySanPham(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(ProductNavButton, () => new Views.Products.ProductManagementView());
 
-    private void SupplierNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        CustomerNavButton.Style = (Style)FindResource("SidebarButton");
-        PurchaseNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = new LVTN_HoangHung.Views.Suppliers.SupplierManagementView();
-        SupplierNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
-    private void PurchaseNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        CustomerNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = purchaseView ??= new LVTN_HoangHung.Views.Purchases.PurchaseManagementView();
-        PurchaseNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        SupplierNavButton.Style = ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
+    private void MoQuanLyDoiTac(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(SupplierNavButton, () => new Views.Suppliers.SupplierManagementView());
 
-    private void CustomerNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        PromotionNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = new LVTN_HoangHung.Views.Customers.CustomerManagementView();
-        CustomerNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        PurchaseNavButton.Style = SupplierNavButton.Style = ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
+    private void MoNhapHang(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(PurchaseNavButton, () => purchaseView ??= new Views.Purchases.PurchaseManagementView());
 
-    private void PromotionNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        SalesNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = new LVTN_HoangHung.Views.Promotions.PromotionManagementView();
-        PromotionNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        CustomerNavButton.Style = PurchaseNavButton.Style = SupplierNavButton.Style = ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
+    private void MoQuanLyKhachHang(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(CustomerNavButton, () => new Views.Customers.CustomerManagementView());
 
-    private void SalesNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        SettingsNavButton.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = salesView ??= new LVTN_HoangHung.Views.Sales.SaleManagementView();
-        SalesNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        PromotionNavButton.Style = CustomerNavButton.Style = PurchaseNavButton.Style = SupplierNavButton.Style =
-            ProductNavButton.Style = CategoryNavButton.Style = BrandNavButton.Style = DashboardNavButton.Style = (Style)FindResource("SidebarButton");
-    }
+    private void MoQuanLyKhuyenMai(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(PromotionNavButton, () => new Views.Promotions.PromotionManagementView());
 
-    private void SettingsNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        foreach (var button in new[] { DashboardNavButton, BrandNavButton, CategoryNavButton, ProductNavButton,
-            SupplierNavButton, PurchaseNavButton, CustomerNavButton, PromotionNavButton, SalesNavButton })
-            button.Style = (Style)FindResource("SidebarButton");
-        SettingsNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-        MainContent.Content = settingsView ??= new LVTN_HoangHung.Views.Settings.SettingsView();
-    }
+    private Views.Sales.SaleManagementView TrangBanHang => salesView ??= new Views.Sales.SaleManagementView(
+        new SaleManagementViewModel(new SaleRepository(session), new CustomerRepository()));
 
-    private void WarrantyNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        foreach (var button in new[] { DashboardNavButton, BrandNavButton, CategoryNavButton, ProductNavButton,
-            SupplierNavButton, PurchaseNavButton, CustomerNavButton, PromotionNavButton, SalesNavButton, SettingsNavButton })
-            button.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = warrantyView ??= new LVTN_HoangHung.Views.Warranties.WarrantyManagementView();
-        WarrantyNavButton.Style = (Style)FindResource("SidebarButtonSelected");
-    }
+    private void MoBanHang(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(SalesNavButton, () => TrangBanHang);
 
-    private void ReportNavButton_Click(object sender, RoutedEventArgs e)
-    {
-        foreach (var button in new[] { DashboardNavButton, BrandNavButton, CategoryNavButton, ProductNavButton,
-            SupplierNavButton, PurchaseNavButton, CustomerNavButton, PromotionNavButton, SalesNavButton, SettingsNavButton })
-            button.Style = (Style)FindResource("SidebarButton");
-        MainContent.Content = reportView ??= new LVTN_HoangHung.Views.Reports.ReportView();
-    }
+    private void MoCaiDat(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(SettingsNavButton, () => settingsView ??= new Views.Settings.SettingsView());
+
+    private void MoBaoHanh(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(WarrantyNavButton, () => warrantyView ??= new Views.Warranties.WarrantyManagementView());
+
+    private void MoBaoCao(object sender, RoutedEventArgs e) =>
+        ChuyenTrang(ReportNavButton, () => reportView ??= new Views.Reports.ReportView());
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e)
     {

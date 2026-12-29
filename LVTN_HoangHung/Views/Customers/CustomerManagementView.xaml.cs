@@ -1,4 +1,4 @@
-﻿using LVTN_HoangHung.Views.Common.Behaviors;
+using LVTN_HoangHung.Views.Common.Behaviors;
 using LVTN_HoangHung.Items;
 using LVTN_HoangHung.ViewModels;
 using System.Windows;
@@ -23,7 +23,7 @@ public partial class CustomerManagementView : UserControl
         this.viewModel = viewModel;
         DataContext = viewModel;
         if (loadOnOpen)
-            Loaded += async (_, _) => await viewModel.LoadAsync();
+            Loaded += async (_, _) => await viewModel.TaiDuLieuAsync();
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(viewModel.IsAddOpen))
@@ -55,64 +55,58 @@ public partial class CustomerManagementView : UserControl
             if (e.Key != Key.Escape || viewModel.IsBusy)
                 return;
             if (viewModel.IsDialogOpen)
-                viewModel.CloseDialogCommand.Execute(null);
+                viewModel.DongHopThoaiCommand.Execute(null);
             else if (viewModel.IsInvoiceOpen)
-                viewModel.CloseInvoiceCommand.Execute(null);
+                viewModel.DongHoaDonCommand.Execute(null);
             else if (viewModel.IsAddOpen)
-                viewModel.CancelAddCommand.Execute(null);
+                viewModel.HuyThemCommand.Execute(null);
             else
                 return;
             e.Handled = true;
         };
     }
 
-    private void InvoiceList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private void MoChiTietHoaDon(object sender, MouseButtonEventArgs e)
     {
         if (RowActions.IsDataRow(InvoiceList, e))
-            viewModel.OpenInvoiceCommand.Execute(null);
+            viewModel.MoHoaDonCommand.Execute(null);
     }
 
-    private void PrintInvoice_Click(object sender, RoutedEventArgs e)
+    private async void XuLyInHoaDon(object sender, RoutedEventArgs e)
     {
-        if (!viewModel.CanViewInvoice || viewModel.SelectedInvoice is not { } invoice)
+        if (!viewModel.CanViewInvoice || viewModel.SelectedInvoice is not { } invoice ||
+            viewModel.SelectedCustomer is not { } customer)
             return;
-        var print = new PrintDialog();
-        if (print.ShowDialog() != true)
-            return;
-        try
+        await Services.InvoicePrinter.InHoaDonAsync(this, invoice.Code, (width, height) =>
         {
-            var document = CreateInvoiceDocument(invoice, viewModel.SelectedCustomer!);
-            document.PageWidth = print.PrintableAreaWidth;
-            document.PageHeight = print.PrintableAreaHeight;
-            print.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, invoice.Code);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(ex);
-            MessageBox.Show(Window.GetWindow(this), "Không thể in hóa đơn. Hãy kiểm tra máy in và thử lại.", "In hóa đơn", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+            var document = TaoBanInHoaDon(invoice, customer);
+            document.PageWidth = width;
+            document.PageHeight = height;
+            return document;
+        });
     }
 
-    public static FlowDocument CreateInvoiceDocument(CustomerInvoiceItem invoice, CustomerItem customer)
+    public static FlowDocument TaoBanInHoaDon(CustomerInvoiceItem invoice, CustomerItem customer)
     {
         var document = new FlowDocument { FontFamily = new FontFamily("Segoe UI"), FontSize = 12, PagePadding = new Thickness(36), ColumnWidth = double.PositiveInfinity };
         document.Blocks.Add(new Paragraph(new Run("HOÀNG HƯNG · HÓA ĐƠN BÁN HÀNG")) { FontSize = 20, FontWeight = FontWeights.Bold });
         document.Blocks.Add(new Paragraph(new Run($"{invoice.Code} · {invoice.Date:dd/MM/yyyy HH:mm}\n{invoice.StatusText}\nKhách hàng: {customer.Code} · {customer.Name}\nĐiện thoại: {customer.Phone}\nĐịa chỉ: {customer.Address}")));
+        if (invoice.PaymentDetails.Length > 0) document.Blocks.Add(new Paragraph(new Run(invoice.PaymentDetails)));
         var table = new Table { CellSpacing = 0 };
         foreach (var width in new[] { 3d, 1d, 1.7d, 1.7d, 1.7d })
             table.Columns.Add(new TableColumn { Width = new GridLength(width, GridUnitType.Star) });
         var group = new TableRowGroup();
         table.RowGroups.Add(group);
-        void AddRow(params string[] cells)
+        void ThemDong(params string[] cells)
         {
             var row = new TableRow();
             foreach (var cell in cells)
                 row.Cells.Add(new TableCell(new Paragraph(new Run(cell))) { Padding = new Thickness(5), BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(0, 0, 0, 1) });
             group.Rows.Add(row);
         }
-        AddRow("Sản phẩm / Biến thể", "SL", "Đơn giá", "Giảm giá", "Thành tiền");
+        ThemDong("Sản phẩm / Biến thể", "SL", "Đơn giá", "Giảm giá", "Thành tiền");
         foreach (var line in invoice.Lines)
-            AddRow($"{line.Product}\n{line.Variant}", line.Quantity.ToString(), line.PriceText, CustomerInvoiceItem.Money(line.Discount), line.TotalText);
+            ThemDong($"{line.Product}\n{line.Variant}", line.Quantity.ToString(), line.PriceText, CustomerInvoiceItem.DinhDangTien(line.Discount), line.TotalText);
         document.Blocks.Add(table);
         document.Blocks.Add(new Paragraph(new Run($"Tổng thanh toán: {invoice.TotalText}")) { FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Right });
         return document;

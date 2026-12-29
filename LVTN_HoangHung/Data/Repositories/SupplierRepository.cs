@@ -9,9 +9,9 @@ namespace LVTN_HoangHung.Data.Repositories;
 
 public class SupplierRepository
 {
-    public async Task<List<SupplierItem>> LoadAsync()
+    public async Task<List<SupplierItem>> TaiDuLieuAsync()
     {
-        await using var db = DbConnection.CreateContext();
+        await using var db = DbConnection.TaoNguCanhDuLieu();
         var suppliers = await db.NHA_CUNG_CAPs.AsNoTracking().OrderBy(x => x.ma_ncc).ToListAsync();
         var receipts = await db.PHIEU_NHAPs.AsNoTracking()
             .OrderByDescending(x => x.ngay_nhap)
@@ -31,7 +31,7 @@ public class SupplierRepository
         var grouped = receipts.ToLookup(x => x.ma_ncc);
         return suppliers.Select(x => new SupplierItem
         {
-            OriginalState = CatalogConcurrency.Capture(x),
+            OriginalState = CatalogConcurrency.GhiNhanTrangThai(x),
             Id = x.ma_ncc,
             Name = x.ten_ncc,
             Phone = x.so_dien_thoai ?? "",
@@ -44,7 +44,7 @@ public class SupplierRepository
                 Id = p.ma_phieu_nhap,
                 Date = p.ngay_nhap,
                 Total = p.tong_tien,
-                Status = ReceiptStatus(p.trang_thai),
+                Status = LayTrangThaiPhieuNhap(p.trang_thai),
                 Paid = p.da_thanh_toan,
                 Quantity = p.Quantity,
                 Notes = p.ghi_chu ?? ""
@@ -54,7 +54,7 @@ public class SupplierRepository
             .ToList();
     }
 
-    public static string ReceiptStatus(string status) => status switch
+    public static string LayTrangThaiPhieuNhap(string status) => status switch
     {
         "NHAP" => "Nháp",
         "DA_XAC_NHAN" or "XAC_NHAN" => "Đã xác nhận",
@@ -62,11 +62,11 @@ public class SupplierRepository
         _ => status
     };
 
-    public async Task<int> SaveAsync(SupplierItem item)
+    public async Task<int> LuuAsync(SupplierItem item)
     {
-        if (SupplierValidation.Validate(item) is { } error)
+        if (SupplierValidation.KiemTraHopLe(item) is { } error)
             throw new InvalidOperationException(error);
-        await using var db = DbConnection.CreateContext();
+        await using var db = DbConnection.TaoNguCanhDuLieu();
         // Giữ phép kiểm tra tên và ghi trong cùng giao dịch, kể cả khi chưa nâng cấp index.
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         var name = item.Name.Trim();
@@ -74,7 +74,7 @@ public class SupplierRepository
             throw new InvalidOperationException("Tên nhà cung cấp đã tồn tại.");
         var entity = item.Id == 0 ? new NHA_CUNG_CAP() : await db.NHA_CUNG_CAPs.FindAsync(item.Id)
             ?? throw new InvalidOperationException("Nhà cung cấp không còn tồn tại. Hãy tải lại trang.");
-        if (item.Id != 0) CatalogConcurrency.EnsureUnchanged(entity, item.OriginalState);
+        if (item.Id != 0) CatalogConcurrency.KiemTraTrangThaiGoc(entity, item.OriginalState);
         entity.ten_ncc = name;
         entity.so_dien_thoai = item.Phone.Trim();
         entity.email = item.Email.Trim();
@@ -92,18 +92,18 @@ public class SupplierRepository
         {
             throw new InvalidOperationException("Tên nhà cung cấp đã tồn tại. Hãy tải lại danh sách.", ex);
         }
-        item.OriginalState = CatalogConcurrency.Capture(entity);
+        item.OriginalState = CatalogConcurrency.GhiNhanTrangThai(entity);
         return entity.ma_ncc;
     }
 
     // Chỉ cập nhật trạng thái/ghi chú, không ghi đè thông tin liên hệ từ bản sao cũ.
-    public async Task SetStatusAsync(int id, bool active, string reason, string? originalState)
+    public async Task CapNhatTrangThaiAsync(int id, bool active, string reason, string? originalState)
     {
         if (reason.Length > 500)
             throw new InvalidOperationException("Lý do tối đa 500 ký tự.");
-        await using var db = DbConnection.CreateContext();
+        await using var db = DbConnection.TaoNguCanhDuLieu();
         var entity = await db.NHA_CUNG_CAPs.FindAsync(id) ?? throw new InvalidOperationException("Nhà cung cấp không còn tồn tại.");
-        CatalogConcurrency.EnsureUnchanged(entity, originalState);
+        CatalogConcurrency.KiemTraTrangThaiGoc(entity, originalState);
         if (!active && !string.IsNullOrWhiteSpace(reason))
         {
             var notes = string.IsNullOrWhiteSpace(entity.ghi_chu) ? reason.Trim() : entity.ghi_chu + Environment.NewLine + reason.Trim();
@@ -115,21 +115,21 @@ public class SupplierRepository
         await db.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(int id, string? originalState)
+    public async Task XoaAsync(int id, string? originalState)
     {
-        await using var db = DbConnection.CreateContext();
+        await using var db = DbConnection.TaoNguCanhDuLieu();
         // FK tiếp tục bảo vệ nếu một máy khác tạo phiếu sau lần kiểm tra này.
         if (await db.PHIEU_NHAPs.AnyAsync(x => x.ma_ncc == id))
-            throw new InvalidOperationException("Không thể xóa nhà cung cấp còn phiếu nhập (kể cả nháp, đã xác nhận hoặc đã hủy). Có thể chọn Ngừng sử dụng để giữ lịch sử.");
+            throw new InvalidOperationException("Không thể xóa nhà cung cấp đã có phiếu nhập.");
         var entity = await db.NHA_CUNG_CAPs.FindAsync(id) ?? throw new InvalidOperationException("Nhà cung cấp không còn tồn tại.");
-        CatalogConcurrency.EnsureUnchanged(entity, originalState);
+        CatalogConcurrency.KiemTraTrangThaiGoc(entity, originalState);
         db.NHA_CUNG_CAPs.Remove(entity);
         await db.SaveChangesAsync();
     }
 
-    public async Task<List<SupplierReceiptLine>> LoadReceiptLinesAsync(int id)
+    public async Task<List<SupplierReceiptLine>> TaiChiTietPhieuNhapAsync(int id)
     {
-        await using var db = DbConnection.CreateContext();
+        await using var db = DbConnection.TaoNguCanhDuLieu();
         return await db.CT_PHIEU_NHAPs.AsNoTracking()
             .Where(x => x.ma_phieu_nhap == id)
             .OrderBy(x => x.ma_ct_pn)

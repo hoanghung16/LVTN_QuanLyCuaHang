@@ -10,14 +10,11 @@
     MinHeight="440"
     WindowStartupLocation="CenterOwner"
     Background="{StaticResource PageBrush}"
-    FontFamily="Segoe UI">
+    FontFamily="{StaticResource AppFontFamily}">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24">
-            <TextBlock
-                Text="Kết nối cơ sở dữ liệu"
-                FontSize="24"
-                FontWeight="SemiBold"
-                Foreground="{StaticResource InkBrush}" />
+            <TextBlock Style="{StaticResource AppDialogTitle}"
+                Text="Kết nối cơ sở dữ liệu" />
             <TextBlock
                 Text="Chỉ tiếp tục khởi động khi kết nối thành công với CSDL của ứng dụng."
                 TextWrapping="Wrap"

@@ -4,7 +4,7 @@ public sealed record DashboardRevenueDay(DateTime Date, decimal Revenue);
 public sealed record DashboardChartDay(DateTime Date, decimal Revenue, double Height, bool IsSelected)
 {
     public string Label => Date.ToString("dd/MM");
-    public string Tooltip => $"{Date:dd/MM/yyyy}: {SaleInvoiceItem.Money(Revenue)}";
+    public string Tooltip => $"{Date:dd/MM/yyyy}: {SaleInvoiceItem.DinhDangTien(Revenue)}";
 }
 public sealed record DashboardStockItem
 {
@@ -20,8 +20,9 @@ public sealed record DashboardInvoiceItem(int Id, DateTime Date, string Customer
 {
     public string Code => $"HD{Date:yyMMdd}-{Id:000}";
     public string DateText => Date.ToString("dd/MM HH:mm");
-    public string TotalText => SaleInvoiceItem.Money(Total);
-    public string StateLabel => Status is "DA_HUY" or "HUY" ? "Đã hủy" : Status == "NHAP" ? "Nháp" : Paid ? "Đã thanh toán" : "Chưa thanh toán";
+    public string TotalText => SaleInvoiceItem.DinhDangTien(Total);
+    public bool PendingPartner { get; init; }
+    public string StateLabel => Status == "CHO_THANH_TOAN" ? "Chờ thanh toán" : PendingPartner ? "Chờ đối tác" : Status is "DA_HUY" or "HUY" ? "Đã hủy" : Status == "NHAP" ? "Nháp" : Paid ? "Đã thanh toán" : "Chưa thanh toán";
 }
 public sealed record DashboardSnapshot
 {

@@ -26,9 +26,7 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="Heading" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource AppSectionTitle}">
         <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
 
@@ -52,14 +50,13 @@
 
     <Style x:Key="ReportHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
         <Setter Property="Padding" Value="10,9" />
-        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="ReportNumberHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ReportHeader}">
         <Setter Property="HorizontalContentAlignment" Value="Right" />
     </Style>
 
-    <Style x:Key="ReportGrid" TargetType="DataGrid">
+    <Style x:Key="ReportGrid" TargetType="DataGrid" BasedOn="{StaticResource AppControlText}">
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="AutoGenerateColumns" Value="True" />
         <Setter Property="CanUserAddRows" Value="False" />

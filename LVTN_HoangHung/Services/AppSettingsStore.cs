@@ -30,7 +30,13 @@ public sealed class AppSettingsStore : ObservableObject
             {
                 var saved = JsonSerializer.Deserialize<StoreSettings>(File.ReadAllText(file))
                     ?? throw new InvalidDataException();
-                current = new SettingsDraft(saved).ToSettings();
+                var draft = new SettingsDraft(saved);
+                if (draft.BankError != null)
+                {
+                    LoadWarning = "Tài khoản nhận VietQR không hợp lệ. Đã tắt VietQR. Hãy kiểm tra lại cài đặt ngân hàng.";
+                    draft = new SettingsDraft(saved with { BankBin = "", BankAccount = "", BankAccountName = "" });
+                }
+                current = draft.TaoCaiDat();
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
@@ -39,7 +45,7 @@ public sealed class AppSettingsStore : ObservableObject
         }
     }
 
-    public static void ValidateLogo(string path)
+    public static void KiemTraLogo(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) return;
         var file = new FileInfo(path);
@@ -51,10 +57,10 @@ public sealed class AppSettingsStore : ObservableObject
             throw new InvalidOperationException("Logo chỉ hỗ trợ ảnh PNG hoặc JPG.");
     }
 
-    public async Task SaveAsync(StoreSettings value)
+    public async Task LuuAsync(StoreSettings value)
     {
-        value = new SettingsDraft(value).ToSettings();
-        ValidateLogo(value.LogoPath);
+        value = new SettingsDraft(value).TaoCaiDat();
+        KiemTraLogo(value.LogoPath);
         await saveLock.WaitAsync();
         var temporary = Path.Combine(folder, $"settings-{Guid.NewGuid():N}.tmp");
         string? copiedLogo = null;
@@ -65,7 +71,7 @@ public sealed class AppSettingsStore : ObservableObject
             // Keep an owned immutable copy so moving the selected source image cannot break the logo.
             if (!string.IsNullOrEmpty(value.LogoPath))
             {
-                var logo = images.Import(value.LogoPath, "logo", out var copied);
+                var logo = images.NhapAnh(value.LogoPath, "logo", out var copied);
                 if (copied) copiedLogo = logo;
                 value = value with { LogoPath = logo };
             }
@@ -80,17 +86,17 @@ public sealed class AppSettingsStore : ObservableObject
         }
         catch
         {
-            if (!committed && copiedLogo != null) TryDelete(copiedLogo);
+            if (!committed && copiedLogo != null) ThuXoaTep(copiedLogo);
             throw;
         }
         finally
         {
-            TryDelete(temporary);
+            ThuXoaTep(temporary);
             saveLock.Release();
         }
     }
 
-    private static void TryDelete(string path)
+    private static void ThuXoaTep(string path)
     {
         try { if (File.Exists(path)) File.Delete(path); }
         catch (IOException) { }

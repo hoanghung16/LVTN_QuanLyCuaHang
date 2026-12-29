@@ -22,15 +22,15 @@ public partial class ProductManagementView : UserControl
                 CheckFileExists = true
             };
             if (picker.ShowDialog() == true)
-                viewModel.SetChosenImage(picker.FileName, initial);
+                viewModel.DatAnhDaChon(picker.FileName, initial);
         };
         viewModel.EditRequested += () => Dispatcher.InvokeAsync(DetailView.FocusName);
-        viewModel.FeedbackRequested += r => FeedbackOverlay.Show(r.Title, r.Message, r.Detail, r.Confirm, r.Action, r.Blocked);
+        viewModel.FeedbackRequested += r => FeedbackOverlay.HienThongBao(r.Title, r.Message, r.Detail, r.Confirm, r.Action);
         if (loadOnOpen)
-            Loaded += async (_, _) => await viewModel.LoadAsync();
+            Loaded += async (_, _) => await viewModel.TaiDuLieuAsync();
     }
 
-    void CloseSpecification_Click(object sender, RoutedEventArgs e) => viewModel.CloseSpecificationCommand.Execute(null);
+    void DongThongSo(object sender, RoutedEventArgs e) => viewModel.DongThongSoCommand.Execute(null);
 
     void Grid_SizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -55,7 +55,7 @@ public partial class ProductManagementView : UserControl
             Dispatcher.InvokeAsync(() => grid.Focus());
     }
 
-    void Export_Click(object sender, RoutedEventArgs e)
+    async void XuatDanhSachSanPham(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
@@ -66,12 +66,18 @@ public partial class ProductManagementView : UserControl
             return;
         try
         {
-            System.IO.File.WriteAllLines(dialog.FileName, viewModel.ExportRows(), new System.Text.UTF8Encoding(true));
-            viewModel.Feedback = "Đã xuất danh sách.";
+            viewModel.IsBusy = true;
+            await System.IO.File.WriteAllLinesAsync(dialog.FileName, viewModel.XuatCacDong(), new System.Text.UTF8Encoding(true));
+            viewModel.BaoThanhCong("Đã xuất danh sách sản phẩm ra tệp CSV.");
         }
         catch (Exception)
         {
-            viewModel.Feedback = "Không ghi được tệp. Vui lòng chọn vị trí khác.";
+            viewModel.Feedback = "Không ghi được tệp CSV. Đóng tệp đang mở hoặc chọn thư mục có quyền ghi.";
+            viewModel.Notices.PhatThongBao(NoticeKind.Error, viewModel.Feedback);
+        }
+        finally
+        {
+            viewModel.IsBusy = false;
         }
     }
 }

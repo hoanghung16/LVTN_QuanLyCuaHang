@@ -27,18 +27,18 @@ public partial class ReportView : UserControl
         {
             refreshTimer.Stop();
             if (!viewModel.MatchesApplied || viewModel.Error.Length > 0)
-                await viewModel.LoadAsync();
+                await viewModel.TaiDuLieuAsync();
         };
         Loaded += async (_, _) =>
         {
-            viewModel.PropertyChanged += FilterChanged;
-            if (autoLoad) await viewModel.LoadAsync();
+            viewModel.PropertyChanged += XuLyThayDoiBoLoc;
+            if (autoLoad) await viewModel.TaiDuLieuAsync();
         };
         Unloaded += (_, _) =>
         {
             refreshTimer.Stop();
-            viewModel.PropertyChanged -= FilterChanged;
-            viewModel.CancelLoading();
+            viewModel.PropertyChanged -= XuLyThayDoiBoLoc;
+            viewModel.HuyTaiDuLieu();
         };
         SizeChanged += (_, _) =>
         {
@@ -53,7 +53,7 @@ public partial class ReportView : UserControl
         };
     }
 
-    private void FilterChanged(object? sender, PropertyChangedEventArgs e)
+    private void XuLyThayDoiBoLoc(object? sender, PropertyChangedEventArgs e)
     {
         if (viewModel.IsBusy)
         {
@@ -74,7 +74,7 @@ public partial class ReportView : UserControl
         ((UniformGrid)sender).Columns = e.NewSize.Width < 860 ? 2 : 4;
     }
 
-    private void KindSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void XuLyChonLoaiBaoCao(object sender, SelectionChangedEventArgs e)
     {
         if (IsLoaded && e.AddedItems.Count > 0)
             PageScroll.ScrollToTop();
@@ -104,7 +104,7 @@ public partial class ReportView : UserControl
         }
     }
 
-    private async void Export_Click(object sender, RoutedEventArgs e)
+    private async void XuatBaoCao(object sender, RoutedEventArgs e)
     {
         if (!viewModel.CanOutput || viewModel.Data is not { } snapshot)
             return;
@@ -113,8 +113,9 @@ public partial class ReportView : UserControl
             return;
         try
         {
+            viewModel.Notices.Activity = "Đang xuất Excel…";
             IsEnabled = false;
-            await Task.Run(() => ReportDocumentBuilder.Export(snapshot, dialog.FileName));
+            await Task.Run(() => ReportDocumentBuilder.XuatExcel(snapshot, dialog.FileName));
             MessageBox.Show(Window.GetWindow(this), "Đã xuất báo cáo Excel.", "Báo cáo", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception)
@@ -123,16 +124,23 @@ public partial class ReportView : UserControl
         }
         finally
         {
+            viewModel.Notices.Activity = null;
             IsEnabled = true;
         }
     }
 
-    private void Print_Click(object sender, RoutedEventArgs e)
+    private void MoBanInBaoCao(object sender, RoutedEventArgs e)
     {
         if (!viewModel.CanOutput || viewModel.Data is not { } snapshot)
             return;
         var kind = viewModel.Kind;
-        var preview = new DocumentViewer { Document = ReportDocumentBuilder.Create(snapshot, kind) };
+        var preview = new DocumentViewer();
+        try { preview.Document = ReportDocumentBuilder.TaoBanInBaoCao(snapshot, kind); }
+        catch (Exception)
+        {
+            viewModel.Notices.PhatThongBao(NoticeKind.Error, "Không tạo được bản xem trước. Hãy tải lại báo cáo rồi thử in lại.");
+            return;
+        }
         preview.Loaded += (_, _) => preview.FitToWidth();
         var print = new Button { Content = "In báo cáo", Style = (Style)FindResource("AppPrimaryButton"), Margin = new Thickness(12) };
         var panel = new DockPanel();
@@ -140,7 +148,7 @@ public partial class ReportView : UserControl
         panel.Children.Add(print);
         panel.Children.Add(preview);
         var window = new Window { Title = "Xem trước báo cáo", Width = 1120, Height = 780, Owner = Window.GetWindow(this), Content = panel, WindowStartupLocation = WindowStartupLocation.CenterOwner };
-        void PrintReport()
+        void InBaoCao()
         {
             try
             {
@@ -150,19 +158,20 @@ public partial class ReportView : UserControl
                 if (dialog.ShowDialog() != true)
                     return;
                 var area = new Size(dialog.PrintableAreaWidth, dialog.PrintableAreaHeight);
-                var document = ReportDocumentBuilder.Create(snapshot, kind, area);
+                var document = ReportDocumentBuilder.TaoBanInBaoCao(snapshot, kind, area);
                 dialog.PrintDocument(document.DocumentPaginator, "Báo cáo " + kind);
+                MessageBox.Show(window, "Đã gửi lệnh in báo cáo.", "In báo cáo", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception)
             {
                 MessageBox.Show(window, "Không in được báo cáo. Kiểm tra máy in và thử lại.", "Báo cáo", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
-        print.Click += (_, _) => PrintReport();
+        print.Click += (_, _) => InBaoCao();
         preview.CommandBindings.Add(new CommandBinding(ApplicationCommands.Print, (_, args) =>
         {
             args.Handled = true;
-            PrintReport();
+            InBaoCao();
         }));
         window.ShowDialog();
     }

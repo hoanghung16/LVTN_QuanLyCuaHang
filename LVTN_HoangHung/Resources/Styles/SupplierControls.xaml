@@ -8,13 +8,11 @@
     </ResourceDictionary.MergedDictionaries>
     <BooleanToVisibilityConverter x:Key="Visible" />
 
-    <Style x:Key="Heading" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="17" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource AppSectionTitle}">
         <Setter Property="Margin" Value="0,0,0,5" />
     </Style>
 
-    <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+    <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource AppFieldLabel}">
         <Setter Property="Margin" Value="0,14,0,7" />
     </Style>
 
@@ -30,7 +28,7 @@
         <Setter Property="IsReadOnly" Value="{Binding IsFormReadOnly}" />
     </Style>
 
-    <Style TargetType="DataGrid">
+    <Style TargetType="DataGrid" BasedOn="{StaticResource AppControlText}">
         <Setter Property="AutoGenerateColumns" Value="False" />
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="CanUserAddRows" Value="False" />
@@ -52,7 +50,7 @@
         <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
 
-    <Style TargetType="DataGridColumnHeader">
+    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource AppTableHeader}">
         <Setter Property="Background" Value="#F4F6FA" />
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
         <Setter Property="Padding" Value="10,13" />

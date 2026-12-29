@@ -34,15 +34,10 @@
     </Style>
     <Style
         x:Key="FieldBox"
+        BasedOn="{StaticResource AppControlText}"
         TargetType="TextBox"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-        <Setter
-            Property="FontFamily"
-            Value="Segoe UI" />
-        <Setter
-            Property="FontSize"
-            Value="12" />
         <Setter
             Property="Foreground"
             Value="{StaticResource InkBrush}" />
@@ -174,18 +169,13 @@
     </Style>
     <Style
         x:Key="DesignComboBox"
+        BasedOn="{StaticResource AppControlText}"
         TargetType="ComboBox"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
         <Setter
             Property="behaviors:FormValidation.IsEnabled"
             Value="True" />
-        <Setter
-            Property="FontFamily"
-            Value="Inter" />
-        <Setter
-            Property="FontSize"
-            Value="12" />
         <Setter
             Property="Foreground"
             Value="{StaticResource InkBrush}" />
@@ -245,7 +235,7 @@
                                 VerticalAlignment="Center"
                                 Margin="0,0,12,0"
                                 IsHitTestVisible="False" />
-                            <ToggleButton
+                            <ToggleButton AutomationProperties.Name="Mở hoặc đóng danh sách"
                                 Opacity="0"
                                 Focusable="False"
                                 ClickMode="Press"
@@ -401,16 +391,11 @@
     </Style>
     <Style
         x:Key="ValidationDatePicker"
+        BasedOn="{StaticResource AppControlText}"
         TargetType="DatePicker">
         <Setter
             Property="MinHeight"
             Value="40" />
-        <Setter
-            Property="FontFamily"
-            Value="Segoe UI" />
-        <Setter
-            Property="FontSize"
-            Value="12" />
         <Setter
             Property="Language"
             Value="vi-VN" />
@@ -457,7 +442,7 @@
                         Value="8" />
                     <Setter
                         Property="FontFamily"
-                        Value="Segoe UI" />
+                        Value="{StaticResource AppFontFamily}" />
                 </Style>
             </Setter.Value>
         </Setter>

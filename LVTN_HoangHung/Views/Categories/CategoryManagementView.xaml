@@ -6,7 +6,7 @@
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Categories.Dialogs"
     x:Class="LVTN_HoangHung.Views.Categories.CategoryManagementView"
     Background="{StaticResource PageBrush}"
-    FontFamily="Inter"
+    FontFamily="{StaticResource AppFontFamily}"
     Foreground="{StaticResource InkBrush}"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,27 +19,29 @@
             </ResourceDictionary.MergedDictionaries>
 
             <ContextMenu x:Key="CategoryActions" Style="{StaticResource RowMenu}">
-                <MenuItem Header="Xem chi tiết" Icon="&#xE890;" Command="{Binding ViewDetailsCommand}" />
+                <MenuItem Header="Xem chi tiết" Icon="&#xE890;" Command="{Binding XemChiTietCommand}" />
                 <MenuItem
                     Header="Sửa danh mục"
                     Icon="&#xE70F;"
-                    Command="{Binding EditCommand}"
+                    Command="{Binding SuaCommand}"
                     IsEnabled="{Binding HasSelection}" />
                 <Separator Margin="8,4" Background="{StaticResource BorderBrush}" />
                 <MenuItem
                     Header="Ngừng sử dụng"
                     Icon="&#xE769;"
-                    Command="{Binding DisableCommand}"
+                    Command="{Binding VoHieuHoaCommand}"
                     Visibility="{Binding CanDisable, Converter={StaticResource RowActionVisibility}}" />
                 <MenuItem
                     Header="Sử dụng lại"
                     Icon="&#xE73E;"
-                    Command="{Binding EnableCommand}"
+                    Command="{Binding KichHoatCommand}"
                     Visibility="{Binding CanEnable, Converter={StaticResource RowActionVisibility}}" />
                 <MenuItem
                     Header="Xóa danh mục"
                     Icon="&#xE74D;"
-                    Command="{Binding DeleteCommand}"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="{Binding DeleteHint}"
+                    Command="{Binding XoaCommand}"
                     Foreground="{StaticResource DangerBrush}" />
             </ContextMenu>
         </ResourceDictionary>
@@ -54,23 +56,26 @@
             </Grid.RowDefinitions>
             <Grid Grid.Row="0" Margin="28,0,28,0">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Quản lý danh mục" FontSize="26" />
+                    <TextBlock Style="{StaticResource AppPageTitle}" Text="Quản lý danh mục" />
                     <TextBlock
                         Text="Quản lý các danh mục theo mã, tên, mô tả và trạng thái."
                         Style="{StaticResource MutedText}"
                         Margin="0,5,0,0" />
                 </StackPanel>
-                <Button
-                    Style="{StaticResource PrimaryButton}"
-                    Margin="0"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Command="{Binding AddCommand}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="" Style="{StaticResource ButtonIcon}" />
-                        <TextBlock Text="Thêm danh mục" />
-                    </StackPanel>
-                </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
+                    <Button Content="Tải lại" Style="{StaticResource ToolbarButton}" Command="{Binding TaiLaiCommand}" />
+                    <Button
+                        Style="{StaticResource PrimaryButton}"
+                        Margin="0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Thêm danh mục" Command="{Binding ThemCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="" Style="{StaticResource ButtonIcon}" />
+                            <TextBlock Text="Thêm danh mục" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
             <ScrollViewer
                 behaviors:MouseWheelScrollBehavior.IsEnabled="True"
@@ -90,7 +95,7 @@
                             </Grid.RowDefinitions>
                             <Grid Grid.Row="0" Margin="20,20,20,0">
                                 <StackPanel>
-                                    <TextBlock Text="Danh sách danh mục" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Style="{StaticResource AppSectionTitle}" Text="Danh sách danh mục" />
                                     <TextBlock
                                         Text="{Binding CategorySummary}"
                                         Style="{StaticResource MutedText}"
@@ -141,16 +146,17 @@
                                 BorderThickness="1"
                                 CornerRadius="6"
                                 ClipToBounds="True">
+                                <Grid>
                                 <ListView
                                     x:Name="CategoryList"
                                     behaviors:RowActions.Menu="{StaticResource CategoryActions}"
-                                    behaviors:RowActions.ViewCommand="{Binding ViewDetailsCommand}"
+                                    behaviors:RowActions.ViewCommand="{Binding XemChiTietCommand}"
                                     SizeChanged="CategoryList_SizeChanged"
                                     BorderThickness="0"
                                     Background="Transparent"
                                     ItemsSource="{Binding CategoriesView}"
                                     SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
-                                    FontSize="12"
+                                    Style="{StaticResource AppControlText}"
                                     ItemContainerStyle="{StaticResource TableRow}">
                                     <ListView.Resources>
                                         <Style
@@ -215,6 +221,9 @@
                                         </GridView>
                                     </ListView.View>
                                 </ListView>
+                                    <TextBlock Style="{StaticResource EmptyListMessage}" Tag="{Binding HasItems, ElementName=CategoryList}"
+                                               Text="Không có danh mục phù hợp. Đổi bộ lọc hoặc thêm danh mục."/>
+                                </Grid>
                             </Border>
                             <Grid Grid.Row="4" Margin="20,0,20,0">
                                 <TextBlock
@@ -226,7 +235,7 @@
                     </Border>
                     <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,20,0,0">
                         <StackPanel>
-                            <TextBlock Text="Cơ cấu tồn kho" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="Cơ cấu tồn kho" />
                             <TextBlock
                                 Text="Số lượng sản phẩm theo nhóm hàng"
                                 Style="{StaticResource MutedText}"
@@ -254,7 +263,6 @@
                 Padding="28,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessBrush}" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding ConnectionSummary}" Style="{StaticResource MutedText}" FontSize="11" />
                     </StackPanel>
                     <TextBlock
@@ -300,12 +308,6 @@
                             IsTabStop="False"
                             ToolTip="Mã danh mục được tạo tự động, không thể chỉnh sửa."
                             Margin="0,0,0,8" />
-                        <TextBlock
-                            Text="Mã được tạo tự động, không thể thay đổi. Dùng để phân biệt danh mục."
-                            Style="{StaticResource MutedText}"
-                            FontSize="11"
-                            TextWrapping="Wrap"
-                            Margin="0,0,0,16" />
                         <TextBlock Style="{StaticResource FieldLabel}">
                             <Run Text="Tên danh mục " />
                             <Run Text="*" Foreground="{StaticResource DangerBrush}" />
@@ -350,7 +352,7 @@
                             TextWrapping="Wrap"
                             Margin="0,16,0,0">
                             <Run Text="*" Foreground="{StaticResource DangerBrush}" />
-                            <Run Text=" Thông tin bắt buộc. Danh mục ngừng sử dụng vẫn giữ dữ liệu lịch sử và sản phẩm đã liên kết, nhưng không thể chọn cho sản phẩm mới." />
+                            <Run Text=" Thông tin bắt buộc" />
                         </TextBlock>
                     </StackPanel>
                 </StackPanel>
@@ -362,8 +364,8 @@
             x:Name="DialogOverlay"
             Visibility="Collapsed"
             Panel.ZIndex="20"
-            SaveRequested="SaveNewCategory_Click"
-            CancelRequested="CloseDialog_Click"
+            SaveRequested="LuuDanhMucMoi"
+            CancelRequested="DongHopThoai"
             d:Visibility="Collapsed" />
         <dialogs:FeedbackDialog
             x:Name="FeedbackOverlay"

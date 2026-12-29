@@ -19,7 +19,7 @@ public partial class SupplierManagementView : UserControl
         this.viewModel = viewModel;
         DataContext = viewModel;
         if (loadOnOpen)
-            Loaded += async (_, _) => await viewModel.LoadAsync();
+            Loaded += async (_, _) => await viewModel.TaiDuLieuAsync();
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(viewModel.IsReceiptOpen))
@@ -57,17 +57,17 @@ public partial class SupplierManagementView : UserControl
         {
             if (e.Key == Key.Escape && viewModel.IsDialogOpen && !viewModel.IsBusy)
             {
-                viewModel.CloseDialogCommand.Execute(null);
+                viewModel.DongHopThoaiCommand.Execute(null);
                 e.Handled = true;
             }
             else if (e.Key == Key.Escape && viewModel.IsReceiptOpen && !viewModel.IsBusy)
             {
-                viewModel.CloseReceiptCommand.Execute(null);
+                viewModel.DongPhieuNhapCommand.Execute(null);
                 e.Handled = true;
             }
             else if (e.Key == Key.Escape && viewModel.IsAddOpen && !viewModel.IsBusy)
             {
-                viewModel.CancelAddCommand.Execute(null);
+                viewModel.HuyThemCommand.Execute(null);
                 e.Handled = true;
             }
         };

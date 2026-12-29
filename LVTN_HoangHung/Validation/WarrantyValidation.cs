@@ -10,9 +10,9 @@ public static class WarrantyValidation
         new WarrantyStatus("TIEP_NHAN", "Tiếp nhận"), new("DANG_XU_LY", "Đang xử lý"),
         new("DA_XU_LY", "Đã xử lý"), new("DA_TRA", "Đã trả"), new("HUY", "Hủy")
     };
-    public static string StatusText(string code) => Statuses.FirstOrDefault(x => x.Code == code)?.Name ?? code;
-    public static bool IsActive(string status) => status is "TIEP_NHAN" or "DANG_XU_LY" or "DA_XU_LY";
-    public static ValidationResult? DateField(object? value, ValidationContext context)
+    public static string LayTenTrangThai(string code) => Statuses.FirstOrDefault(x => x.Code == code)?.Name ?? code;
+    public static bool DangXuLy(string status) => status is "TIEP_NHAN" or "DANG_XU_LY" or "DA_XU_LY";
+    public static ValidationResult? KiemTraTruongNgay(object? value, ValidationContext context)
     {
         var item = (WarrantyItem)context.ObjectInstance;
         if (value is DateTime date && date.Date < item.ReceivedDate?.Date)
@@ -25,9 +25,24 @@ public static class WarrantyValidation
         return ValidationResult.Success;
     }
 
-    public static string? Validate(WarrantyItem item)
+    public static string? LayLoiTiepNhan(WarrantyDeviceItem device, DateTime received)
     {
-        if (string.IsNullOrWhiteSpace(item.Serial) || item.Serial.Trim().Length > 100)
+        if (device.Status == "TON_KHO") return "Thiết bị còn trong kho. Chỉ tiếp nhận bảo hành sau khi bán.";
+        if (device.Status != "DA_BAN") return $"Không thể tiếp nhận máy có trạng thái {device.StatusText}.";
+        if (!device.Confirmed) return "Thiết bị chưa có hóa đơn đã xác nhận bán.";
+        if (received.Date != device.ServerDate.Date) return "Ngày tiếp nhận phải là ngày hiện tại của máy chủ.";
+        if (device.SaleDate?.Date > received.Date) return "Ngày tiếp nhận trước ngày bán.";
+        if (device.WarrantyMonths == 0) return "Thiết bị không có bảo hành.";
+        if (device.WarrantyMonths is null or < 0 || !device.WarrantyStart.HasValue || !device.WarrantyEnd.HasValue)
+            return "Chưa xác định thời hạn bảo hành.";
+        if (received.Date < device.WarrantyStart.Value.Date) return "Chưa đến ngày bắt đầu bảo hành.";
+        if (received.Date > device.WarrantyEnd.Value.Date) return "Thiết bị đã hết hạn bảo hành.";
+        return null;
+    }
+
+    public static string? KiemTraHopLe(WarrantyItem item)
+    {
+        if (string.IsNullOrWhiteSpace(item.Serial) || item.Serial.Length > 100)
             return "Nhập mã sê-ri tối đa 100 ký tự.";
         if (item.ReceivedDate == null) return "Chọn ngày tiếp nhận.";
         if (string.IsNullOrWhiteSpace(item.Problem) || item.Problem.Trim().Length > 1000)

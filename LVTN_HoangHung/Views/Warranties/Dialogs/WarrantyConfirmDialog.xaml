@@ -19,7 +19,7 @@
             Margin="24"
             Padding="26">
             <StackPanel IsEnabled="{Binding CanInteract}">
-                <TextBlock Text="{Binding DialogTitle}" Style="{StaticResource WarrantyHeading}" />
+                <TextBlock Style="{StaticResource AppFeedbackTitle}" Text="{Binding DialogTitle}" />
                 <TextBlock
                     Text="{Binding DialogDescription}"
                     Style="{StaticResource MutedText}"
@@ -62,8 +62,8 @@
                     <Button
                         Content="Hủy"
                         Style="{StaticResource ToolbarButton}"
-                        Command="{Binding CloseDialogCommand}" />
-                    <Button x:Name="ConfirmButton" Content="{Binding DialogConfirmText}" Click="Confirm_Click">
+                        Command="{Binding DongHopThoaiCommand}" />
+                    <Button x:Name="ConfirmButton" Content="{Binding DialogConfirmText}" Click="XuLyXacNhan">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource AppPrimaryButton}">
                                 <Style.Triggers>

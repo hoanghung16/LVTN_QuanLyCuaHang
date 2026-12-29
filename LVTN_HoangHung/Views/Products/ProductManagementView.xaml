@@ -10,7 +10,7 @@
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Products.Dialogs"
     mc:Ignorable="d"
     x:Class="LVTN_HoangHung.Views.Products.ProductManagementView"
-    FontFamily="Inter"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="12"
     Foreground="{StaticResource InkBrush}"
     Background="{StaticResource PageBrush}">
@@ -31,7 +31,7 @@
                 <Setter Property="Margin" Value="0,2,0,0" />
             </Style>
             <DataTemplate x:Key="ProductFilterOptionTemplate">
-                <CheckBox
+                <CheckBox AutomationProperties.Name="{Binding Name}"
                     IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     MinHeight="32"
                     Margin="0,2"
@@ -51,27 +51,27 @@
             </Style>
 
             <ContextMenu x:Key="ProductActions" Style="{StaticResource RowMenu}">
-                <MenuItem Header="Xem sản phẩm" Icon="&#xE890;" Command="{Binding ViewProductCommand}" />
+                <MenuItem Header="Xem sản phẩm" Icon="&#xE890;" Command="{Binding XemSanPhamCommand}" />
                 <MenuItem
                     Header="Sửa sản phẩm"
                     Icon="&#xE70F;"
-                    Command="{Binding EditCommand}"
+                    Command="{Binding SuaCommand}"
                     IsEnabled="{Binding HasSelection}" />
                 <Separator Margin="8,4" Background="{StaticResource BorderBrush}" />
                 <MenuItem
                     Header="Ngừng kinh doanh"
                     Icon="&#xE769;"
-                    Command="{Binding DisableCommand}"
+                    Command="{Binding VoHieuHoaCommand}"
                     Visibility="{Binding CanDisable, Converter={StaticResource RowActionVisibility}}" />
                 <MenuItem
                     Header="Sử dụng lại"
                     Icon="&#xE73E;"
-                    Command="{Binding EnableCommand}"
+                    Command="{Binding KichHoatCommand}"
                     Visibility="{Binding CanEnable, Converter={StaticResource RowActionVisibility}}" />
                 <MenuItem
                     Header="Xóa sản phẩm"
                     Icon="&#xE74D;"
-                    Command="{Binding DeleteProductCommand}"
+                    Command="{Binding XoaSanPhamCommand}"
                     Foreground="{StaticResource DangerBrush}" />
             </ContextMenu>
         </ResourceDictionary>
@@ -85,17 +85,17 @@
         </Grid.RowDefinitions>
         <Grid Margin="28,0">
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Quản lý sản phẩm" FontSize="26" />
+                <TextBlock Style="{StaticResource AppPageTitle}" Text="Quản lý sản phẩm" />
                 <TextBlock
                     Text="Quản lý thông tin, biến thể, giá bán, tồn kho và thư viện ảnh của sản phẩm."
                     Style="{StaticResource MutedText}"
                     Margin="0,6,0,0" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Content="Xuất danh sách" Click="Export_Click" Style="{StaticResource ToolbarButton}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" IsEnabled="{Binding IsIdle}">
+                <Button Content="Xuất danh sách" Click="XuatDanhSachSanPham" Style="{StaticResource ToolbarButton}" />
                 <Button
                     Content="＋  Thêm sản phẩm"
-                    Command="{Binding AddCommand}"
+                    Command="{Binding ThemCommand}"
                     Style="{StaticResource PrimaryButton}" />
             </StackPanel>
         </Grid>
@@ -114,9 +114,9 @@
                                 HorizontalAlignment="Right"
                                 Style="{StaticResource Chip}"
                                 Background="{StaticResource PrimarySoftBrush}">
-                                <TextBlock Text="{Binding Summary}" Foreground="{StaticResource PrimaryBrush}" />
+                                <TextBlock Style="{StaticResource ChipText}" Text="{Binding Summary}" Foreground="{StaticResource PrimaryBrush}" />
                             </Border>
-                            <TextBlock Text="Danh sách sản phẩm" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="Danh sách sản phẩm" />
                         </DockPanel>
                         <Grid Margin="0,0,0,16">
                             <Grid.RowDefinitions>
@@ -140,14 +140,14 @@
                                     Grid.Column="2"
                                     Content="Bỏ bộ lọc"
                                     Style="{StaticResource ToolbarButton}"
-                                    Command="{Binding ClearFiltersCommand}"
+                                    Command="{Binding XoaBoLocCommand}"
                                     Margin="0" />
                             </Grid>
                             <StackPanel Grid.Row="1">
                                 <UniformGrid Columns="3" Margin="-6,12,-6,0">
                                     <Border Style="{StaticResource ProductFilterGroup}">
                                         <StackPanel>
-                                            <TextBlock Text="Thương hiệu" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <TextBlock Style="{StaticResource AppFieldLabel}" Text="Thương hiệu" Margin="0,0,0,6" />
                                             <ScrollViewer
                                                 MaxHeight="144"
                                                 VerticalScrollBarVisibility="Auto"
@@ -162,7 +162,7 @@
                                     </Border>
                                     <Border Style="{StaticResource ProductFilterGroup}">
                                         <StackPanel>
-                                            <TextBlock Text="Danh mục" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <TextBlock Style="{StaticResource AppFieldLabel}" Text="Danh mục" Margin="0,0,0,6" />
                                             <ScrollViewer
                                                 MaxHeight="144"
                                                 VerticalScrollBarVisibility="Auto"
@@ -177,7 +177,7 @@
                                     </Border>
                                     <Border Style="{StaticResource ProductFilterGroup}">
                                         <StackPanel>
-                                            <TextBlock Text="Trạng thái" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <TextBlock Style="{StaticResource AppFieldLabel}" Text="Trạng thái" Margin="0,0,0,6" />
                                             <ItemsControl
                                                 x:Name="StatusFilterList"
                                                 ItemsSource="{Binding StatusFilterOptions}"
@@ -197,11 +197,12 @@
                             BorderThickness="1"
                             CornerRadius="5"
                             ClipToBounds="True">
+                            <Grid>
                             <DataGrid
                                 Style="{StaticResource ProductTable}"
                                 x:Name="grid"
                                 behaviors:RowActions.Menu="{StaticResource ProductActions}"
-                                behaviors:RowActions.ViewCommand="{Binding ViewProductCommand}"
+                                behaviors:RowActions.ViewCommand="{Binding XemSanPhamCommand}"
                                 AutoGenerateColumns="False"
                                 IsReadOnly="True"
                                 CanUserAddRows="False"
@@ -335,12 +336,15 @@
                                         CellTemplate="{StaticResource NamedRowMenuCell}" />
                                 </DataGrid.Columns>
                             </DataGrid>
+                                <TextBlock Style="{StaticResource EmptyListMessage}" Tag="{Binding HasItems, ElementName=grid}"
+                                           Text="Không có sản phẩm phù hợp. Thử bỏ bộ lọc hoặc thêm sản phẩm."/>
+                            </Grid>
                         </Border>
                         <DockPanel Margin="0,16,0,0">
                             <Button
                                 DockPanel.Dock="Right"
                                 Content="Làm mới"
-                                Command="{Binding LoadCommand}"
+                                Command="{Binding TaiDuLieuCommand}"
                                 HorizontalAlignment="Right" />
                             <TextBlock
                                 Text="{Binding Feedback}"
@@ -368,7 +372,7 @@
             IsEnabled="{Binding IsIdle}"
             Visibility="{Binding IsDetailOpen, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed}">
             <Grid.InputBindings>
-                <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+                <KeyBinding Key="Escape" Command="{Binding HuyCommand}" />
             </Grid.InputBindings>
             <products:ProductDetailView
                 x:Name="DetailView"
@@ -378,7 +382,7 @@
                 IsVisibleChanged="DetailView_IsVisibleChanged" />
         </Grid>
         <dialogs:VariantForm
-            x:Name="VariantOverlay"
+            x:Name="VariantOverlay" IsEnabled="{Binding IsIdle}"
             d:Visibility="Collapsed"
             Grid.RowSpan="3"
             Panel.ZIndex="21"
@@ -403,7 +407,7 @@
             Panel.ZIndex="25">
             <dialogs:SpecificationForm
                 DataContext="{Binding ActiveSpecification}"
-                CloseRequested="CloseSpecification_Click"
+                CloseRequested="DongThongSo"
                 d:Visibility="Collapsed" />
         </Grid>
     </Grid>

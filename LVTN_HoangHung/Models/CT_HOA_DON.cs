@@ -40,6 +40,8 @@ public partial class CT_HOA_DON
         get; set;
     }
 
+    public int? so_thang_bao_hanh { get; set; }
+
     public virtual ICollection<THIET_BI> THIET_BIs { get; set; } = new List<THIET_BI>();
 
     public virtual BIEN_THE_SAN_PHAM ma_bien_theNavigation { get; set; } = null!;

@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="LVTN_HoangHung.Views.Customers.Dialogs.InvoiceDetailsDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -25,13 +25,16 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="0,0,0,18">
-                    <TextBlock Text="{Binding ViewedInvoice.Code}" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource AppDialogTitle}" Text="{Binding ViewedInvoice.Code}" />
                     <TextBlock Text="{Binding SelectedCustomer.Name}" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding ViewedInvoice.SellerDisplay, StringFormat=Người bán: {0}}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     <TextBlock Text="{Binding ViewedInvoice.DateText}" Style="{StaticResource MutedText}" />
-                    <TextBlock
+                    <TextBlock Style="{StaticResource UnifiedStatusText}"
                         Text="{Binding ViewedInvoice.StatusText}"
-                        Style="{StaticResource MutedText}"
                         Foreground="{Binding ViewedInvoice.StatusText, Converter={StaticResource StatusForegroundBrush}}" />
+                    <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                        <TextBlock Text="{Binding ViewedInvoice.PaymentDetails}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </ScrollViewer>
                 </StackPanel>
                 <DataGrid Grid.Row="1" ItemsSource="{Binding ViewedInvoice.Lines}" MaxHeight="350" MinHeight="100">
                     <DataGrid.Columns>
@@ -64,7 +67,7 @@
                         DockPanel.Dock="Right"
                         Content="Đóng"
                         Style="{StaticResource ToolbarButton}"
-                        Command="{Binding CloseInvoiceCommand}" />
+                        Command="{Binding DongHoaDonCommand}" />
                     <StackPanel>
                         <TextBlock Text="Tổng thanh toán" Style="{StaticResource MutedText}" />
                         <TextBlock

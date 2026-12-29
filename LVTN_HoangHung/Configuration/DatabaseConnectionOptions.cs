@@ -14,7 +14,7 @@ public sealed record DatabaseConnectionOptions
     public bool Encrypt { get; init; } = true;
     public bool TrustServerCertificate { get; init; } = true;
 
-    public DatabaseConnectionOptions Normalize()
+    public DatabaseConnectionOptions ChuanHoa()
     {
         var value = this with { Server = (Server ?? "").Trim(), Database = (Database ?? "").Trim(), UserName = (UserName ?? "").Trim(), Password = Password ?? "" };
         if (value.Server.Length is < 1 or > 256 || value.Database.Length is < 1 or > 128)
@@ -24,9 +24,9 @@ public sealed record DatabaseConnectionOptions
         return value.UseWindowsAuthentication ? value with { UserName = "", Password = "" } : value;
     }
 
-    public string ToConnectionString()
+    public string TaoChuoiKetNoi()
     {
-        var value = Normalize();
+        var value = ChuanHoa();
         var builder = new SqlConnectionStringBuilder
         {
             DataSource = value.Server, InitialCatalog = value.Database, IntegratedSecurity = value.UseWindowsAuthentication,
@@ -37,7 +37,7 @@ public sealed record DatabaseConnectionOptions
         return builder.ConnectionString;
     }
 
-    public static DatabaseConnectionOptions FromConnectionString(string connectionString)
+    public static DatabaseConnectionOptions DocChuoiKetNoi(string connectionString)
     {
         if (string.IsNullOrWhiteSpace(connectionString)) throw new InvalidOperationException("Chưa có cấu hình kết nối CSDL.");
         var builder = new SqlConnectionStringBuilder(connectionString);

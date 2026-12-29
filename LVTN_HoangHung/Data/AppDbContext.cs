@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using LVTN_HoangHung.Models;
 using Microsoft.EntityFrameworkCore;
@@ -128,7 +128,7 @@ public partial class AppDbContext : DbContext
 
             entity.HasIndex(e => e.ma_sp, "IX_BIEN_THE_SAN_PHAM_ma_sp");
 
-            entity.HasIndex(e => new { e.ma_sp, e.ma_mau, e.ma_dung_luong, e.ma_ram }, "UQ_BIEN_THE_SAN_PHAM").IsUnique();
+            entity.HasIndex(e => new { e.ma_sp, e.ma_mau, e.ma_dung_luong, e.ma_ram }, "UQ_BIEN_THE_SAN_PHAM").IsUnique().HasFilter(null);
 
             entity.Property(e => e.gia_ban).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.trang_thai)
@@ -187,11 +187,9 @@ public partial class AppDbContext : DbContext
 
         modelBuilder.Entity<CT_KHUYEN_MAI>(entity =>
         {
-            entity.HasKey(e => e.ma_ct_km);
+            entity.HasKey(e => new { e.ma_km, e.ma_sp });
 
             entity.ToTable("CT_KHUYEN_MAI");
-
-            entity.HasIndex(e => new { e.ma_km, e.ma_sp }, "UQ_CT_KHUYEN_MAI").IsUnique();
 
             entity.HasOne(d => d.ma_kmNavigation)
                 .WithMany(p => p.CT_KHUYEN_MAIs)
@@ -209,6 +207,7 @@ public partial class AppDbContext : DbContext
         modelBuilder.Entity<CT_PHIEU_NHAP>(entity =>
         {
             entity.HasKey(e => e.ma_ct_pn);
+            entity.HasAlternateKey(e => new { e.ma_ct_pn, e.ma_bt }).HasName("UQ_HS_Nguon_BT");
 
             entity.ToTable("CT_PHIEU_NHAP");
 
@@ -260,16 +259,16 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.ma_hd);
 
-            entity.ToTable("HOA_DON");
+            entity.ToTable("HOA_DON", table => table.HasTrigger("TR_HS_HoaDon_GioiHanThu"));
 
             entity.HasIndex(e => new { e.ngay_lap, e.trang_thai }, "IX_HOA_DON_ngay_lap");
 
             entity.Property(e => e.ngay_lap)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysdatetime())");
-            entity.Property(e => e.tong_thanh_toan).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.tong_tien_giam).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.tong_tien_hang).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ngay_xac_nhan).HasPrecision(0);
+            entity.Property(e => e.tong_tien).HasPrecision(18, 2).HasDefaultValue(0m);
+            entity.Property(e => e.tien_giam).HasPrecision(18, 2).HasDefaultValue(0m);
             entity.Property(e => e.trang_thai)
                 .HasMaxLength(30)
                 .HasDefaultValue("NHAP");
@@ -435,6 +434,15 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.ma_bien_the)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_THIET_BI_BIEN_THE");
+
+            entity.HasIndex(e => new { e.ma_ct_pn, e.ma_bien_the }, "IX_HS_TB_Nguon")
+                .HasFilter("[ma_ct_pn] IS NOT NULL");
+            entity.HasOne(d => d.ma_ct_pnNavigation)
+                .WithMany(p => p.THIET_BIs)
+                .HasForeignKey(d => new { d.ma_ct_pn, d.ma_bien_the })
+                .HasPrincipalKey(p => new { p.ma_ct_pn, p.ma_bt })
+                .OnDelete(DeleteBehavior.NoAction)
+                .HasConstraintName("FK_HS_TB_Nguon");
 
             entity.HasOne(d => d.ma_ct_hdNavigation)
                 .WithMany(p => p.THIET_BIs)

@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     x:Class="LVTN_HoangHung.Views.Products.ProductDetailView"
-    FontFamily="Inter"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="12"
     Foreground="{StaticResource InkBrush}">
     <UserControl.Resources>
@@ -23,17 +23,15 @@
                     Style="{StaticResource AppIconButton}"
                     ToolTip="Đóng (Esc)"
                     AutomationProperties.Name="Đóng"
-                    Command="{Binding CancelCommand}" />
+                    Command="{Binding HuyCommand}" />
                 <Button
                     DockPanel.Dock="Right"
                     Content="Sửa sản phẩm"
-                    Command="{Binding EditCommand}"
+                    Command="{Binding SuaCommand}"
                     Style="{StaticResource PrimaryButton}"
                     Visibility="{Binding IsViewingProduct, Converter={StaticResource BoolVisibility}}" />
-                <TextBlock
+                <TextBlock Style="{StaticResource AppSectionTitle}"
                     Text="{Binding DetailTitle, FallbackValue=Thông tin sản phẩm, TargetNullValue=Thông tin sản phẩm}"
-                    FontSize="16"
-                    FontWeight="SemiBold"
                     VerticalAlignment="Center" />
             </DockPanel>
             <ListBox
@@ -101,6 +99,8 @@
                                         TextWrapping="Wrap" />
                                 </StackPanel>
                             </UniformGrid>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="Quản lý kho" Margin="0,16,0,6" />
+                            <TextBlock Text="{Binding SelectedProduct.TrackingLabel}" />
                             <TextBlock Style="{StaticResource FieldLabel}" Text="Mô tả sản phẩm" Margin="0,16,0,6" />
                             <TextBlock TextWrapping="Wrap">
                                 <TextBlock.Style>
@@ -121,12 +121,12 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,16">
                                 <Button
                                     Content="Hủy"
-                                    Command="{Binding CancelCommand}"
+                                    Command="{Binding HuyCommand}"
                                     Style="{StaticResource ToolbarButton}" />
                                 <Button
                                     x:Name="saveDetail"
                                     Content="Lưu thay đổi"
-                                    Command="{Binding SaveCommand}"
+                                    Command="{Binding LuuCommand}"
                                     Style="{StaticResource PrimaryButton}"
                                     IsEnabled="{Binding CanSaveProduct}" />
                             </StackPanel>
@@ -201,6 +201,9 @@
                                     </ComboBox>
                                 </StackPanel>
                             </Grid>
+                            <CheckBox Content="Quản lý theo sê-ri" IsChecked="{Binding EditDraft.RequiresSerial}" Margin="0,16,0,4" />
+                            <TextBlock Text="Áp dụng cho mọi biến thể. Chỉ đổi khi hết tồn, không có thiết bị thất lạc, phiếu nháp hoặc hóa đơn chờ thanh toán."
+                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                             <TextBlock
                                 Text="Mô tả sản phẩm (tùy chọn, tối đa 1000 ký tự)"
                                 Style="{StaticResource FieldLabel}"
@@ -238,22 +241,20 @@
                             Margin="0,16,0,12">
                             <Button
                                 Content="Quản lý thuộc tính"
-                                Command="{Binding FocusSpecificationCommand}"
+                                Command="{Binding MoThongSoCommand}"
                                 CommandParameter="RAM"
                                 Style="{StaticResource ToolbarButton}"
                                 DockPanel.Dock="Right" />
                             <Button
-                                Content="＋ Thêm biến thể"
-                                Command="{Binding AddVariantCommand}"
+                                Content="{Binding AddVariantText}"
+                                Command="{Binding ThemBienTheCommand}"
                                 IsEnabled="{Binding CanAddVariant}"
                                 Style="{StaticResource PrimaryButton}"
                                 DockPanel.Dock="Right"
                                 HorizontalAlignment="Right" />
-                            <TextBlock
+                            <TextBlock Style="{StaticResource AppSectionTitle}"
                                 Text="{Binding StockTabTitle}"
-                                FontWeight="SemiBold"
                                 Margin="0"
-                                FontSize="16"
                                 VerticalAlignment="Center" />
                         </DockPanel>
                         <DataGrid
@@ -272,7 +273,7 @@
                             MaxHeight="260">
                             <DataGrid.Columns>
                                 <DataGridTextColumn
-                                    Header="Mã biến thể"
+                                    Header="Mã hàng"
                                     Binding="{Binding Id, StringFormat=BT{0:000}}"
                                     Width="*" />
                                 <DataGridTextColumn Header="RAM" Binding="{Binding RamName}" Width="*" />
@@ -299,7 +300,7 @@
                         </DataGrid>
                         <TextBlock
                             Visibility="{Binding HasNoVariants, Converter={StaticResource BoolVisibility}}"
-                            Text="Sản phẩm chưa có biến thể."
+                            Text="Sản phẩm chưa có mã hàng. Hãy thiết lập giá bán hoặc thêm biến thể trước khi nhập hàng."
                             Style="{StaticResource MutedText}"
                             Margin="0,12,0,0" />
                         <StackPanel Visibility="{Binding IsEditingProduct, Converter={StaticResource BoolVisibility}}">
@@ -307,29 +308,29 @@
                                 Visibility="{Binding HasVariantSelection, Converter={StaticResource BoolVisibility}, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
                                 Margin="0,4,0,0">
                                 <WrapPanel Margin="0,0,0,16" HorizontalAlignment="Right">
-                                    <Button
-                                        Content="Lưu biến thể"
-                                        Command="{Binding SaveVariantCommand}"
+                                    <Button ToolTip="Kiểm tra cấu hình và đơn giá trước khi lưu"
+                                        Content="Lưu mã hàng"
+                                        Command="{Binding LuuBienTheCommand}"
                                         Style="{StaticResource ToolbarButton}"
                                         IsEnabled="{Binding CanSaveVariant}" />
                                     <Button
                                         Content="Ngừng kinh doanh"
                                         IsEnabled="{Binding CanDisableVariant}"
-                                        Command="{Binding DisableVariantCommand}"
+                                        Command="{Binding VoHieuHoaBienTheCommand}"
                                         Style="{StaticResource AppDangerButton}" />
                                     <Button
                                         Content="Sử dụng lại"
-                                        Command="{Binding EnableVariantCommand}"
+                                        Command="{Binding KichHoatBienTheCommand}"
                                         IsEnabled="{Binding CanEnableVariant}"
                                         Style="{StaticResource ToolbarButton}" />
                                     <Button
-                                        Content="Xóa biến thể"
+                                        Content="Xóa mã hàng"
                                         IsEnabled="{Binding HasVariantSelection}"
-                                        Command="{Binding DeleteVariantCommand}"
+                                        Command="{Binding XoaBienTheCommand}"
                                         Style="{StaticResource DangerButton}" />
                                     <Button
                                         Content="Hủy"
-                                        Command="{Binding CancelVariantEditCommand}"
+                                        Command="{Binding HuySuaBienTheCommand}"
                                         Style="{StaticResource ToolbarButton}" />
                                 </WrapPanel>
                                 <TextBlock
@@ -339,7 +340,7 @@
                                 <CheckBox
                                     Content="Không có biến thể"
                                     IsChecked="{Binding VariantDraft.IsSimple}"
-                                    Visibility="{Binding IsSelectedAccessory, Converter={StaticResource BoolVisibility}}"
+                                    Visibility="{Binding CanChooseSimple, Converter={StaticResource BoolVisibility}}"
                                     Margin="0,8" />
                                 <UniformGrid
                                     Visibility="{Binding VariantDraft.HasConfiguration, Converter={StaticResource BoolVisibility}}"
@@ -407,7 +408,7 @@
                                     </StackPanel>
                                     <StackPanel Margin="0,0,12,0">
                                         <TextBlock Style="{StaticResource FieldLabel}">
-                                            <Run Text="Trạng thái biến thể " />
+                                            <Run Text="Trạng thái kinh doanh " />
                                             <Run Text="*" Foreground="{StaticResource DangerBrush}" />
                                             <Run Text="" />
                                         </TextBlock>
@@ -449,7 +450,7 @@
                             <Button
                                 Visibility="{Binding IsEditingProduct, Converter={StaticResource BoolVisibility}}"
                                 Content="＋ Thêm ảnh"
-                                Command="{Binding NewImageCommand}"
+                                Command="{Binding TaoAnhMoiCommand}"
                                 DockPanel.Dock="Right"
                                 HorizontalAlignment="Right"
                                 Style="{StaticResource PrimaryButton}" />
@@ -525,28 +526,28 @@
                                     <Button
                                         Content="Thêm vào thư viện"
                                         Visibility="{Binding IsNewImage, Converter={StaticResource BoolVisibility}}"
-                                        Command="{Binding AddImageCommand}"
+                                        Command="{Binding ThemAnhCommand}" ToolTip="Chọn tệp ảnh hoặc nhập đường dẫn hợp lệ."
                                         Style="{StaticResource PrimaryButton}"
                                         IsEnabled="{Binding CanSaveImage}" />
                                     <Button
                                         Content="Lưu sửa ảnh"
                                         Visibility="{Binding HasImageSelection, Converter={StaticResource BoolVisibility}}"
-                                        Command="{Binding UpdateImageCommand}"
+                                        Command="{Binding CapNhatAnhCommand}" ToolTip="Chọn ảnh cần sửa và kiểm tra đường dẫn."
                                         Style="{StaticResource ToolbarButton}"
                                         IsEnabled="{Binding CanUpdateImage}" />
                                     <Button
                                         Content="Xóa ảnh"
                                         IsEnabled="{Binding HasImageSelection}"
-                                        Command="{Binding DeleteImageCommand}"
+                                        Command="{Binding XoaAnhCommand}"
                                         Style="{StaticResource DangerButton}" />
                                     <Button
                                         Content="Đặt làm ảnh đại diện"
                                         IsEnabled="{Binding CanSetCover}"
-                                        Command="{Binding SetCoverCommand}"
+                                        Command="{Binding DatAnhDaiDienCommand}" ToolTip="Chọn ảnh chưa được dùng làm ảnh đại diện."
                                         Style="{StaticResource ToolbarButton}" />
                                     <Button
                                         Content="Hủy"
-                                        Command="{Binding CancelImageEditCommand}"
+                                        Command="{Binding HuySuaAnhCommand}"
                                         Style="{StaticResource ToolbarButton}" />
                                 </WrapPanel>
                                 <UniformGrid Columns="2">
@@ -576,7 +577,7 @@
                                             <Button
                                                 Grid.Column="1"
                                                 Content="Chọn ảnh"
-                                                Command="{Binding ChooseImageCommand}"
+                                                Command="{Binding ChonAnhCommand}"
                                                 Margin="12,0,0,0"
                                                 VerticalAlignment="Top"
                                                 Grid.Row="1" />

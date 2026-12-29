@@ -13,7 +13,7 @@
     <StackPanel>
         <TextBlock
             TextWrapping="Wrap"
-            confirmation:ConfirmationText.Message="Phiếu có thay đổi chưa lưu. Tiếp tục sẽ bỏ các thay đổi này."
+            confirmation:ConfirmationText.Message="Tiếp tục sẽ bỏ các thay đổi chưa lưu và mã quét của dòng hoặc phiếu đang bỏ. Mã quét chỉ được giữ trong phiên nhập."
             confirmation:ConfirmationText.Emphasis="bỏ các thay đổi" />
     </StackPanel>
 </UserControl>

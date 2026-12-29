@@ -26,16 +26,15 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <DockPanel Margin="0,0,0,20">
-                    <Button
+                    <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                         DockPanel.Dock="Right"
                         Content="✕"
                         Style="{StaticResource AppIconButton}"
-                        Command="{Binding CancelEditCommand}"
+                        Command="{Binding HuySuaCommand}"
                         IsEnabled="{Binding CanSave}"
                         Padding="0" />
-                    <TextBlock
+                    <TextBlock Style="{StaticResource AppDialogTitle}"
                         Text="Tiếp nhận bảo hành"
-                        Style="{StaticResource WarrantyHeading}"
                         VerticalAlignment="Center" />
                 </DockPanel>
                 <ScrollViewer
@@ -44,7 +43,7 @@
                     behaviors:MouseWheelScrollBehavior.IsEnabled="True">
                     <StackPanel>
                         <local:WarrantyEditor x:Name="Editor" />
-                        <TextBlock Text="Lịch sử phiếu của thiết bị" FontWeight="SemiBold" Margin="0,24,0,12" />
+                        <TextBlock Style="{StaticResource AppSectionTitle}" Text="Lịch sử phiếu của thiết bị" Margin="0,24,0,12" />
                         <DataGrid ItemsSource="{Binding History}" MinHeight="100" MaxHeight="200">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Mã phiếu" Binding="{Binding Code}" Width="*" />
@@ -70,12 +69,12 @@
                         <Button
                             Content="Hủy"
                             Style="{StaticResource ToolbarButton}"
-                            Command="{Binding CancelEditCommand}"
+                            Command="{Binding HuySuaCommand}"
                             IsEnabled="{Binding CanSave}" />
                         <Button
                             Content="Tiếp nhận"
                             Style="{StaticResource PrimaryButton}"
-                            Click="Save_Click"
+                            Click="LuuPhieuBaoHanh"
                             IsEnabled="{Binding CanSave}"
                             Margin="8,0,0,0" />
                     </StackPanel>

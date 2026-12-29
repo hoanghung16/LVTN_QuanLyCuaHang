@@ -8,7 +8,7 @@
     x:Class="LVTN_HoangHung.Views.Promotions.PromotionManagementView"
     Background="{StaticResource PageBrush}"
     Foreground="{StaticResource InkBrush}"
-    FontFamily="Segoe UI"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="12"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -21,22 +21,22 @@
             </ResourceDictionary.MergedDictionaries>
 
             <ContextMenu x:Key="PromotionActions" Style="{StaticResource RowMenu}">
-                <MenuItem Header="Xem chi tiết" Icon="&#xE890;" Command="{Binding ViewDetailsCommand}" />
+                <MenuItem Header="Xem chi tiết" Icon="&#xE890;" Command="{Binding XemChiTietCommand}" />
                 <MenuItem
                     Header="Sửa khuyến mãi"
                     Icon="&#xE70F;"
-                    Command="{Binding EditCommand}"
+                    Command="{Binding SuaCommand}"
                     IsEnabled="{Binding CanEdit}" />
                 <MenuItem
                     Header="Điều chỉnh thời hạn"
                     Icon="&#xE787;"
-                    Command="{Binding AdjustPeriodCommand}"
+                    Command="{Binding DieuChinhThoiGianCommand}"
                     IsEnabled="{Binding CanEdit}" />
                 <Separator Margin="8,4" Background="{StaticResource BorderBrush}" />
                 <MenuItem
                     Header="Xóa khuyến mãi"
                     Icon="&#xE74D;"
-                    Command="{Binding DeleteCommand}"
+                    Command="{Binding XoaCommand}"
                     Foreground="{StaticResource DangerBrush}" />
             </ContextMenu>
         </ResourceDictionary>
@@ -51,7 +51,7 @@
             </Grid.RowDefinitions>
             <Grid Margin="28,0" IsEnabled="{Binding IsPageEnabled}">
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Khuyến mãi" FontSize="28" />
+                    <TextBlock Style="{StaticResource AppPageTitle}" Text="Khuyến mãi" />
                     <TextBlock
                         Text="Thiết lập ưu đãi và quản lý chương trình giảm giá tại cửa hàng."
                         Style="{StaticResource MutedText}"
@@ -59,7 +59,7 @@
                 </StackPanel>
                 <Button
                     Content="+  Thêm khuyến mãi"
-                    Command="{Binding AddCommand}"
+                    Command="{Binding ThemCommand}"
                     IsEnabled="{Binding CanBrowse}"
                     Style="{StaticResource PrimaryButton}"
                     HorizontalAlignment="Right"
@@ -99,7 +99,7 @@
                                     DockPanel.Dock="Right"
                                     Content="Tải lại"
                                     Style="{StaticResource ToolbarButton}"
-                                    Command="{Binding ReloadCommand}"
+                                    Command="{Binding TaiLaiCommand}"
                                     IsEnabled="{Binding CanBrowse}"
                                     Margin="0" />
                                 <TextBlock
@@ -111,7 +111,7 @@
                             <DataGrid
                                 x:Name="PromotionList"
                                 behaviors:RowActions.Menu="{StaticResource PromotionActions}"
-                                behaviors:RowActions.ViewCommand="{Binding ViewDetailsCommand}"
+                                behaviors:RowActions.ViewCommand="{Binding XemChiTietCommand}"
                                 ItemsSource="{Binding Promotions}"
                                 SelectedItem="{Binding SelectedPromotion, Mode=TwoWay}"
                                 IsEnabled="{Binding CanBrowse}"
@@ -126,7 +126,6 @@
                                                 <StackPanel Margin="8,14">
                                                     <TextBlock
                                                         Text="{Binding Name}"
-                                                        FontWeight="SemiBold"
                                                         TextWrapping="Wrap" />
                                                     <TextBlock
                                                         Text="{Binding ProductSummary}"
@@ -154,7 +153,7 @@
                                                     Style="{StaticResource UnifiedStatusBadge}"
                                                     VerticalAlignment="Center"
                                                     HorizontalAlignment="Left">
-                                                    <TextBlock
+                                                    <TextBlock Style="{StaticResource UnifiedStatusText}"
                                                         Text="{Binding Status}"
                                                         Foreground="{Binding Status, Converter={StaticResource StatusForegroundBrush}}" />
                                                 </Border>
@@ -172,18 +171,18 @@
                             </DataGrid>
                             <DockPanel Margin="0,16,0,0">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button
+                                    <Button ToolTip="Đến trang trước"
                                         Content="Trước"
                                         Style="{StaticResource PaginationButton}"
-                                        Command="{Binding PreviousCommand}"
+                                        Command="{Binding TrangTruocCommand}"
                                         IsEnabled="{Binding CanPrevious}" />
                                     <Border Style="{StaticResource CurrentPageBadge}">
                                         <TextBlock Text="{Binding PageText}" Style="{StaticResource CurrentPageText}" />
                                     </Border>
-                                    <Button
+                                    <Button ToolTip="Đến trang tiếp theo"
                                         Content="Sau"
                                         Style="{StaticResource PaginationButton}"
-                                        Command="{Binding NextCommand}"
+                                        Command="{Binding TrangSauCommand}"
                                         IsEnabled="{Binding CanNext}" />
                                 </StackPanel>
                                 <TextBlock
@@ -191,11 +190,6 @@
                                     Style="{StaticResource MutedText}"
                                     VerticalAlignment="Center" />
                             </DockPanel>
-                            <TextBlock
-                                Text="{Binding Notice}"
-                                Style="{StaticResource MutedText}"
-                                TextWrapping="Wrap"
-                                Margin="0,12,0,0" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

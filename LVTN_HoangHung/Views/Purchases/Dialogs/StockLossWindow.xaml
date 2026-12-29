@@ -1,0 +1,88 @@
+<Window x:Class="LVTN_HoangHung.Views.Purchases.Dialogs.StockLossWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Báo mất và tìm lại thiết bị" Width="900" Height="650" MinWidth="740" MinHeight="550"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource PageBrush}" Foreground="{StaticResource InkBrush}"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="14">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/PurchaseControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid x:Name="Body" Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Tải lại" Style="{StaticResource ToolbarButton}" Margin="0" Click="XuLyTaiLai"/>
+            <StackPanel>
+                <TextBlock Style="{StaticResource AppDialogTitle}" x:Name="Heading" Text="Báo mất thiết bị"/>
+                <TextBlock x:Name="Hint" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </DockPanel>
+        <ComboBox Grid.Row="1" x:Name="Variants" Margin="0,16" DisplayMemberPath="Label"
+                  AutomationProperties.Name="Biến thể" Style="{StaticResource DesignComboBox}"
+                  SelectionChanged="XuLyChonBienThe"/>
+        <StackPanel Grid.Row="2" x:Name="Modes" Orientation="Horizontal" Margin="0,0,0,16">
+            <RadioButton x:Name="Missing" Content="Báo mất" FontWeight="SemiBold" IsChecked="True" Margin="0,0,24,0"/>
+            <RadioButton x:Name="Found" Content="Tìm lại" FontWeight="SemiBold"/>
+        </StackPanel>
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <TextBlock Style="{StaticResource AppSectionTitle}" DockPanel.Dock="Top" x:Name="ListTitle"/>
+                    <TextBox DockPanel.Dock="Top" x:Name="Search" Style="{StaticResource PurchaseField}" Margin="0,12,0,8"
+                             AutomationProperties.Name="Tìm mã sê-ri" TextChanged="XuLyTimKiem"/>
+                    <Grid>
+                        <ListBox x:Name="Devices" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="Padding" Value="0,2"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox AutomationProperties.Name="{Binding Label}" IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding Enabled}" Click="XuLyChonThietBi" Padding="6,5" VerticalContentAlignment="Center">
+                                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="Empty" Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                   Margin="0,10,0,0" IsHitTestVisible="False"/>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <TextBlock Style="{StaticResource AppSectionTitle}" DockPanel.Dock="Top" x:Name="SelectionTitle"/>
+                    <TextBlock DockPanel.Dock="Top" x:Name="Preview" FontWeight="SemiBold" FontSize="16" Margin="0,12"/>
+                    <TextBox x:Name="SelectedCodes" IsReadOnly="True" BorderThickness="0" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="Mã đã chọn"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <TextBlock x:Name="Notice" Grid.Row="4" Margin="0,12" TextWrapping="Wrap" Foreground="{StaticResource WarningBrush}"
+                   AutomationProperties.LiveSetting="Polite" MinHeight="20"/>
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Đóng" IsCancel="True" Style="{StaticResource ToolbarButton}"/>
+            <Button x:Name="Apply" ToolTip="Chọn ít nhất một thiết bị đủ điều kiện để xác nhận." Content="Xác nhận báo mất" IsEnabled="False" Margin="0"
+                    Style="{StaticResource AppDestructiveButton}" Click="ApDungDieuChinh"/>
+        </StackPanel>
+    </Grid>
+</Window>

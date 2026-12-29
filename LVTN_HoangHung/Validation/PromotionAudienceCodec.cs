@@ -9,7 +9,7 @@ public static class PromotionAudienceCodec
     private const string NotesPrefix = "@SHOP_NOTES_V1:\n";
     private const string AllProductsPrefix = "@SHOP_ALL_PRODUCTS_V1:\n";
 
-    public static string Encode(string audience, string notes, bool allProducts = false)
+    public static string MaHoa(string audience, string notes, bool allProducts = false)
     {
         string encoded;
         if (string.IsNullOrWhiteSpace(audience))
@@ -20,7 +20,7 @@ public static class PromotionAudienceCodec
         return allProducts ? AllProductsPrefix + encoded : encoded;
     }
 
-    public static (string Audience, string Notes, bool AllProducts) Decode(string? stored)
+    public static (string Audience, string Notes, bool AllProducts) GiaiMa(string? stored)
     {
         var text = stored ?? "";
         if (text == AllProductsPrefix.TrimEnd('\r', '\n')) return ("", "", true);

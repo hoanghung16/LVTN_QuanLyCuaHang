@@ -15,8 +15,8 @@ public partial class SalePromotionOption : ObservableObject
     [ObservableProperty] private bool isSelected;
     public string Display => (IsSpecial ? SpecialType + " · " : "") + $"KM{Id:D3} · {Name} · " + (DiscountType == "PHAN_TRAM"
         ? Value.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN")) + "%"
-        : SaleInvoiceItem.Money(Value));
-    public SalePromotionOption Copy(bool selected = false) => new()
+        : SaleInvoiceItem.DinhDangTien(Value));
+    public SalePromotionOption SaoChep(bool selected = false) => new()
     {
         Id = Id, Name = Name, DiscountType = DiscountType, Value = Value, Conditions = Conditions, SpecialType = SpecialType, IsSelected = selected
     };

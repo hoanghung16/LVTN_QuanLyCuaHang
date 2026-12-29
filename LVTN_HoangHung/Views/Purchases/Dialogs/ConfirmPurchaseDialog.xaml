@@ -11,6 +11,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel>
+        <TextBlock Text="{Binding PriceWarning}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
         <TextBlock
             Style="{StaticResource MutedText}"
             TextWrapping="Wrap"

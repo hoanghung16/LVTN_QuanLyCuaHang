@@ -27,15 +27,15 @@
                 </Grid.RowDefinitions>
                 <Border Background="#F4F6FA" Padding="22,16" CornerRadius="8,8,0,0">
                     <DockPanel>
-                        <Button
+                        <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                             DockPanel.Dock="Right"
                             Content="×"
-                            Command="{Binding CloseReceiptCommand}"
+                            Command="{Binding DongPhieuNhapCommand}"
                             BorderThickness="0"
                             Background="Transparent"
                             Padding="0"
                             Style="{StaticResource AppIconButton}" />
-                        <TextBlock Text="Chi tiết phiếu nhập" FontSize="19" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource AppDialogTitle}" Text="Chi tiết phiếu nhập" />
                     </DockPanel>
                 </Border>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -45,7 +45,7 @@
                     <Button
                         x:Name="CloseButton"
                         Content="Đóng"
-                        Command="{Binding CloseReceiptCommand}"
+                        Command="{Binding DongPhieuNhapCommand}"
                         Style="{StaticResource PrimaryButton}"
                         HorizontalAlignment="Right" />
                 </Border>

@@ -23,7 +23,7 @@ public sealed class DatabaseSettingsStore
         {
             fallbackConnectionString ??= new ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: true).Build().GetConnectionString("DefaultConnection");
-            Current = DatabaseConnectionOptions.FromConnectionString(fallbackConnectionString ?? "");
+            Current = DatabaseConnectionOptions.DocChuoiKetNoi(fallbackConnectionString ?? "");
         }
         catch (Exception) { LoadError = "Không đọc được cấu hình kết nối ban đầu. Hãy mở Cấu hình CSDL và lưu lại."; }
 
@@ -34,7 +34,7 @@ public sealed class DatabaseSettingsStore
             var saved = JsonSerializer.Deserialize<SavedConnection>(File.ReadAllText(file)) ?? throw new InvalidDataException();
             var password = saved.Options.UseWindowsAuthentication ? "" : Encoding.UTF8.GetString(ProtectedData.Unprotect(
                 Convert.FromBase64String(saved.ProtectedPassword), null, DataProtectionScope.CurrentUser));
-            Current = (saved.Options with { Password = password }).Normalize();
+            Current = (saved.Options with { Password = password }).ChuanHoa();
             LoadError = "";
         }
         catch (Exception)
@@ -44,15 +44,15 @@ public sealed class DatabaseSettingsStore
         }
     }
 
-    public DatabaseConnectionOptions GetConfiguredOptions()
+    public DatabaseConnectionOptions LayCauHinhKetNoi()
     {
         if (LoadError.Length > 0) throw new InvalidOperationException(LoadError);
-        return Current.Normalize();
+        return Current.ChuanHoa();
     }
 
-    public async Task SaveAsync(DatabaseConnectionOptions options)
+    public async Task LuuAsync(DatabaseConnectionOptions options)
     {
-        options = options.Normalize();
+        options = options.ChuanHoa();
         var password = options.UseWindowsAuthentication ? "" : Convert.ToBase64String(ProtectedData.Protect(
             Encoding.UTF8.GetBytes(options.Password), null, DataProtectionScope.CurrentUser));
         var saved = new SavedConnection(options, password);

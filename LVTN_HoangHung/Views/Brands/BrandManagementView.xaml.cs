@@ -16,17 +16,17 @@ public partial class BrandManagementView : UserControl
         _viewModel = new BrandManagementViewModel();
         _viewModel.FeedbackRequested += request =>
         {
-            FeedbackOverlay.Show(request.Title, request.Message, request.Detail, request.Confirm, request.Action, request.Blocked);
+            FeedbackOverlay.HienThongBao(request.Title, request.Message, request.Detail, request.Confirm, request.Action, request.Blocked);
             FeedbackOverlay.CancelAction = request.Cancel;
         };
-        _viewModel.AddRequested += OpenAddForm;
+        _viewModel.AddRequested += MoBieuMauThem;
         DialogOverlay.IsDuplicate = name => _viewModel.Brands.Any(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         DataContext = _viewModel;
         if (loadOnOpen)
-            Loaded += async (_, _) => await _viewModel.LoadAsync();
+            Loaded += async (_, _) => await _viewModel.TaiDuLieuAsync();
     }
 
-    private void OpenAddForm()
+    private void MoBieuMauThem()
     {
         DialogOverlay.NewBrandError.Visibility = Visibility.Collapsed;
         DialogOverlay.NewBrandStatus.SelectedIndex = 0;
@@ -36,12 +36,12 @@ public partial class BrandManagementView : UserControl
         DialogOverlay.NewBrandName.Focus();
     }
 
-    private void CloseDialog_Click(object sender, RoutedEventArgs e) => DialogOverlay.Visibility = Visibility.Collapsed;
+    private void DongHopThoai(object sender, RoutedEventArgs e) => DialogOverlay.Visibility = Visibility.Collapsed;
 
-    private async void SaveNewBrand_Click(object sender, RoutedEventArgs e)
+    private async void LuuThuongHieuMoi(object sender, RoutedEventArgs e)
     {
         var status = (DialogOverlay.NewBrandStatus.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "";
-        var error = await _viewModel.AddBrandAsync(DialogOverlay.NewBrandName.Text, DialogOverlay.NewBrandDescription.Text, status);
+        var error = await _viewModel.ThemThuongHieuAsync(DialogOverlay.NewBrandName.Text, DialogOverlay.NewBrandDescription.Text, status);
         if (error is not null)
         {
             DialogOverlay.NewBrandError.Text = error;

@@ -20,32 +20,32 @@ public partial class AddCategoryForm : UserControl
         InitializeComponent();
         FormDraft.NameExists = name => IsDuplicate?.Invoke(name) == true;
         initialized = true;
-        IsVisibleChanged += (_, _) => ValidateInputs();
+        IsVisibleChanged += (_, _) => KiemTraDuLieuNhap();
         FormDraft.ErrorsChanged += (_, _) => SaveButton.IsEnabled = !FormDraft.HasErrors;
-        ValidateInputs();
+        KiemTraDuLieuNhap();
     }
 
-    private void Input_Changed(object sender, TextChangedEventArgs e) => ValidateInputs();
-    private void Status_Changed(object sender, SelectionChangedEventArgs e) => ValidateInputs();
+    private void XuLyThayDoiDuLieu(object sender, TextChangedEventArgs e) => KiemTraDuLieuNhap();
+    private void XuLyThayDoiTrangThai(object sender, SelectionChangedEventArgs e) => KiemTraDuLieuNhap();
 
-    private void ValidateInputs()
+    private void KiemTraDuLieuNhap()
     {
         if (!initialized)
             return;
         NewCategoryName.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         NewCategoryDescription.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         NewCategoryStatus.GetBindingExpression(ComboBox.SelectedValueProperty)?.UpdateSource();
-        FormDraft.Validate();
+        FormDraft.KiemTraHopLe();
         SaveButton.IsEnabled = !FormDraft.HasErrors;
         NewCategoryError.Visibility = Visibility.Collapsed;
     }
 
-    private void Save_Click(object sender, RoutedEventArgs e)
+    private void XuLyLuuDanhMuc(object sender, RoutedEventArgs e)
     {
-        ValidateInputs();
+        KiemTraDuLieuNhap();
         if (!FormDraft.HasErrors)
             SaveRequested?.Invoke(this, e);
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => CancelRequested?.Invoke(this, e);
+    private void HuyThemDanhMuc(object sender, RoutedEventArgs e) => CancelRequested?.Invoke(this, e);
 }

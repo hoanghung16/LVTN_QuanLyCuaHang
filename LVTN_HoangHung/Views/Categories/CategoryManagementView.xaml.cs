@@ -16,23 +16,23 @@ public partial class CategoryManagementView : UserControl
         _viewModel = new CategoryManagementViewModel();
         _viewModel.FeedbackRequested += request =>
         {
-            FeedbackOverlay.Show(request.Title, request.Message, request.Detail, request.Confirm, request.Action, request.Blocked);
+            FeedbackOverlay.HienThongBao(request.Title, request.Message, request.Detail, request.Confirm, request.Action, request.Blocked);
             FeedbackOverlay.CancelAction = request.Cancel;
         };
-        _viewModel.AddRequested += OpenAddForm;
+        _viewModel.AddRequested += MoBieuMauThem;
         DialogOverlay.IsDuplicate = name => _viewModel.Categories.Any(b => b.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         DataContext = _viewModel;
         _viewModel.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == "CategorySummary")
-                UpdateStockChart();
+                CapNhatBieuDoTonKho();
         };
-        UpdateStockChart();
+        CapNhatBieuDoTonKho();
         if (loadOnOpen)
-            Loaded += async (_, _) => await _viewModel.LoadAsync();
+            Loaded += async (_, _) => await _viewModel.TaiDuLieuAsync();
     }
 
-    private void UpdateStockChart()
+    private void CapNhatBieuDoTonKho()
     {
         StockChart.Children.Clear();
         StockChart.ColumnDefinitions.Clear();
@@ -67,7 +67,7 @@ public partial class CategoryManagementView : UserControl
         StockTotal.Text = total == 0 ? "Chưa có sản phẩm tồn kho" : $"Tổng: {total} sản phẩm";
     }
 
-    private void OpenAddForm()
+    private void MoBieuMauThem()
     {
         DialogOverlay.NewCategoryError.Visibility = Visibility.Collapsed;
         DialogOverlay.NewCategoryStatus.SelectedIndex = 0;
@@ -77,12 +77,12 @@ public partial class CategoryManagementView : UserControl
         DialogOverlay.NewCategoryName.Focus();
     }
 
-    private void CloseDialog_Click(object sender, RoutedEventArgs e) => DialogOverlay.Visibility = Visibility.Collapsed;
+    private void DongHopThoai(object sender, RoutedEventArgs e) => DialogOverlay.Visibility = Visibility.Collapsed;
 
-    private async void SaveNewCategory_Click(object sender, RoutedEventArgs e)
+    private async void LuuDanhMucMoi(object sender, RoutedEventArgs e)
     {
         var status = (DialogOverlay.NewCategoryStatus.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "";
-        var error = await _viewModel.AddCategoryAsync(DialogOverlay.NewCategoryName.Text, DialogOverlay.NewCategoryDescription.Text, status);
+        var error = await _viewModel.ThemDanhMucAsync(DialogOverlay.NewCategoryName.Text, DialogOverlay.NewCategoryDescription.Text, status);
         if (error is not null)
         {
             DialogOverlay.NewCategoryError.Text = error;

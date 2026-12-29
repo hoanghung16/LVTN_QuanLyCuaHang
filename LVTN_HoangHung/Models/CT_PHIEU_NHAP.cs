@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
@@ -34,6 +34,8 @@ public partial class CT_PHIEU_NHAP
     {
         get; set;
     }
+
+    public virtual ICollection<THIET_BI> THIET_BIs { get; set; } = new List<THIET_BI>();
 
     public virtual BIEN_THE_SAN_PHAM ma_btNavigation { get; set; } = null!;
 

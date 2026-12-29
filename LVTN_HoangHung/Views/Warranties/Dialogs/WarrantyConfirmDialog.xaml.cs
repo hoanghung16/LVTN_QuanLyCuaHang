@@ -9,9 +9,14 @@ public partial class WarrantyConfirmDialog : UserControl
     public WarrantyConfirmDialog() => InitializeComponent();
     public void FocusConfirm() => ConfirmButton.Focus();
 
-    private void Confirm_Click(object sender, RoutedEventArgs e)
+    private void XuLyXacNhan(object sender, RoutedEventArgs e)
     {
-        if (DataContext is WarrantyManagementViewModel vm && !WarrantyEditor.HasInputError(this))
-            vm.ConfirmCommand.Execute(null);
+        if (DataContext is not WarrantyManagementViewModel vm) return;
+        if (WarrantyEditor.CoLoiNhapLieu(this))
+        {
+            vm.Notice = vm.IsCancelDialog ? "Kiểm tra lại lý do hủy." : "Kiểm tra ngày bàn giao trước khi xác nhận.";
+            return;
+        }
+        vm.XacNhanCommand.Execute(null);
     }
 }

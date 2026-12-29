@@ -7,7 +7,7 @@
     xmlns:b="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     Background="{StaticResource PageBrush}"
     Foreground="{StaticResource InkBrush}"
-    FontFamily="Segoe UI"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="13">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -33,7 +33,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="0,0,32,12">
-                    <TextBlock Text="Báo cáo" FontSize="28" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource AppPageTitle}" Text="Báo cáo" />
                     <TextBlock
                         Text="Tổng hợp kinh doanh theo kỳ và bộ lọc hàng hóa."
                         Style="{StaticResource Muted}"
@@ -42,13 +42,13 @@
                 <WrapPanel x:Name="HeaderActions" Grid.Column="1" HorizontalAlignment="Right">
                     <Button
                         Content="In báo cáo"
-                        Click="Print_Click"
+                        Click="MoBanInBaoCao" ToolTip="Tải báo cáo theo bộ lọc hiện tại trước khi in."
                         IsEnabled="{Binding CanOutput}"
                         Style="{StaticResource AppButton}"
                         Margin="0,8,12,12" />
                     <Button
                         Content="Xuất Excel"
-                        Click="Export_Click"
+                        Click="XuatBaoCao" ToolTip="Tải báo cáo theo bộ lọc hiện tại trước khi xuất Excel."
                         IsEnabled="{Binding CanOutput}"
                         Style="{StaticResource AppPrimaryButton}"
                         Margin="0,8,0,12" />
@@ -97,13 +97,13 @@
                             ToolTip="Sản phẩm" />
                         <Button
                             Content="Đặt lại bộ lọc"
-                            Command="{Binding ResetCommand}"
+                            Command="{Binding DatLaiCommand}"
                             Style="{StaticResource AppButton}"
                             Margin="0,0,12,12" />
                         <Button
                             ToolTip="Làm mới báo cáo"
                             AutomationProperties.Name="Làm mới báo cáo"
-                            Command="{Binding LoadCommand}"
+                            Command="{Binding TaiDuLieuCommand}"
                             Style="{StaticResource AppButton}"
                             MinWidth="40" Width="40" Padding="0"
                             Margin="0,0,0,12">
@@ -114,7 +114,7 @@
                         <TextBlock Text="Loại báo cáo" Margin="0,0,14,12" VerticalAlignment="Center" />
                         <ListBox
                             x:Name="KindSelector"
-                            SelectionChanged="KindSelector_SelectionChanged"
+                            SelectionChanged="XuLyChonLoaiBaoCao"
                             AutomationProperties.Name="Loại báo cáo"
                             ItemsSource="{x:Static vm:ReportViewModel.Kinds}"
                             SelectedItem="{Binding Kind}"
@@ -148,8 +148,6 @@
                                TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                                Style="{StaticResource ReportMessage}" />
                     <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
-                    <ProgressBar IsIndeterminate="True" Height="3" Margin="0,8,0,0"
-                                 Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
                 </StackPanel>
             </Border>
             <ItemsControl x:Name="StatsGrid" ItemsSource="{Binding Metrics}" Margin="-6,0,-6,0"
@@ -167,7 +165,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Expander x:Name="RevenueSection" Header="Tổng quan doanh thu"
+                <Expander x:Name="RevenueSection" Header="Tổng quan doanh thu" ToolTip="Theo ngày xác nhận. Hóa đơn cũ thiếu ngày xác nhận dùng ngày lập."
                           Visibility="{Binding ShowTradingSummary, Converter={StaticResource Visible}}">
                     <Expander.Style>
                         <Style TargetType="Expander" BasedOn="{StaticResource ReportSection}">

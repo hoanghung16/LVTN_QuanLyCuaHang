@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace LVTN_HoangHung.Models;
@@ -18,6 +18,11 @@ public partial class THIET_BI
     }
 
     public string trang_thai { get; set; } = null!;
+
+    public int? ma_ct_pn { get; set; }
+    public virtual CT_PHIEU_NHAP? ma_ct_pnNavigation { get; set; }
+    public DateOnly? ngay_bat_dau_bao_hanh { get; set; }
+    public DateOnly? ngay_ket_thuc_bao_hanh { get; set; }
 
     public virtual ICollection<PHIEU_BAO_HANH> PHIEU_BAO_HANHs { get; set; } = new List<PHIEU_BAO_HANH>();
 

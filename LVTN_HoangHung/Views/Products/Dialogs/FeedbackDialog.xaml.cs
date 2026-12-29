@@ -15,7 +15,7 @@ public partial class FeedbackDialog : UserControl
     private Action? _feedbackAction;
     private IInputElement? _feedbackFocus;
 
-    public void Show(string title, string message, string detail, string confirm, Action? action, bool blocked = false)
+    public void HienThongBao(string title, string message, string detail, string confirm, Action? action)
     {
         _feedbackFocus = System.Windows.Input.Keyboard.FocusedElement;
         CancelAction = null;
@@ -27,7 +27,7 @@ public partial class FeedbackDialog : UserControl
         FeedbackDetail.Text = detail;
         FeedbackConfirm.Content = confirm;
         FeedbackCancel.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;
-        FeedbackNoteBox.Visibility = blocked ? Visibility.Visible : Visibility.Collapsed;
+        FeedbackDetail.Visibility = string.IsNullOrWhiteSpace(detail) ? Visibility.Collapsed : Visibility.Visible;
         var destructive = confirm.Contains("xóa", StringComparison.OrdinalIgnoreCase)
             || confirm.Contains("hủy", StringComparison.OrdinalIgnoreCase)
             || confirm.Contains("ngừng", StringComparison.OrdinalIgnoreCase);
@@ -40,7 +40,7 @@ public partial class FeedbackDialog : UserControl
             FeedbackCancel.Focus();
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e)
+    private void XuLyHuy(object sender, RoutedEventArgs e)
     {
         var cancel = CancelAction;
         CancelAction = null;
@@ -50,11 +50,11 @@ public partial class FeedbackDialog : UserControl
         _feedbackFocus?.Focus();
     }
 
-    private void Confirm_Click(object sender, RoutedEventArgs e)
+    private void XuLyXacNhan(object sender, RoutedEventArgs e)
     {
         var action = _feedbackAction;
         CancelAction = null;
-        Cancel_Click(sender, e);
+        XuLyHuy(sender, e);
         action?.Invoke();
     }
 }

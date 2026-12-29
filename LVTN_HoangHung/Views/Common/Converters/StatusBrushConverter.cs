@@ -14,7 +14,7 @@ public sealed class StatusBrushConverter : IValueConverter
     {
         var tone = (value as string)?.Trim().ToUpperInvariant() switch
         {
-            "DANG_SU_DUNG" or "DANG_KINH_DOANH" or "ĐANG SỬ DỤNG" or "ĐANG KINH DOANH"
+            "DANG_SU_DUNG" or "DANG_KINH_DOANH" or "ĐANG SỬ DỤNG" or "ĐANG HỢP TÁC" or "ĐANG KINH DOANH"
                 or "ĐANG ÁP DỤNG" or "DA_XAC_NHAN" or "XAC_NHAN" or "ĐÃ XÁC NHẬN"
                 or "ĐÃ THANH TOÁN" or "DA_TRA" or "ĐÃ TRẢ" or "DA_XU_LY" or "ĐÃ XỬ LÝ"
                 or "DA_BAN" or "ĐÃ BÁN" => "Success",

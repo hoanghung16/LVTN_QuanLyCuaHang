@@ -5,53 +5,22 @@ using LVTN_HoangHung.Validation;
 
 namespace LVTN_HoangHung.Items;
 
-public partial class SupplierItem : FormModel
+public partial class SupplierItem : PartnerContact
 {
     public string? OriginalState { get; set; }
     public const string Active = "Đang sử dụng";
     public const string Inactive = "Ngừng sử dụng";
-    public int Id
-    {
-        get; init;
-    }
     public string Code => Id == 0 ? "Tự sinh khi lưu" : $"NCC{Id:D3}";
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.Field))]
-    private string name = "";
-
-    [ObservableProperty]
-    [NotifyDataErrorInfo]
-    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.Field))]
-    private string phone = "";
-
-    [ObservableProperty]
-    [NotifyDataErrorInfo]
-    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.Field))]
-    private string email = "";
-
-    [ObservableProperty]
-    [NotifyDataErrorInfo]
-    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.Field))]
-    private string address = "";
-
-    [ObservableProperty]
-    [NotifyDataErrorInfo]
-    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.Field))]
-    private string notes = "";
-
-    [ObservableProperty]
-    [NotifyDataErrorInfo]
-    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.Field))]
+    [CustomValidation(typeof(SupplierValidation), nameof(SupplierValidation.KiemTraTruong))]
     private string status = Active;
 
-    // ViewModel cung cấp phép kiểm tra trùng trên danh sách đang tải.
-    public Func<string, bool>? NameExists { get; set; }
     public List<SupplierReceiptItem> Receipts { get; init; } = new();
     public int ReceiptCount => Receipts.Count;
     public string ReceiptSummary => ReceiptCount == 0 ? "Chưa có phiếu nhập" : $"{ReceiptCount} phiếu nhập";
     public SupplierReceiptItem? LatestReceipt => Receipts.FirstOrDefault();
-    public SupplierItem Copy() => new() { Id = Id, OriginalState = OriginalState, Name = Name, Phone = Phone, Email = Email, Address = Address, Notes = Notes, Status = Status, Receipts = Receipts };
+    public SupplierItem SaoChep() => new() { Id = Id, OriginalState = OriginalState, Name = Name, Phone = Phone, Email = Email, Address = Address, Notes = Notes, Status = Status, Receipts = Receipts };
 }
 
 public sealed class SupplierReceiptItem

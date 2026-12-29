@@ -28,14 +28,13 @@
                 Margin="0"
                 VerticalAlignment="Top"
                 Tag="Nhập / quét mã sê-ri"
-                MaxLength="100"
                 IsEnabled="{Binding CanEditSerial}"
                 Text="{Binding Draft.Serial, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
             <Button
                 Grid.Column="2"
                 Content="Tra cứu"
                 Style="{StaticResource ToolbarButton}"
-                Command="{Binding LookupCommand}"
+                Command="{Binding TraCuuCommand}"
                 IsEnabled="{Binding CanEditSerial}"
                 Height="40"
                 MinWidth="90"
@@ -53,7 +52,7 @@
                     Text="{Binding Device.Product, TargetNullValue=Chưa tra cứu thiết bị}"
                     FontWeight="SemiBold"
                     TextWrapping="Wrap" />
-                <TextBlock
+                <TextBlock Style="{StaticResource UnifiedStatusText}"
                     Text="{Binding Device.StatusText}"
                     Margin="0,8,0,4"
                     Foreground="{Binding Device.StatusText, Converter={StaticResource StatusForegroundBrush}}" />
@@ -94,6 +93,7 @@
                     </TextBlock>
                     <DatePicker
                         Style="{StaticResource ValidationDatePicker}"
+                        IsEnabled="False" ToolTip="Lấy ngày máy chủ khi tra cứu."
                         SelectedDate="{Binding Draft.ReceivedDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">

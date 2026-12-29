@@ -2,55 +2,52 @@
 using System.Windows.Threading;
 using LVTN_HoangHung.Views.Shell;
 using LVTN_HoangHung.Data;
+using LVTN_HoangHung.Services;
 
 namespace LVTN_HoangHung;
-// Điều phối màn hình loading và cửa sổ chính.
+// Mỗi lần đăng nhập tạo cửa sổ mới để không dùng lại dữ liệu của phiên trước.
 public partial class App : System.Windows.Application
 {
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        var exitCode = 0;
         try
         {
             var loadingWindow = new LoadingWindow();
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             MainWindow = loadingWindow;
-            loadingWindow.Closed += (_, _) =>
-            {
-                // Đóng loading (kể cả Alt+F4) phải kết thúc ứng dụng đang khởi động.
-                if (ShutdownMode == ShutdownMode.OnExplicitShutdown)
-                    Shutdown();
-            };
-
             loadingWindow.Show();
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
 
             if (!loadingWindow.IsVisible)
                 return;
 
-            var minimumDisplay = Task.Delay(TimeSpan.FromSeconds(5));
-            var verifiedConnection = await loadingWindow.WaitForDatabaseAsync();
+            var verifiedConnection = await loadingWindow.ChoKetNoiCoSoDuLieuAsync();
             if (verifiedConnection == null || !loadingWindow.IsVisible)
                 return;
-            await minimumDisplay;
 
-            if (!loadingWindow.IsVisible)
-                return;
+            DbConnection.DatKetNoiChoPhien(verifiedConnection);
+            var setup = await AuthenticationService.CanKhoiTaoAsync();
+            if (!loadingWindow.IsVisible) return;
+            loadingWindow.Close();
 
-            DbConnection.UseForSession(verifiedConnection);
-            var mainWindow = new MainWindow();
-
-            void OnMainWindowContentRendered(object? sender, EventArgs args)
+            while (true)
             {
-                mainWindow.ContentRendered -= OnMainWindowContentRendered;
-                loadingWindow.Close();
-            }
+                var login = new LoginWindow(setup);
+                MainWindow = login;
+                if (login.ShowDialog() != true || login.Session == null) return;
+                setup = false;
 
-            mainWindow.ContentRendered += OnMainWindowContentRendered;
-            MainWindow = mainWindow;
-            ShutdownMode = ShutdownMode.OnMainWindowClose;
-            mainWindow.Show();
+                var main = new MainWindow(login.Session);
+                MainWindow = main;
+                var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                main.Closed += (_, _) => closed.TrySetResult();
+                main.Show();
+                await closed.Task;
+                if (!main.LogoutRequested) return;
+            }
         }
         catch (Exception exception)
         {
@@ -60,7 +57,11 @@ public partial class App : System.Windows.Application
                 "Không thể khởi động",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
-            Shutdown(1);
+            exitCode = 1;
+        }
+        finally
+        {
+            Shutdown(exitCode);
         }
     }
 }

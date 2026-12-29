@@ -19,10 +19,8 @@
             GlassFrameThickness="0"
             UseAeroCaptionButtons="False" />
     </shell:WindowChrome.WindowChrome>
-    <Border
+    <Border x:Name="ShellHost"
         BorderBrush="{StaticResource BorderBrush}"
         BorderThickness="1"
-        Background="{StaticResource PageBrush}">
-        <views:Layout xmlns:views="clr-namespace:LVTN_HoangHung.Views.Shell" />
-    </Border>
+        Background="{StaticResource PageBrush}" />
 </Window>

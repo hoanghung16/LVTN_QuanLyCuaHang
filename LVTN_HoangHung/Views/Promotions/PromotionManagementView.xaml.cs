@@ -17,7 +17,7 @@ public partial class PromotionManagementView : UserControl
         this.viewModel = viewModel;
         DataContext = viewModel;
         if (loadOnOpen)
-            Loaded += async (_, _) => await viewModel.LoadAsync();
+            Loaded += async (_, _) => await viewModel.TaiDuLieuAsync();
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(viewModel.IsDialogOpen))
@@ -36,9 +36,9 @@ public partial class PromotionManagementView : UserControl
             if (e.Key != Key.Escape || viewModel.IsBusy)
                 return;
             if (viewModel.IsDialogOpen)
-                viewModel.CloseDialogCommand.Execute(null);
+                viewModel.DongHopThoaiCommand.Execute(null);
             else if (viewModel.IsAddOpen || viewModel.IsPeriodOpen)
-                viewModel.CancelCommand.Execute(null);
+                viewModel.HuyCommand.Execute(null);
             else
                 return;
             e.Handled = true;

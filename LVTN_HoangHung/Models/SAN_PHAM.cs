@@ -17,6 +17,8 @@ public partial class SAN_PHAM
 
     public string ten_sp { get; set; } = null!;
 
+    public bool quan_ly_seri { get; set; }
+
     public int thuong_hieu
     {
         get; set;

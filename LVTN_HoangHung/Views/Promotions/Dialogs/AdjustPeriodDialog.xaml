@@ -19,7 +19,7 @@
             Padding="24"
             VerticalAlignment="Center">
             <StackPanel>
-                <TextBlock Text="Điều chỉnh thời hạn chương trình" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Style="{StaticResource AppDialogTitle}" Text="Điều chỉnh thời hạn chương trình" />
                 <TextBlock
                     Text="{Binding SelectedPromotion.ProductSummary}"
                     Style="{StaticResource MutedText}"
@@ -64,10 +64,10 @@
                     TextWrapping="Wrap"
                     Margin="0,12,0,0" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
-                    <Button Content="Hủy" Command="{Binding CancelCommand}" Style="{StaticResource ToolbarButton}" />
+                    <Button Content="Hủy" Command="{Binding HuyCommand}" Style="{StaticResource ToolbarButton}" />
                     <Button
                         Content="Lưu thời hạn"
-                        Command="{Binding SaveCommand}"
+                        Command="{Binding LuuCommand}"
                         Style="{StaticResource PrimaryButton}" />
                 </StackPanel>
             </StackPanel>

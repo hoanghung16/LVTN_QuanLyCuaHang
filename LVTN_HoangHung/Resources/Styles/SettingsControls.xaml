@@ -6,8 +6,7 @@
         <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SupplierControls.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <Style x:Key="SettingsLabel" TargetType="TextBlock">
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style x:Key="SettingsLabel" TargetType="TextBlock" BasedOn="{StaticResource AppFieldLabel}">
         <Setter Property="Margin" Value="0,12,0,7" />
     </Style>
 
@@ -22,8 +21,7 @@
         <Setter Property="Padding" Value="20" />
     </Style>
 
-    <Style x:Key="DatabaseLabel" TargetType="TextBlock">
-        <Setter Property="FontWeight" Value="SemiBold" />
+    <Style x:Key="DatabaseLabel" TargetType="TextBlock" BasedOn="{StaticResource AppFieldLabel}">
         <Setter Property="Margin" Value="0,12,0,6" />
     </Style>
 

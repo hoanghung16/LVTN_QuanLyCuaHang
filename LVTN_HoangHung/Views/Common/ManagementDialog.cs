@@ -37,6 +37,15 @@ public sealed class ManagementDialog : ContentControl
         set => SetValue(IsEditingProperty, value);
     }
 
+    public static readonly DependencyProperty IsAddingProperty = DependencyProperty.Register(
+        nameof(IsAdding), typeof(bool), typeof(ManagementDialog));
+
+    public bool IsAdding
+    {
+        get => (bool)GetValue(IsAddingProperty);
+        set => SetValue(IsAddingProperty, value);
+    }
+
     public ManagementDialog()
     {
         IsVisibleChanged += (_, _) =>

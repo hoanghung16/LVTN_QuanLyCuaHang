@@ -11,7 +11,7 @@
     ResizeMode="NoResize"
     AllowsTransparency="True"
     Background="Transparent"
-    FontFamily="Segoe UI">
+    FontFamily="{StaticResource AppFontFamily}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -64,6 +64,9 @@
                                 VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CloseChrome" Property="Opacity" Value="0.65" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="CloseChrome" Property="Background" Value="{StaticResource DangerSoftBrush}" />
                                 <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
@@ -141,8 +144,8 @@
                     HorizontalAlignment="Stretch" />
                 <WrapPanel Margin="0,18,0,0" HorizontalAlignment="Center"
                     Visibility="{Binding IsFailed, Converter={StaticResource LoadingVisible}}">
-                    <Button x:Name="RetryButton" Content="Thử lại" Click="Retry_Click" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />
-                    <Button Content="Cấu hình CSDL" Click="Configure_Click" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />
+                    <Button x:Name="RetryButton" Content="Thử lại" Click="ThuKetNoiLai" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />
+                    <Button Content="Cấu hình CSDL" Click="MoCauHinhKetNoi" MinHeight="40" Padding="16,9" Margin="0,0,8,0" />
                     <Button Content="Thoát" Click="CloseButton_Click" MinHeight="40" Padding="16,9" />
                 </WrapPanel>
             </StackPanel>

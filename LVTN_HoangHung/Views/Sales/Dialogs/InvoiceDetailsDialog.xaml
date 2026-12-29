@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="LVTN_HoangHung.Views.Sales.Dialogs.InvoiceDetailsDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -19,6 +19,15 @@
             MaxHeight="760"
             VerticalAlignment="Center"
             Padding="22">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsQrOpen}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -26,19 +35,44 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="0,0,0,16">
-                    <TextBlock
-                        Text="{Binding ViewedInvoice.Code, StringFormat=Chi tiết hóa đơn · {0}}"
-                        FontSize="21"
-                        FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource AppDialogTitle}"
+                        Text="{Binding ViewedInvoice.Code, StringFormat=Chi tiết hóa đơn · {0}}" />
                     <TextBlock Text="{Binding ViewedInvoice.CustomerName}" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding ViewedInvoice.SellerDisplay, StringFormat=Người bán: {0}}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     <TextBlock
                         Text="{Binding ViewedInvoice.DateText}"
                         Foreground="{StaticResource MutedBrush}"
                         Margin="0,6,0,0" />
-                    <TextBlock
+                    <TextBlock Style="{StaticResource UnifiedStatusText}"
                         Text="{Binding ViewedInvoice.StatusText}"
                         Foreground="{Binding ViewedInvoice.StatusText, Converter={StaticResource StatusForegroundBrush}}"
                         Margin="0,6,0,0" />
+                    <TextBlock Text="{Binding ViewedInvoice.PaymentSummary}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SePayMessage}" TextWrapping="Wrap" Foreground="{StaticResource PrimaryBrush}"/>
+                    <ScrollViewer MaxHeight="172" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ViewedInvoice.Payments}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,6">
+                                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Visibility="{Binding Pending, Converter={StaticResource Visible}}">
+                                            <Button Content="Xem lại QR" Style="{StaticResource SaleToolbarButton}" Margin="0,0,6,0" CommandParameter="{Binding}"
+                                                Visibility="{Binding IsBank, Converter={StaticResource Visible}}"
+                                                Command="{Binding DataContext.XemLaiQrCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                                            <Button Content="Đã nhận" Style="{StaticResource SalePrimaryButton}" CommandParameter="{Binding}"
+                                                Command="{Binding DataContext.XacNhanDaNhanTienCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                                            <Button Content="Thất bại" Style="{StaticResource SaleToolbarButton}" Margin="6,0" CommandParameter="{Binding}"
+                                                Visibility="{Binding CanReject, Converter={StaticResource Visible}}"
+                                                Command="{Binding DataContext.BaoGiaoDichThatBaiCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                                            <Button Content="Hủy khoản" Style="{StaticResource SaleToolbarButton}" CommandParameter="{Binding}"
+                                                Visibility="{Binding CanReject, Converter={StaticResource Visible}}"
+                                                Command="{Binding DataContext.HuyGiaoDichCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </StackPanel>
                 <DataGrid
                     Grid.Row="1"
@@ -52,7 +86,7 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,8">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                                         <TextBlock
                                             Text="{Binding Description}"
                                             Foreground="{StaticResource MutedBrush}"
@@ -83,20 +117,47 @@
                         FontWeight="SemiBold"
                         HorizontalAlignment="Right" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Content="Hủy hóa đơn" Command="{Binding HuyHoaDonChuaThuTienCommand}" Style="{StaticResource SaleToolbarButton}"
+                                Visibility="{Binding ViewedInvoice.CanVoid, Converter={StaticResource Visible}}" Margin="0,0,10,0"/>
+                        <Button Content="Thu bù phần thiếu" Command="{Binding ThuBuCommand}" Style="{StaticResource SaleToolbarButton}"
+                                Visibility="{Binding ViewedInvoice.CanCollect, Converter={StaticResource Visible}}" Margin="0,0,10,0"/>
                         <Button
                             Content="In hóa đơn"
-                            Click="Print_Click"
-                            IsEnabled="{Binding ViewedInvoice.Paid}"
+                            Click="XuLyInHoaDon" ToolTip="Chỉ in được hóa đơn đủ điều kiện giao hàng."
+                            IsEnabled="{Binding ViewedInvoice.CanPrint}"
                             Style="{StaticResource SalePrimaryButton}"
                             Margin="0,0,10,0" />
                         <Button
                             x:Name="CloseButton"
                             Content="Đóng"
-                            Command="{Binding CloseDetailsCommand}"
+                            Command="{Binding DongChiTietCommand}"
                             Style="{StaticResource SaleToolbarButton}" />
                     </StackPanel>
                 </StackPanel>
             </Grid>
+        </Border>
+        <Border Background="White" CornerRadius="8" MaxWidth="460" VerticalAlignment="Center"
+                Padding="22" Margin="20" Visibility="{Binding IsQrOpen, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <Button x:Name="BackToInvoice" DockPanel.Dock="Bottom" Content="Quay lại hóa đơn" Margin="0,16,0,0"
+                        Style="{StaticResource SalePrimaryButton}" Command="{Binding DongChiTietCommand}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel TextBlock.TextAlignment="Center">
+                        <TextBlock Text="{Binding ViewedInvoice.Code, StringFormat=VietQR · {0}}" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding TransferQr.AmountText}" Foreground="{StaticResource PrimaryBrush}"
+                                   Margin="0,6,0,10" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Image Width="260" Height="260" Source="{Binding TransferQr.Image}" SnapsToDevicePixels="True"
+                               RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="Mã VietQR đang chờ thanh toán"/>
+                        <TextBlock Text="{Binding TransferQr.BankName}" Margin="0,10,0,3" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding TransferQr.Account}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding TransferQr.AccountName}" Margin="0,3,0,12" TextWrapping="Wrap"/>
+                        <TextBlock Text="Nội dung chuyển khoản" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="{Binding TransferQr.Description}" FontWeight="SemiBold" FontSize="16" Margin="0,3,0,10"/>
+                        <TextBlock Text="Nếu khách đã chuyển, hãy kiểm tra tiền về trước khi yêu cầu chuyển lại."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
     </Grid>
 </UserControl>

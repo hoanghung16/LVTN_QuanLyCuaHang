@@ -30,7 +30,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Margin="22">
-                    <TextBlock Text="{Binding DialogTitle}" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource AppDialogTitle}" Text="{Binding DialogTitle}" />
                     <TextBlock
                         Text="{Binding DialogError}"
                         Foreground="{StaticResource DangerBrush}"
@@ -54,38 +54,38 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                         <Button
                             Content="{Binding DialogCancelText}"
-                            Command="{Binding CloseDialogCommand}"
+                            Command="{Binding DongHopThoaiCommand}"
                             Margin="0,0,10,0" />
                         <Button
                             Content="Xác nhận cập nhật"
-                            Command="{Binding ConfirmPaymentCommand}"
+                            Command="{Binding XacNhanThanhToanCommand}"
                             Style="{StaticResource PrimaryButton}"
                             Visibility="{Binding IsPayment, Converter={StaticResource BoolVisibility}}" />
                         <Button
                             Content="Xác nhận nhập"
-                            Command="{Binding ConfirmCommand}"
+                            Command="{Binding XacNhanCommand}"
                             Style="{StaticResource PrimaryButton}"
                             Visibility="{Binding IsConfirm, Converter={StaticResource BoolVisibility}}" />
                         <Button
                             Content="Xác nhận hủy phiếu"
-                            Command="{Binding CancelReceiptCommand}"
+                            Command="{Binding HuyPhieuNhapCommand}"
                             Style="{StaticResource AppDestructiveButton}"
                             Visibility="{Binding IsCancel, Converter={StaticResource BoolVisibility}}" />
-                        <Button
+                        <Button ToolTip="Chọn ít nhất một biến thể đang kinh doanh"
                             Content="{Binding AddSelectedText}"
-                            Command="{Binding AddSelectedVariantsCommand}"
+                            Command="{Binding ThemBienTheDaChonCommand}"
                             IsEnabled="{Binding CanAddSelected}"
                             Style="{StaticResource PrimaryButton}"
                             Visibility="{Binding IsPicker, Converter={StaticResource BoolVisibility}}" />
-                        <Button
+                        <Button ToolTip="Kiểm tra thông tin nhà cung cấp trước khi lưu"
                             Content="Lưu nhà cung cấp"
-                            Command="{Binding SaveSupplierCommand}"
+                            Command="{Binding LuuNhaCungCapCommand}"
                             IsEnabled="{Binding CanSaveSupplier}"
                             Style="{StaticResource PrimaryButton}"
                             Visibility="{Binding IsSupplier, Converter={StaticResource BoolVisibility}}" />
                         <Button
                             Content="Bỏ thay đổi"
-                            Command="{Binding DiscardCommand}"
+                            Command="{Binding BoThayDoiCommand}"
                             Style="{StaticResource AppDestructiveButton}"
                             Visibility="{Binding IsDiscard, Converter={StaticResource BoolVisibility}}" />
                     </StackPanel>

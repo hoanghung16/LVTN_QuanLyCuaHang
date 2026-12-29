@@ -21,12 +21,12 @@ public partial class LoadingWindow : Window
         Closed += (_, _) => { closing.Cancel(); retry?.TrySetResult(false); };
     }
 
-    public async Task<string?> WaitForDatabaseAsync()
+    public async Task<string?> ChoKetNoiCoSoDuLieuAsync()
     {
         while (IsVisible && !closing.IsCancellationRequested)
         {
             retry = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            if (await viewModel.VerifyAsync(closing.Token))
+            if (await viewModel.XacMinhKetNoiAsync(closing.Token))
                 return IsVisible && !closing.IsCancellationRequested ? viewModel.VerifiedConnectionString : null;
             if (!IsVisible || closing.IsCancellationRequested || !await retry.Task)
                 return null;
@@ -34,9 +34,9 @@ public partial class LoadingWindow : Window
         return null;
     }
 
-    private void Retry_Click(object sender, RoutedEventArgs e) => retry?.TrySetResult(true);
+    private void ThuKetNoiLai(object sender, RoutedEventArgs e) => retry?.TrySetResult(true);
 
-    private void Configure_Click(object sender, RoutedEventArgs e)
+    private void MoCauHinhKetNoi(object sender, RoutedEventArgs e)
     {
         if (viewModel.IsChecking) return;
         var configuration = new DatabaseSettingsWindow { Owner = this };

@@ -4,7 +4,7 @@
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="LVTN_HoangHung.Views.Products.Dialogs.SpecificationForm"
-    KeyDown="Form_KeyDown">
+    KeyDown="XuLyPhimBieuMau">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -32,15 +32,13 @@
                         <Button
                             DockPanel.Dock="Right"
                             Content="×"
-                            Click="Close_Click"
+                            IsEnabled="{Binding IsIdle}" Click="DongBieuMauThongSo"
                             HorizontalAlignment="Right"
                             Style="{StaticResource AppIconButton}"
                             ToolTip="Đóng form"
                             Padding="0" />
-                        <TextBlock
+                        <TextBlock Style="{StaticResource AppDialogTitle}"
                             Text="Quản lý thuộc tính"
-                            FontSize="20"
-                            FontWeight="SemiBold"
                             VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
@@ -51,7 +49,7 @@
                     CornerRadius="0,0,8,8">
                     <Button
                         Content="Đóng"
-                        Click="Close_Click"
+                        Click="DongBieuMauThongSo"
                         HorizontalAlignment="Right"
                         Style="{StaticResource ToolbarButton}"
                         IsEnabled="{Binding IsIdle}" />
@@ -77,21 +75,22 @@
                         <WrapPanel Margin="0,0,0,16" HorizontalAlignment="Right">
                             <Button
                                 Content="Thêm"
-                                Command="{Binding AddCommand}"
-                                IsEnabled="{Binding CanAdd}"
+                                Command="{Binding ThemCommand}"
+                                IsEnabled="{Binding CanAdd}" ToolTip="Nhập giá trị hợp lệ chưa có trong danh sách."
                                 Style="{StaticResource PrimaryButton}" />
                             <Button
                                 Content="Sửa"
-                                Command="{Binding EditCommand}"
-                                IsEnabled="{Binding CanEdit}"
+                                Command="{Binding SuaCommand}"
+                                IsEnabled="{Binding CanEdit}" ToolTip="Chọn dòng và nhập giá trị hợp lệ."
                                 Style="{StaticResource ToolbarButton}" />
                             <Button
                                 Content="Xóa"
-                                Command="{Binding DeleteCommand}"
-                                IsEnabled="{Binding HasSelection}"
+                                Command="{Binding XoaCommand}"
+                                IsEnabled="{Binding HasSelection}" ToolTip="Chọn dòng cần xóa."
                                 Style="{StaticResource AppDangerButton}" />
                         </WrapPanel>
-                        <DataGrid
+                        <Grid>
+                        <DataGrid x:Name="Specs"
                             Style="{StaticResource ProductTable}"
                             ItemsSource="{Binding Items}"
                             SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
@@ -101,6 +100,9 @@
                                 <DataGridTextColumn Header="Giá trị" Binding="{Binding Name}" Width="*" />
                             </DataGrid.Columns>
                         </DataGrid>
+                            <TextBlock Style="{StaticResource EmptyListMessage}" Tag="{Binding HasItems, ElementName=Specs}"
+                                       Text="Chưa có giá trị. Nhập giá trị bên dưới rồi bấm Thêm."/>
+                        </Grid>
                         <TextBlock Style="{StaticResource FieldLabel}" Margin="0,20,0,6">
                             <Run Text="{Binding FieldLabel, Mode=OneWay}" />
                             <Run Text=" *" Foreground="{StaticResource DangerBrush}" />

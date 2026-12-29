@@ -15,12 +15,16 @@ public partial class SettingsView : UserControl
     {
         InitializeComponent();
         DataContext = viewModel;
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SettingsViewModel.Draft)) SePayTokenInput.Clear();
+        };
         viewModel.PreviewInvoiceRequested += settings => new SampleInvoiceWindow(settings) { Owner = Window.GetWindow(this) }.ShowDialog();
         viewModel.ChooseLogoRequested += () =>
         {
             var picker = new OpenFileDialog { Filter = "Ảnh PNG, JPG|*.png;*.jpg;*.jpeg", CheckFileExists = true };
             if (picker.ShowDialog(Window.GetWindow(this)) == true)
-                viewModel.SetLogo(picker.FileName);
+                viewModel.DatLogo(picker.FileName);
         };
         Loaded += (_, _) => ResetScrollAfterLayout();
         SizeChanged += (_, _) =>
@@ -37,6 +41,19 @@ public partial class SettingsView : UserControl
             }
             ResetScrollAfterLayout();
         };
+    }
+
+    private void NhapTokenSePay(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel vm) return;
+        var token = SePayTokenInput.Password.Trim();
+        try { vm.Draft.NewProtectedToken = token.Length == 0 ? "" : Services.SePayClient.BaoVe(token); }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            SePayTokenInput.Clear();
+            vm.HasError = true;
+            vm.Message = "Windows không mã hóa được token SePay. Hãy kiểm tra tài khoản Windows trước khi nhập lại.";
+        }
     }
 
     private void ResetScrollAfterLayout() => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>

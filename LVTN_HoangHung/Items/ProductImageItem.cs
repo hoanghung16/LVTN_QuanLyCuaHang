@@ -13,7 +13,7 @@ public sealed partial class ProductImageItem : FormModel
     int productId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.ImagePath))]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.KiemTraDuongDanAnh))]
     string path = "";
     [ObservableProperty]
     [NotifyDataErrorInfo]

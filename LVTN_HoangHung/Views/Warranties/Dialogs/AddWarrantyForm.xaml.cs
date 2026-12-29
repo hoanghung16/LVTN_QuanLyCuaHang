@@ -7,5 +7,5 @@ public partial class AddWarrantyForm : UserControl
 {
     public AddWarrantyForm() => InitializeComponent();
     public void FocusSerial() => Editor.FocusSerial();
-    private void Save_Click(object sender, RoutedEventArgs e) => Editor.SaveCurrent();
+    private void LuuPhieuBaoHanh(object sender, RoutedEventArgs e) => Editor.LuuPhieuHienTai();
 }

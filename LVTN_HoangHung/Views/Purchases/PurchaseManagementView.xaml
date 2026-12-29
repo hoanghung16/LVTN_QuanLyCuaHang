@@ -4,7 +4,7 @@
     xmlns:behaviors="clr-namespace:LVTN_HoangHung.Views.Common.Behaviors"
     xmlns:dialogs="clr-namespace:LVTN_HoangHung.Views.Purchases.Dialogs"
     x:Class="LVTN_HoangHung.Views.Purchases.PurchaseManagementView"
-    FontFamily="Segoe UI"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="13"
     Foreground="{StaticResource InkBrush}"
     Background="{StaticResource PageBrush}"
@@ -21,13 +21,13 @@
                 <MenuItem
                     Header="Xem phiếu"
                     Icon="&#xE890;"
-                    Command="{Binding ViewReceiptDetailsCommand}"
+                    Command="{Binding XemChiTietPhieuNhapCommand}"
                     IsEnabled="{Binding CanBrowse}"
                     CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
                 <MenuItem
                     Header="Mở phiếu"
                     Icon="&#xE8E5;"
-                    Command="{Binding OpenReceiptCommand}"
+                    Command="{Binding MoPhieuNhapCommand}"
                     IsEnabled="{Binding CanBrowse}"
                     CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
             </ContextMenu>
@@ -40,24 +40,34 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+        <Border Grid.RowSpan="3" Panel.ZIndex="90" Background="#CCFFFFFF"
+                Visibility="{Binding NeedsReview, Converter={StaticResource BoolVisibility}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="{Binding Feedback}" FontSize="16" Margin="16"/>
+                <Button Content="Kiểm tra kết quả" Command="{Binding KiemTraKetQuaCommand}" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
         <Grid Margin="28,24,28,22" IsEnabled="{Binding CanBrowse}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="{Binding PageTitle}" FontSize="30" />
+                <TextBlock Style="{StaticResource AppPageTitle}" Text="{Binding PageTitle}" />
                 <TextBlock Text="{Binding PageDescription}" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
             </StackPanel>
             <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                <Button Content="Kiểm kê" Click="MoKiemKe" Style="{StaticResource ToolbarButton}" Margin="0,0,8,0"/>
+                <Button Content="Báo mất" Click="MoDieuChinhTonKho" Style="{StaticResource DangerButton}"
+                        ToolTip="Báo mất hoặc ghi nhận thiết bị đã tìm lại"/>
                 <Button
                     Content="←  Quay lại lịch sử"
                     Style="{StaticResource ToolbarButton}"
-                    Command="{Binding ShowHistoryCommand}"
+                    Command="{Binding HienLichSuNhapHangCommand}"
                     Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolVisibility}}" />
                 <Button
                     Content="＋  Thêm phiếu nhập"
-                    Command="{Binding NewReceiptCommand}"
+                    Command="{Binding TaoPhieuNhapMoiCommand}"
                     Style="{StaticResource PrimaryButton}" />
             </WrapPanel>
         </Grid>
@@ -91,7 +101,7 @@
                                         DockPanel.Dock="Right"
                                         Style="{StaticResource Badge}"
                                         HorizontalAlignment="Right">
-                                        <TextBlock
+                                        <TextBlock Style="{StaticResource UnifiedStatusText}"
                                             Text="{Binding StatusText}"
                                             Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}" />
                                     </Border>
@@ -126,7 +136,7 @@
                                             <DatePicker
                                                 x:Name="ReceiptDateField0"
                                                 Style="{StaticResource ValidationDatePicker}"
-                                                DateValidationError="ReceiptDate_Error"
+                                                DateValidationError="XuLyLoiNgayNhap"
                                                 SelectedDate="{Binding ReceiptDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
                                                 SelectedDateFormat="Short"
                                                 MinHeight="38"
@@ -155,7 +165,7 @@
                                 <DockPanel>
                                     <Button
                                         Content="+  Chọn sản phẩm"
-                                        Command="{Binding ShowPickerCommand}"
+                                        Command="{Binding MoDanhSachChonSanPhamCommand}"
                                         IsEnabled="{Binding CanEdit}"
                                         DockPanel.Dock="Right"
                                         HorizontalAlignment="Right"
@@ -174,7 +184,8 @@
                                     ToolTip="Tìm sản phẩm / biến thể theo mã hoặc tên"
                                     Style="{StaticResource SearchField}"
                                     Margin="0,18,0,16" />
-                                <DataGrid
+                                <Grid>
+                                <DataGrid x:Name="DraftLines"
                                     ItemsSource="{Binding LinesView}"
                                     SelectedItem="{Binding SelectedLine}"
                                     Style="{StaticResource PurchaseTable}"
@@ -193,7 +204,6 @@
                                                     <StackPanel VerticalAlignment="Center">
                                                         <TextBlock
                                                             Text="{Binding Name}"
-                                                            FontWeight="SemiBold"
                                                             TextTrimming="CharacterEllipsis" />
                                                         <TextBlock
                                                             Text="{Binding Description}"
@@ -229,7 +239,7 @@
                                                         Foreground="{StaticResource DangerBrush}"
                                                         Padding="0"
                                                         IsEnabled="{Binding DataContext.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Command="{Binding DataContext.BoDongHangCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         ToolTip="Xóa dòng"
                                                         Style="{StaticResource AppIconButton}" />
@@ -238,6 +248,47 @@
                                         </DataGridTemplateColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
+                                    <TextBlock Style="{StaticResource EmptyListMessage}" Tag="{Binding HasItems, ElementName=DraftLines}"
+                                               Text="Chưa có dòng phù hợp. Chọn sản phẩm hoặc đổi từ khóa."/>
+                                </Grid>
+                                <StackPanel Margin="0,12,0,0" IsEnabled="{Binding CanEdit}">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedLine.NeedsCodes}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock x:Name="CodeSummary" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="Sê-ri · {0}/{1} mã">
+                                                <Binding Path="SelectedLine.CodeCount"/>
+                                                <Binding Path="RequiredCodeCount"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBox Text="{Binding SelectedLine.CodeInput, UpdateSourceTrigger=PropertyChanged}"
+                                             AcceptsReturn="True" AcceptsTab="True" Height="78" Margin="0,6"
+                                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                              AutomationProperties.Name="Mã sê-ri" ToolTip="Mỗi thiết bị một sê-ri. Có thể dán nhiều dòng."/>
+                                    <TextBlock x:Name="SerialError" Text="{Binding SelectedLine.CodeError}" TextWrapping="Wrap"
+                                               Foreground="{StaticResource DangerBrush}" AutomationProperties.LiveSetting="Polite">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Text" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="Mỗi dòng một sê-ri, tối đa 12 ký tự. Phiếu nháp không lưu sê-ri."
+                                               Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                                </StackPanel>
                                 <Grid Margin="0,16,0,0" IsEnabled="{Binding CanUpdateLine}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition />
@@ -262,7 +313,7 @@
                                     <Button
                                         Grid.Column="3"
                                         Content="✎  Cập nhật dòng"
-                                        Command="{Binding UpdateLineCommand}"
+                                        Command="{Binding CapNhatDongHangCommand}"
                                         VerticalAlignment="Bottom"
                                         Margin="12,0,0,0" />
                                 </Grid>
@@ -293,7 +344,7 @@
                                 </ComboBox>
                                 <Button
                                     Content="{Binding PaymentActionText}"
-                                    Command="{Binding ShowPaymentCommand}"
+                                    Command="{Binding MoCapNhatThanhToanCommand}"
                                     IsEnabled="{Binding CanChangePayment}"
                                     Margin="0,12,0,0" />
                                 <TextBlock
@@ -323,7 +374,7 @@
                                         DockPanel.Dock="Right"
                                         Style="{StaticResource Badge}"
                                         HorizontalAlignment="Right">
-                                        <TextBlock
+                                        <TextBlock Style="{StaticResource UnifiedStatusText}"
                                             Text="{Binding StatusText}"
                                             Foreground="{Binding StatusText, Converter={StaticResource StatusForegroundBrush}}" />
                                     </Border>
@@ -344,9 +395,9 @@
                                         LineHeight="21" />
                                 </Border>
                                 <UniformGrid Columns="2" Margin="0,16,0,0">
-                                    <Button
+                                    <Button ToolTip="{Binding StockHint}"
                                         Content="Lưu nháp"
-                                        Command="{Binding SaveDraftCommand}"
+                                        Command="{Binding LuuBanNhapPhieuNhapCommand}"
                                         IsEnabled="{Binding CanSaveReceipt}"
                                         Margin="0,0,8,8"
                                         Height="40"
@@ -354,25 +405,25 @@
                                         HorizontalContentAlignment="Center" />
                                     <Button
                                         Content="Hủy nhập"
-                                        Command="{Binding ClearReceiptCommand}"
+                                        Command="{Binding XoaNoiDungPhieuNhapCommand}"
                                         IsEnabled="{Binding CanEdit}"
                                         ToolTip="Xóa các trường và mặt hàng đang nhập để lập phiếu mới. Phiếu đã lưu không bị xóa hoặc hủy."
                                         Margin="0,0,0,8"
                                         Height="40"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center" />
-                                    <Button
+                                    <Button ToolTip="{Binding StockHint}"
                                         Content="Xác nhận nhập"
-                                        Command="{Binding ShowConfirmCommand}"
+                                        Command="{Binding MoXacNhanNhapHangCommand}"
                                         IsEnabled="{Binding CanConfirmReceipt}"
                                         Style="{StaticResource PrimaryButton}"
                                         Margin="0,0,8,8"
                                         Height="40"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center" />
-                                    <Button
+                                    <Button ToolTip="Chỉ hủy được phiếu nháp đã lưu"
                                         Content="Hủy phiếu"
-                                        Command="{Binding ShowCancelCommand}"
+                                        Command="{Binding MoXacNhanHuyPhieuCommand}"
                                         IsEnabled="{Binding CanCancel}"
                                         Height="40"
                                         HorizontalAlignment="Stretch"
@@ -393,11 +444,11 @@
                                 <WrapPanel IsEnabled="{Binding IsIdle}">
                                     <Button
                                         Content="Quản lý nhà cung cấp"
-                                        Command="{Binding ManageSuppliersCommand}"
+                                        Command="{Binding QuanLyNhaCungCapCommand}"
                                         Margin="0,0,6,8" />
                                     <Button
                                         Content="Thêm nhà cung cấp"
-                                        Command="{Binding AddSupplierCommand}"
+                                        Command="{Binding ThemNhaCungCapCommand}"
                                         Margin="0,0,0,8" />
                                 </WrapPanel>
                                 <TextBlock
@@ -437,7 +488,7 @@
                         <DockPanel>
                             <Button
                                 Content="Làm mới"
-                                Command="{Binding RefreshCommand}"
+                                Command="{Binding LamMoiCommand}"
                                 IsEnabled="{Binding IsIdle}"
                                 DockPanel.Dock="Right"
                                 HorizontalAlignment="Right" />
@@ -498,6 +549,7 @@
                                     ToolTip="Mã phiếu / mã hoặc tên nhà cung cấp" />
                             </StackPanel>
                         </WrapPanel>
+                        <Grid>
                         <DataGrid
                             x:Name="HistoryList"
                             behaviors:RowActions.Menu="{StaticResource PurchaseActions}"
@@ -517,7 +569,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Code}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Code}" />
                                                 <TextBlock
                                                     Text="{Binding QuantityText}"
                                                     Style="{StaticResource MutedText}" />
@@ -549,6 +601,9 @@
                                     CellTemplate="{StaticResource RowMenuCell}" />
                             </DataGrid.Columns>
                         </DataGrid>
+                            <TextBlock Style="{StaticResource EmptyListMessage}" Tag="{Binding HasItems, ElementName=HistoryList}"
+                                       Text="Không có phiếu nhập phù hợp. Thử đổi ngày hoặc bộ lọc."/>
+                        </Grid>
                     </StackPanel>
                 </Border>
             </StackPanel>

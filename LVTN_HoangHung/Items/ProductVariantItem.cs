@@ -13,15 +13,15 @@ public sealed partial class ProductVariantItem : FormModel
     int productId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Configuration))]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.KiemTraCauHinh))]
     int ramId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Configuration))]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.KiemTraCauHinh))]
     int capacityId = 0;
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Configuration))]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.KiemTraCauHinh))]
     int colorId = 0;
     [ObservableProperty]
     decimal price = 0;
@@ -44,12 +44,12 @@ public sealed partial class ProductVariantItem : FormModel
     partial void OnIsSimpleChanged(bool value)
     {
         if (value) { RamId = 0; CapacityId = 0; ColorId = 0; }
-        Validate();
+        KiemTraHopLe();
         OnPropertyChanged(nameof(HasConfiguration));
     }
     public string Code => $"BT{Id:000}";
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.Price))]
+    [CustomValidation(typeof(ProductFieldValidation), nameof(ProductFieldValidation.KiemTraGia))]
     string priceInput = "";
 }

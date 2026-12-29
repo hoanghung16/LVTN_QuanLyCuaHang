@@ -17,7 +17,7 @@
             ToolTip="Tìm tên sản phẩm, mã SP, mã BT, RAM, dung lượng, màu sắc"
             Margin="0,0,0,14" />
         <TextBlock
-            Text="Đánh dấu nhiều sản phẩm để thêm cùng lúc. Lựa chọn được giữ khi tìm kiếm; biến thể đã có trong phiếu sẽ không tạo dòng trùng."
+            Text="Chỉ hiển thị sản phẩm và biến thể đang kinh doanh, kể cả khi hết hàng. Các mục đã chọn được giữ khi tìm kiếm."
             Style="{StaticResource MutedText}"
             TextWrapping="Wrap"
             Margin="0,0,0,12" />
@@ -25,16 +25,17 @@
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                 <Button
                     Content="Chọn tất cả kết quả"
-                    Command="{Binding SelectVisibleVariantsCommand}"
+                    Command="{Binding ChonBienTheDangHienThiCommand}"
                     Margin="0,0,8,0" />
-                <Button Content="Bỏ chọn" Command="{Binding ClearVariantSelectionCommand}" />
+                <Button Content="Bỏ chọn" Command="{Binding BoChonBienTheCommand}" />
             </StackPanel>
-            <TextBlock
-                Text="{Binding VariantSelectionText}"
-                Foreground="{StaticResource PrimaryBrush}"
-                VerticalAlignment="Center" />
+            <TextBlock Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center">
+                <Run Text="{Binding Items.Count, ElementName=VariantTable, Mode=OneWay}" /> kết quả · <Run Text="{Binding VariantSelectionText, Mode=OneWay}" />
+            </TextBlock>
         </DockPanel>
+        <Grid>
         <DataGrid
+            x:Name="VariantTable"
             ItemsSource="{Binding VariantsView}"
             SelectedItem="{Binding SelectedVariant}"
             IsReadOnly="False"
@@ -49,7 +50,7 @@
                 <DataGridTemplateColumn Header="Chọn" Width="55">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <CheckBox
+                            <CheckBox AutomationProperties.Name="{Binding Name}"
                                 IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                 IsEnabled="{Binding IsActive}"
                                 HorizontalAlignment="Center"
@@ -61,7 +62,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Name}" />
                                 <TextBlock
                                     Text="{Binding Description}"
                                     Style="{StaticResource MutedText}"
@@ -70,6 +71,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Quản lý" Binding="{Binding TrackingLabel}" Width="138" IsReadOnly="True" />
                 <DataGridTextColumn
                     Header="Tồn kho"
                     IsReadOnly="True"
@@ -80,5 +82,8 @@
                     CellStyle="{StaticResource QuantityCell}" />
             </DataGrid.Columns>
         </DataGrid>
+            <TextBlock Style="{StaticResource EmptyListMessage}" Tag="{Binding HasItems, ElementName=VariantTable}"
+                       Text="Không tìm thấy biến thể đang kinh doanh. Thử đổi từ khóa."/>
+        </Grid>
     </StackPanel>
 </UserControl>

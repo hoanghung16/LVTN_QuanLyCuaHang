@@ -6,26 +6,19 @@ namespace LVTN_HoangHung.Validation;
 
 public static class SaleValidation
 {
-    public static string SearchKey(string value) => new(value.Normalize(NormalizationForm.FormD)
+    public static string TaoKhoaTimKiem(string value) => new(value.Normalize(NormalizationForm.FormD)
         .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark && char.IsLetterOrDigit(c))
         .Select(c => char.ToLowerInvariant(c is 'đ' or 'Đ' ? 'd' : c)).ToArray());
 
-    // Quy tắc hiện tại được xác định theo danh mục, không đoán theo tên sản phẩm.
-    public static bool RequiresSerial(string category)
-    {
-        var key = SearchKey(category);
-        return key.Contains("dienthoai") || key.Contains("tainghe");
-    }
+    public static string ChuanHoaSeri(string value) => DeviceCodes.ChuanHoa(value);
+    public static string? KiemTraSeri(string value) => DeviceCodes.LayLoi(value, DeviceKind.Serial, allowLegacy: true);
 
-    public static string NormalizeSerial(string value) => value.Trim().ToUpperInvariant();
-    public static string? Serial(string value) => value.Length is < 1 or > 100 || value.Any(char.IsControl)
-        ? "Sê-ri phải có 1–100 ký tự và không chứa ký tự điều khiển." : null;
-
-    public static decimal UnitDiscount(decimal price, string type, decimal value) =>
+    public static decimal TinhGiamGiaDonVi(decimal price, string type, decimal value) =>
         Math.Clamp(decimal.Round(type == "PHAN_TRAM" ? price * value / 100m : value, 0, MidpointRounding.AwayFromZero), 0, price);
 
-    public static string? Invoice(SaleInvoiceItem invoice)
+    public static string? KiemTraHoaDon(SaleInvoiceItem invoice)
     {
+        if (invoice.CustomerId is null or <= 0) return "Chọn hoặc thêm khách hàng để lưu hóa đơn.";
         if (invoice.Lines.Count == 0) return "Hãy thêm ít nhất một sản phẩm vào hóa đơn.";
         if (invoice.Lines.Select(x => x.VariantId).Distinct().Count() != invoice.Lines.Count)
             return "Mỗi biến thể chỉ được có một dòng hàng.";
@@ -50,8 +43,8 @@ public static class SaleValidation
             if (!line.RequiresSerial && line.Serials.Count > 0) return "Hàng không quản lý sê-ri không được gắn thiết bị.";
             foreach (var serial in line.Serials)
             {
-                if (Serial(serial) is { } error) return error;
-                if (!serials.Add(NormalizeSerial(serial))) return "Sê-ri bị trùng trong hóa đơn.";
+                if (KiemTraSeri(serial) is { } error) return error;
+                if (!serials.Add(ChuanHoaSeri(serial))) return "Sê-ri bị trùng trong hóa đơn.";
             }
         }
         return invoice.Total > 9999999999999999m ? "Tổng tiền vượt giới hạn lưu trữ." : null;

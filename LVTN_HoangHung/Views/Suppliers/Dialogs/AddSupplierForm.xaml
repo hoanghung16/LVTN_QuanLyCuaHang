@@ -28,16 +28,16 @@
                 </Grid.RowDefinitions>
                 <Border Background="#F4F6FA" CornerRadius="8,8,0,0" Padding="22,16">
                     <DockPanel>
-                        <Button
+                        <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                             DockPanel.Dock="Right"
                             Content="×"
-                            Command="{Binding CancelAddCommand}"
+                            Command="{Binding HuyThemCommand}"
                             IsEnabled="{Binding CanEditNew}"
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="0"
                             Style="{StaticResource AppIconButton}" />
-                        <TextBlock Text="Thêm nhà cung cấp" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource AppDialogTitle}" Text="Thêm nhà cung cấp" />
                     </DockPanel>
                 </Border>
                 <ScrollViewer
@@ -125,11 +125,11 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding CanEditNew}">
                             <Button
                                 Content="Hủy"
-                                Command="{Binding CancelAddCommand}"
+                                Command="{Binding HuyThemCommand}"
                                 Style="{StaticResource ToolbarButton}" />
-                            <Button
+                            <Button ToolTip="Kiểm tra các trường bắt buộc trước khi lưu"
                                 Content="Lưu nhà cung cấp"
-                                Command="{Binding SaveNewCommand}"
+                                Command="{Binding LuuMoiCommand}"
                                 IsEnabled="{Binding CanSaveNew}"
                                 Style="{StaticResource PrimaryButton}"
                                 Margin="0" />

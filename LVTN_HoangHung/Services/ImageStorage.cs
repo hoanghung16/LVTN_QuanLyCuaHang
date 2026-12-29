@@ -13,7 +13,7 @@ public sealed class ImageStorage
         RootFolder = Path.GetFullPath(rootFolder ?? Path.Combine(AppContext.BaseDirectory, "Resources", "Images"));
     }
 
-    public string Import(string source, string category, out bool copied)
+    public string NhapAnh(string source, string category, out bool copied)
     {
         if (category is not ("logo" or "products"))
             throw new ArgumentOutOfRangeException(nameof(category));
@@ -31,13 +31,13 @@ public sealed class ImageStorage
         Directory.CreateDirectory(folder);
         var target = Path.Combine(folder, $"{Guid.NewGuid():N}{Path.GetExtension(source).ToLowerInvariant()}");
         try { File.Copy(source, target); }
-        catch { Discard(target); throw; }
+        catch { XoaAnhDaChep(target); throw; }
         copied = true;
         return target;
     }
 
     // Only call for a newly copied file whose database/settings save failed.
-    public static void Discard(string? path)
+    public static void XoaAnhDaChep(string? path)
     {
         if (path == null) return;
         try { File.Delete(path); }

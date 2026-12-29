@@ -31,7 +31,7 @@ public static class FormValidation
             element.AddHandler(Binding.TargetUpdatedEvent, new EventHandler<DataTransferEventArgs>(TargetUpdated));
             if (element is DatePicker date)
             {
-                date.DateValidationError += DateError;
+                date.DateValidationError += XuLyLoiNgay;
                 date.SelectedDateChanged += DateChanged;
                 date.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(DateTextChanged));
             }
@@ -46,25 +46,25 @@ public static class FormValidation
             element.RemoveHandler(Binding.TargetUpdatedEvent, new EventHandler<DataTransferEventArgs>(TargetUpdated));
             if (element is DatePicker date)
             {
-                date.DateValidationError -= DateError;
+                date.DateValidationError -= XuLyLoiNgay;
                 date.SelectedDateChanged -= DateChanged;
                 date.RemoveHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(DateTextChanged));
             }
         }
     }
 
-    private static void Validate(object sender, RoutedEventArgs e) => ValidateInput((FrameworkElement)sender);
+    private static void Validate(object sender, RoutedEventArgs e) => KiemTraDuLieuNhap((FrameworkElement)sender);
     private static void VisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if ((bool)e.NewValue) ValidateInput((FrameworkElement)sender);
+        if ((bool)e.NewValue) KiemTraDuLieuNhap((FrameworkElement)sender);
     }
-    private static void ContextChanged(object sender, DependencyPropertyChangedEventArgs e) => ValidateInput((FrameworkElement)sender);
+    private static void ContextChanged(object sender, DependencyPropertyChangedEventArgs e) => KiemTraDuLieuNhap((FrameworkElement)sender);
     private static void TargetUpdated(object? sender, DataTransferEventArgs e)
     {
-        if (sender is FrameworkElement element && ReferenceEquals(e.TargetObject, element)) ValidateInput(element);
+        if (sender is FrameworkElement element && ReferenceEquals(e.TargetObject, element)) KiemTraDuLieuNhap(element);
     }
 
-    private static void ValidateInput(FrameworkElement element)
+    private static void KiemTraDuLieuNhap(FrameworkElement element)
     {
         if (!element.IsVisible || !element.IsEnabled || element is TextBox { IsReadOnly: true }) return;
         var property = element switch
@@ -77,7 +77,7 @@ public static class FormValidation
         if (property == null) return;
         var binding = element.GetBindingExpression(property);
         if (binding == null && element is Selector) binding = element.GetBindingExpression(Selector.SelectedItemProperty);
-        if (binding?.ResolvedSource is FormModel form) form.Validate();
+        if (binding?.ResolvedSource is FormModel form) form.KiemTraHopLe();
     }
 
     private sealed class DateTextRule : ValidationRule
@@ -85,7 +85,7 @@ public static class FormValidation
         public override ValidationResult Validate(object value, CultureInfo cultureInfo) => ValidationResult.ValidResult;
     }
 
-    private static void DateError(object? sender, DatePickerDateValidationErrorEventArgs e)
+    private static void XuLyLoiNgay(object? sender, DatePickerDateValidationErrorEventArgs e)
     {
         e.ThrowException = false;
         if (sender is DatePicker date && date.GetBindingExpression(DatePicker.SelectedDateProperty) is { } binding)
@@ -103,8 +103,8 @@ public static class FormValidation
     {
         if (sender is DatePicker date)
         {
-            if (!(bool)date.GetValue(IsRestoringDateProperty)) ClearDateTextError(date);
-            ValidateInput(date);
+            if (!(bool)date.GetValue(IsRestoringDateProperty)) XoaLoiNhapNgay(date);
+            KiemTraDuLieuNhap(date);
         }
     }
 
@@ -112,10 +112,10 @@ public static class FormValidation
     {
         if (sender is DatePicker date && !(bool)date.GetValue(IsRestoringDateProperty) && e.OriginalSource is DatePickerTextBox text &&
             (string.IsNullOrWhiteSpace(text.Text) || DateTime.TryParse(text.Text, CultureInfo.GetCultureInfo("vi-VN"), DateTimeStyles.None, out _)))
-            ClearDateTextError(date);
+            XoaLoiNhapNgay(date);
     }
 
-    private static void ClearDateTextError(DatePicker date)
+    private static void XoaLoiNhapNgay(DatePicker date)
     {
         if (date.GetBindingExpression(DatePicker.SelectedDateProperty) is { ValidationError.RuleInError: DateTextRule } binding)
             System.Windows.Controls.Validation.ClearInvalid(binding);

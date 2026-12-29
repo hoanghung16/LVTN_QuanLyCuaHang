@@ -22,7 +22,7 @@ public partial class WarrantyManagementView : UserControl
         InitializeComponent();
         this.viewModel = viewModel;
         DataContext = viewModel;
-        DetailsOverlay.SaveCommand = new RelayCommand(ReceiptEditor.SaveCurrent);
+        DetailsOverlay.SaveCommand = new RelayCommand(ReceiptEditor.LuuPhieuHienTai);
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is not (nameof(viewModel.IsAddOpen) or nameof(viewModel.IsDialogOpen)))
@@ -46,34 +46,35 @@ public partial class WarrantyManagementView : UserControl
                 previousFocus?.Focus();
         };
         if (loadOnOpen)
-            Loaded += async (_, _) => await viewModel.LoadAsync();
+            Loaded += async (_, _) => await viewModel.TaiDuLieuAsync();
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape || viewModel.IsBusy)
                 return;
             if (viewModel.IsDialogOpen)
-                viewModel.CloseDialogCommand.Execute(null);
+                viewModel.DongHopThoaiCommand.Execute(null);
             else if (viewModel.IsAddOpen)
-                viewModel.CancelEditCommand.Execute(null);
+                viewModel.HuySuaCommand.Execute(null);
             else
                 return;
             e.Handled = true;
         };
     }
 
-    private void Print_Click(object sender, RoutedEventArgs e)
+    private void InPhieuBaoHanh(object sender, RoutedEventArgs e)
     {
         if (!viewModel.CanPrint || viewModel.SelectedReceipt is not { } receipt)
             return;
-        var dialog = new PrintDialog();
-        if (dialog.ShowDialog() != true)
-            return;
         try
         {
-            var document = CreateDocument(receipt);
+            var dialog = new PrintDialog();
+            if (dialog.ShowDialog() != true)
+                return;
+            var document = TaoBanInPhieuBaoHanh(receipt);
             document.PageWidth = dialog.PrintableAreaWidth;
             document.PageHeight = dialog.PrintableAreaHeight;
             dialog.PrintDocument(((IDocumentPaginatorSource)document).DocumentPaginator, receipt.Code);
+            MessageBox.Show(Window.GetWindow(this), $"Đã gửi lệnh in phiếu bảo hành {receipt.Code}.", "In phiếu bảo hành", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
@@ -82,7 +83,7 @@ public partial class WarrantyManagementView : UserControl
         }
     }
 
-    public static FlowDocument CreateDocument(WarrantyItem item)
+    public static FlowDocument TaoBanInPhieuBaoHanh(WarrantyItem item)
     {
         var document = new FlowDocument
         {

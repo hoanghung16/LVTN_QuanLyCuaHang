@@ -25,17 +25,17 @@ public partial class DashboardView : UserControl
             UpdateLayoutForWidth();
             if (autoLoad)
             {
-                AppSettingsStore.Instance.PropertyChanged += SettingsChanged;
-                await viewModel.LoadAsync();
+                AppSettingsStore.Instance.PropertyChanged += XuLyThayDoiCaiDat;
+                await viewModel.TaiDuLieuAsync();
             }
         };
-        Unloaded += (_, _) => { AppSettingsStore.Instance.PropertyChanged -= SettingsChanged; viewModel.CancelLoading(); };
+        Unloaded += (_, _) => { AppSettingsStore.Instance.PropertyChanged -= XuLyThayDoiCaiDat; viewModel.HuyTaiDuLieu(); };
     }
 
-    private async void SettingsChanged(object? sender, PropertyChangedEventArgs e)
+    private async void XuLyThayDoiCaiDat(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(AppSettingsStore.Current))
-            await viewModel.LoadAsync();
+            await viewModel.TaiDuLieuAsync();
     }
 
     private void UpdateLayoutForWidth()

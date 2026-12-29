@@ -13,26 +13,26 @@ public partial class DatabaseConnectionEditor : UserControl
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is DatabaseSettingsViewModel old)
-                old.PropertyChanged -= ViewModelChanged;
+                old.PropertyChanged -= XuLyThayDoiCauHinh;
             if (e.NewValue is DatabaseSettingsViewModel current)
-                current.PropertyChanged += ViewModelChanged;
-            UpdatePassword();
+                current.PropertyChanged += XuLyThayDoiCauHinh;
+            CapNhatMatKhau();
         };
     }
 
-    private void ViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    private void XuLyThayDoiCauHinh(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(DatabaseSettingsViewModel.Password))
-            UpdatePassword();
+            CapNhatMatKhau();
     }
 
-    private void UpdatePassword()
+    private void CapNhatMatKhau()
     {
         if (DataContext is DatabaseSettingsViewModel vm && DatabasePassword.Password != vm.Password)
             DatabasePassword.Password = vm.Password;
     }
 
-    private void DatabasePassword_Changed(object sender, RoutedEventArgs e)
+    private void XuLyNhapMatKhau(object sender, RoutedEventArgs e)
     {
         if (DataContext is DatabaseSettingsViewModel vm)
             vm.Password = DatabasePassword.Password;

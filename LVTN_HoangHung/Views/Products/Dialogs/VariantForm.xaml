@@ -22,25 +22,25 @@
             <DockPanel>
                 <Border DockPanel.Dock="Top" Padding="24,18" Background="{StaticResource PageBrush}">
                     <DockPanel>
-                        <Button
+                        <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                             DockPanel.Dock="Right"
                             Content="×"
                             HorizontalAlignment="Right"
-                            Command="{Binding CloseVariantCommand}"
+                            Command="{Binding DongBienTheCommand}"
                             Style="{StaticResource AppIconButton}"
                             Padding="0" />
-                        <TextBlock Text="{Binding VariantTitle}" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource AppDialogTitle}" Text="{Binding VariantTitle}" />
                     </DockPanel>
                 </Border>
                 <Border DockPanel.Dock="Bottom" Padding="24,16" Background="{StaticResource PageBrush}">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                         <Button
                             Content="Hủy"
-                            Command="{Binding CloseVariantCommand}"
+                            Command="{Binding DongBienTheCommand}"
                             Style="{StaticResource ToolbarButton}" />
-                        <Button
+                        <Button ToolTip="Kiểm tra cấu hình và đơn giá trước khi lưu"
                             Content="Lưu"
-                            Command="{Binding SaveVariantCommand}"
+                            Command="{Binding LuuBienTheCommand}"
                             Style="{StaticResource PrimaryButton}"
                             IsEnabled="{Binding CanSaveVariant}" />
                     </StackPanel>
@@ -55,7 +55,7 @@
                             Text="{Binding VariantParent, Mode=OneWay}"
                             IsReadOnly="True"
                             Style="{StaticResource ProductReadOnlyField}" />
-                        <TextBlock Text="Mã biến thể " Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="Mã hàng" Style="{StaticResource FieldLabel}" />
                         <TextBox
                             Text="{Binding VariantCodeDisplay, Mode=OneWay}"
                             IsReadOnly="True"
@@ -63,7 +63,7 @@
                         <CheckBox
                             Content="Không có biến thể"
                             IsChecked="{Binding VariantDraft.IsSimple}"
-                            Visibility="{Binding IsSelectedAccessory, Converter={StaticResource BoolVisibility}}"
+                            Visibility="{Binding CanChooseSimple, Converter={StaticResource BoolVisibility}}"
                             Margin="0,12" />
                         <UniformGrid
                             Columns="3"
@@ -127,7 +127,7 @@
                             Tag="Ví dụ: 17990000 hoặc 17990000.50"
                             ToolTip="Ví dụ: 17990000 hoặc 17990000.50" />
                         <TextBlock Style="{StaticResource FieldLabel}">
-                            <Run Text="Trạng thái biến thể " />
+                            <Run Text="Trạng thái kinh doanh " />
                             <Run Text="*" Foreground="{StaticResource DangerBrush}" />
                             <Run Text="" />
                         </TextBlock>
@@ -141,7 +141,7 @@
                             <ComboBoxItem Content="Ngừng kinh doanh" Tag="NGUNG_KINH_DOANH" />
                         </ComboBox>
                         <TextBlock
-                            Text="Biến thể mới có tồn kho bằng 0. Tồn kho được cập nhật qua nhập hàng và bán hàng."
+                            Text="Mã hàng mới có tồn kho bằng 0. Tồn kho được cập nhật qua nhập hàng và bán hàng."
                             TextWrapping="Wrap"
                             Style="{StaticResource MutedText}"
                             Margin="0,12" />

@@ -27,12 +27,12 @@
                     BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="0,0,0,1">
                     <Grid>
-                        <TextBlock Text="Thêm thương hiệu" FontSize="20" FontWeight="SemiBold" />
-                        <Button
+                        <TextBlock Style="{StaticResource AppDialogTitle}" Text="Thêm thương hiệu" />
+                        <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                             Content="×"
                             HorizontalAlignment="Right"
                             Style="{StaticResource AppIconButton}"
-                            Click="Cancel_Click"
+                            Click="HuyThemThuongHieu"
                             Padding="0" />
                     </Grid>
                 </Border>
@@ -45,12 +45,12 @@
                     <Grid>
                         <TextBlock Text="Chưa lưu" Style="{StaticResource MutedText}" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Click="Cancel_Click" />
+                            <Button Content="Hủy" Style="{StaticResource ToolbarButton}" Click="HuyThemThuongHieu" />
                             <Button
                                 x:Name="SaveButton"
                                 Content="Lưu"
                                 Style="{StaticResource PrimaryButton}"
-                                Click="Save_Click" />
+                                Click="XuLyLuuThuongHieu" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -79,14 +79,14 @@
                             Tag="Ví dụ: Apple, Samsung, Xiaomi"
                             x:Name="NewBrandName"
                             Text="{Binding FormDraft.Name, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                            TextChanged="Input_Changed"
+                            TextChanged="XuLyThayDoiDuLieu"
                             Style="{StaticResource FieldBox}" />
                         <TextBlock Text="Mô tả (tùy chọn · tối đa 500)" Style="{StaticResource FieldLabel}" />
                         <TextBox
                             Tag="Giới thiệu ngắn về thương hiệu và nhóm sản phẩm."
                             x:Name="NewBrandDescription"
                             Text="{Binding FormDraft.Description, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
-                            TextChanged="Input_Changed"
+                            TextChanged="XuLyThayDoiDuLieu"
                             Style="{StaticResource FieldBox}"
                             MinHeight="80"
                             AcceptsReturn="True"
@@ -99,7 +99,7 @@
                         </TextBlock>
                         <ComboBox
                             x:Name="NewBrandStatus"
-                            SelectionChanged="Status_Changed"
+                            SelectionChanged="XuLyThayDoiTrangThai"
                             SelectedIndex="0"
                             SelectedValuePath="Content"
                             SelectedValue="{Binding FormDraft.Status, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}"
@@ -109,23 +109,11 @@
                             <ComboBoxItem Content="Ngừng sử dụng" />
                         </ComboBox>
                         <TextBlock
-                            Text="Đang sử dụng: cho phép chọn khi tạo sản phẩm mới. Ngừng sử dụng: giữ dữ liệu và lịch sử, ngăn chọn cho sản phẩm mới."
-                            Style="{StaticResource MutedText}"
-                            TextWrapping="Wrap"
-                            FontSize="11"
-                            Margin="0,-6,0,14" />
-                        <TextBlock
                             x:Name="NewBrandError"
                             Foreground="{StaticResource DangerBrush}"
                             TextWrapping="Wrap"
                             Visibility="Collapsed"
                             Margin="0,0,0,12" />
-                        <Border Background="{StaticResource PrimarySoftBrush}" Padding="12" CornerRadius="5">
-                            <TextBlock
-                                Text="ⓘ  Mã tự sinh khi lưu. Tên và trạng thái là bắt buộc."
-                                Foreground="{StaticResource PrimaryBrush}"
-                                TextWrapping="Wrap" />
-                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

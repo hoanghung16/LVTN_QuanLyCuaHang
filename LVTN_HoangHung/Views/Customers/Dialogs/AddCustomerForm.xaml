@@ -13,9 +13,8 @@
                 <Setter Property="MinHeight" Value="40" />
                 <Setter Property="Padding" Value="12,10" />
             </Style>
-            <Style x:Key="AddLabel" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+            <Style x:Key="AddLabel" TargetType="TextBlock" BasedOn="{StaticResource AppFieldLabel}">
                 <Setter Property="Margin" Value="0,16,0,8" />
-                <Setter Property="FontSize" Value="14" />
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -34,6 +33,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Border
                     Background="#F4F6FA"
@@ -42,21 +42,19 @@
                     BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="0,0,0,1">
                     <DockPanel>
-                        <Button
+                        <Button ToolTip="Đóng" AutomationProperties.Name="Đóng"
                             x:Name="CloseButton"
                             DockPanel.Dock="Right"
                             Content="×"
                             Foreground="{StaticResource MutedBrush}"
-                            Command="{Binding CancelAddCommand}"
+                            Command="{Binding HuyThemCommand}"
                             IsEnabled="{Binding CanEditNew}"
                             Background="Transparent"
                             BorderThickness="0"
                             Padding="0"
                             Style="{StaticResource AppIconButton}" />
-                        <TextBlock
+                        <TextBlock Style="{StaticResource AppDialogTitle}"
                             Text="Thêm khách hàng"
-                            FontSize="22"
-                            FontWeight="SemiBold"
                             VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
@@ -112,6 +110,19 @@
                             MaxLength="30"
                             Tag="Nhập số điện thoại (tùy chọn, tối đa 30 ký tự)"
                             Text="{Binding AddDraft.Phone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
+                        <TextBlock Text="{Binding PhoneLookup.LookupMessage}" Foreground="{StaticResource MutedBrush}"
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Margin" Value="0,6,0,0"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                         <TextBlock Text="Email" Style="{StaticResource AddLabel}" />
                         <TextBox
                             Style="{StaticResource AddInput}"
@@ -136,8 +147,45 @@
                             Text="{Binding AddDraft.Notes, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True, NotifyOnTargetUpdated=True}" />
                     </StackPanel>
                 </ScrollViewer>
+                <StackPanel Grid.Row="2" IsEnabled="{Binding CanEditNew}">
+                    <Border x:Name="ExistingCustomer" Visibility="{Binding PhoneLookup.HasMatch, Converter={StaticResource Visible}}"
+                            Margin="24,8,24,14" Background="{StaticResource PrimarySoftBrush}" CornerRadius="6" Padding="14,12">
+                        <StackPanel>
+                            <TextBlock Text="Đây là khách hàng cũ" FontWeight="SemiBold" FontSize="16"
+                                       Foreground="{StaticResource PrimaryBrush}" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock Text="{Binding PhoneLookup.Match.Display}" Margin="0,5,0,10" FontSize="14" TextWrapping="Wrap"/>
+                            <WrapPanel>
+                                <Button Content="Dùng khách này" Command="{Binding PhoneLookup.DungKhachHangCuCommand}" Style="{StaticResource PrimaryButton}"/>
+                                <Button Content="Nhập lại" Command="{Binding PhoneLookup.NhapLaiSoDienThoaiCommand}" Click="NhapLaiSoDienThoai"
+                                        Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="SimilarNames" Visibility="{Binding PhoneLookup.HasNameMatches, Converter={StaticResource Visible}}"
+                            Background="{StaticResource PrimarySoftBrush}" Padding="14,10" CornerRadius="6" Margin="24,8,24,14">
+                        <StackPanel>
+                            <TextBlock Text="Đã có khách hàng trùng tên" FontWeight="SemiBold" FontSize="15" Foreground="{StaticResource PrimaryBrush}"/>
+                            <TextBlock Text="Kiểm tra số điện thoại trước khi chọn. Nếu là người khác, bạn vẫn có thể tạo hồ sơ mới."
+                                       TextWrapping="Wrap" Margin="0,4,0,6"/>
+                            <ScrollViewer MaxHeight="108" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding PhoneLookup.NameMatches}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,3">
+                                                <Button DockPanel.Dock="Right" Content="Dùng khách này" Style="{StaticResource ToolbarButton}"
+                                                        Command="{Binding DataContext.PhoneLookup.ChonKhachHangTheoTenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" Margin="10,0,0,0"/>
+                                                <TextBlock Text="{Binding Display}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
                 <Border
-                    Grid.Row="2"
+                    Grid.Row="3"
                     Background="#F4F6FA"
                     CornerRadius="0,0,8,8"
                     Padding="24,16"
@@ -148,21 +196,40 @@
                             <Button
                                 Content="Hủy"
                                 Style="{StaticResource ToolbarButton}"
-                                Command="{Binding CancelAddCommand}"
+                                Command="{Binding HuyThemCommand}"
                                 IsEnabled="{Binding CanEditNew}"
                                 Margin="0,0,10,0" />
-                            <Button
+                            <Button ToolTip="Kiểm tra các trường bắt buộc trước khi lưu"
                                 x:Name="SaveButton"
-                                Command="{Binding SaveNewCommand}"
-                                IsEnabled="{Binding CanSaveNew}"
-                                Style="{StaticResource PrimaryButton}">
+                                Command="{Binding LuuMoiCommand}"
+                                IsEnabled="{Binding CanSaveNew}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding PhoneLookup.HasMatch}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock
                                         Text="&#xE74E;"
                                         FontFamily="Segoe MDL2 Assets"
                                         VerticalAlignment="Center"
                                         Margin="0,0,8,0" />
-                                    <TextBlock Text="Lưu" />
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Lưu"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PhoneLookup.HasNameMatches}" Value="True">
+                                                        <Setter Property="Text" Value="Tạo khách mới"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </Button>
                         </StackPanel>

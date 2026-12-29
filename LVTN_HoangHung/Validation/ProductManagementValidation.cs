@@ -4,20 +4,20 @@ namespace LVTN_HoangHung.Validation;
 // Kiểm tra biến thể và ảnh bằng cùng quy tắc với validation tự động.
 public static class ProductManagementValidation
 {
-    public static string? Variant(ProductVariantItem v, string price)
+    public static string? KiemTraBienThe(ProductVariantItem v, string price)
     {
         v.PriceInput = price;
-        v.Validate();
+        v.KiemTraHopLe();
         if (v.HasErrors)
             return v.GetErrors().First().ErrorMessage;
-        ProductFieldValidation.TryPrice(price, out var amount);
+        ProductFieldValidation.ThuDocGia(price, out var amount);
         v.Price = amount;
         return null;
     }
 
-    public static string? Image(ProductImageItem image)
+    public static string? KiemTraAnh(ProductImageItem image)
     {
-        image.Validate();
+        image.KiemTraHopLe();
         return image.GetErrors().FirstOrDefault()?.ErrorMessage;
     }
 }

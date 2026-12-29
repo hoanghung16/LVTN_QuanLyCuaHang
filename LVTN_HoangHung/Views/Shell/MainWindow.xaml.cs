@@ -1,15 +1,30 @@
 using System.Windows;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
+using LVTN_HoangHung.Services;
 
 namespace LVTN_HoangHung.Views.Shell;
 public partial class MainWindow : Window
 {
     private readonly double normalMinWidth;
     private readonly double normalMinHeight;
-    public MainWindow()
+    public bool LogoutRequested { get; private set; }
+
+    public MainWindow(UserSession session)
     {
         InitializeComponent();
+        var layout = new Layout(session);
+        ShellHost.Child = layout;
+        layout.LogoutRequested += (_, _) =>
+        {
+            LogoutRequested = true;
+            Close();
+        };
+        Closing += (_, e) =>
+        {
+            e.Cancel = !layout.CoTheDong();
+            if (e.Cancel) LogoutRequested = false;
+        };
         normalMinWidth = MinWidth;
         normalMinHeight = MinHeight;
         StateChanged += (_, _) =>

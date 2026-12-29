@@ -1,0 +1,36 @@
+<Window x:Class="LVTN_HoangHung.Views.Accounts.StaffEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:LVTN_HoangHung.Views.Shell"
+        Width="456" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="14" Foreground="{StaticResource InkBrush}">
+    <Window.Resources>
+        <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/AccountFields.xaml"/>
+    </Window.Resources>
+    <StackPanel x:Name="Form" Margin="28,24">
+        <TextBlock x:Name="Heading" Style="{StaticResource AppDialogTitle}"/>
+        <TextBlock x:Name="Identity" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,20"/>
+        <StackPanel x:Name="Profile">
+            <TextBlock Text="Họ và tên"/>
+            <TextBox x:Name="FullName" AutomationProperties.Name="Họ và tên" Style="{StaticResource Field}"/>
+            <TextBlock x:Name="FullNameError" Style="{StaticResource FieldMessage}"/>
+            <TextBlock Text="Tên đăng nhập"/>
+            <TextBox x:Name="Username" AutomationProperties.Name="Tên đăng nhập" Style="{StaticResource Field}"/>
+            <TextBlock x:Name="UsernameError" Style="{StaticResource FieldMessage}"/>
+        </StackPanel>
+        <StackPanel x:Name="Credentials">
+            <TextBlock Text="Mật khẩu mới"/>
+            <shell:PasswordField x:Name="Password" AutomationProperties.Name="Mật khẩu mới" Margin="0,5,0,0"/>
+            <TextBlock x:Name="PasswordError" Style="{StaticResource FieldMessage}"/>
+            <TextBlock Text="Nhập lại mật khẩu mới"/>
+            <shell:PasswordField x:Name="Confirm" AutomationProperties.Name="Nhập lại mật khẩu mới" Margin="0,5,0,0"/>
+            <TextBlock x:Name="ConfirmError" Style="{StaticResource FieldMessage}"/>
+        </StackPanel>
+        <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="{StaticResource DangerBrush}" FontSize="13"
+                   AutomationProperties.LiveSetting="Assertive"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Hủy" Style="{StaticResource AppButton}" IsCancel="True"/>
+            <Button x:Name="Save" Style="{StaticResource AppPrimaryButton}" IsDefault="True" Margin="0" IsEnabled="False" Click="Luu"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

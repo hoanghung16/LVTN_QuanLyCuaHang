@@ -2,7 +2,7 @@
     x:Class="LVTN_HoangHung.Views.Settings.DatabaseConnectionEditor"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    FontFamily="Segoe UI"
+    FontFamily="{StaticResource AppFontFamily}"
     FontSize="14"
     Foreground="{StaticResource InkBrush}">
     <UserControl.Resources>
@@ -51,7 +51,7 @@
                 </TextBlock>
                 <PasswordBox
                     x:Name="DatabasePassword"
-                    PasswordChanged="DatabasePassword_Changed"
+                    PasswordChanged="XuLyNhapMatKhau"
                     MinHeight="42"
                     Padding="10"
                     FontSize="14"
@@ -71,17 +71,17 @@
             <WrapPanel Margin="0,16,0,0">
                 <Button
                     Content="Kiểm tra kết nối"
-                    Command="{Binding TestCommand}"
+                    Command="{Binding KiemTraKetNoiCommand}"
                     Style="{StaticResource ToolbarButton}"
                     Margin="0,0,8,8" />
                 <Button
                     Content="Lưu kết nối"
-                    Command="{Binding SaveCommand}"
+                    Command="{Binding LuuCommand}"
                     Style="{StaticResource PrimaryButton}"
                     Margin="0,0,8,8" />
                 <Button
                     Content="Hủy thay đổi"
-                    Command="{Binding ResetCommand}"
+                    Command="{Binding DatLaiCommand}"
                     Style="{StaticResource ToolbarButton}"
                     Margin="0,0,0,8" />
             </WrapPanel>

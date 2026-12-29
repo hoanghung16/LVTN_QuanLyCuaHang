@@ -5,11 +5,6 @@ namespace LVTN_HoangHung.Models;
 
 public partial class CT_KHUYEN_MAI
 {
-    public int ma_ct_km
-    {
-        get; set;
-    }
-
     public int ma_km
     {
         get; set;

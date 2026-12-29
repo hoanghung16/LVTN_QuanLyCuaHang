@@ -261,7 +261,7 @@
                 x:Name="AddPromotionProductButton"
                 Content="+  Thêm sản phẩm"
                 Style="{StaticResource ToolbarButton}"
-                Command="{Binding AddProductCommand}"
+                Command="{Binding ThemSanPhamCommand}"
                 CommandParameter="{Binding SelectedItem, ElementName=PromotionProductPicker}"
                 IsEnabled="{Binding CanAddProduct}"
                 HorizontalAlignment="Left"
@@ -283,7 +283,7 @@
                                 Content="Bỏ"
                                 Style="{StaticResource ToolbarButton}"
                                 IsEnabled="{Binding DataContext.CanChangeProducts, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Command="{Binding DataContext.RemoveProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Command="{Binding DataContext.BoSanPhamCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" />
                             <TextBlock Text="{Binding Display}" Style="{StaticResource PromotionText}" />
                         </DockPanel>

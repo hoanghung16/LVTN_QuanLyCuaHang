@@ -9,7 +9,7 @@
     MinHeight="520"
     WindowStartupLocation="CenterOwner"
     Background="{StaticResource PageBrush}"
-    FontFamily="Segoe UI">
+    FontFamily="{StaticResource AppFontFamily}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -26,15 +26,15 @@
             Padding="20,14">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="In hóa đơn mẫu" Click="Print_Click" Style="{StaticResource PrimaryButton}" />
+                    <Button x:Name="PrintButton" Content="In hóa đơn mẫu" Click="InHoaDonMau" Style="{StaticResource PrimaryButton}" />
                     <Button
                         Content="Đóng"
-                        Click="Close_Click"
+                        Click="DongHoaDonMau"
                         Style="{StaticResource ToolbarButton}"
                         Margin="8,0,0,0" />
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock Text="Mẫu hóa đơn bán hàng · A4" FontSize="19" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource AppDialogTitle}" Text="Mẫu hóa đơn bán hàng · A4" />
                     <TextBlock
                         Text="Dữ liệu minh họa, không tạo hóa đơn hay thay đổi tồn kho."
                         Foreground="{StaticResource MutedBrush}"

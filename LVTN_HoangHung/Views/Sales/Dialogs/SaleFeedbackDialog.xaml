@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="LVTN_HoangHung.Views.Sales.Dialogs.SaleFeedbackDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -9,19 +9,37 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/LVTN_HoangHung;component/Resources/Styles/SaleControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="PaymentHint" TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                <Style.Triggers>
+                    <Trigger Property="Text" Value="">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid Background="#B30F192B" KeyboardNavigation.TabNavigation="Cycle">
         <Border
-            MaxWidth="510"
-            MaxHeight="600"
+            MaxHeight="810"
             Margin="20"
             Background="{StaticResource SurfaceBrush}"
             BorderBrush="{StaticResource BorderBrush}"
             BorderThickness="1"
             CornerRadius="8"
             VerticalAlignment="Center">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="MaxWidth" Value="625"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CheckoutForm.ShowVietQr}" Value="True">
+                            <Setter Property="MaxWidth" Value="910"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -67,22 +85,173 @@
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock
+                        <TextBlock Style="{StaticResource AppFeedbackTitle}"
                             Text="{Binding DialogTitle}"
-                            FontSize="18"
-                            FontWeight="SemiBold"
                             TextWrapping="Wrap"
                             VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
-                <ScrollViewer Grid.Row="1" Padding="22,18" VerticalScrollBarVisibility="Auto">
+                <DockPanel Grid.Row="1">
+                <Border DockPanel.Dock="Right" DataContext="{Binding CheckoutForm}" Width="284"
+                        Visibility="{Binding ShowVietQr, Converter={StaticResource Visible}, FallbackValue=Collapsed}"
+                        BorderThickness="1,0,0,0" BorderBrush="{StaticResource BorderBrush}" Background="{StaticResource PageBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,18">
+                        <StackPanel TextBlock.TextAlignment="Center">
+                            <TextBlock Text="{Binding TransferTitle}" FontWeight="SemiBold" FontSize="16"/>
+                            <TextBlock Text="{Binding TransferAmountText}" Margin="0,4,0,12" Foreground="{StaticResource PrimaryBrush}"
+                                       FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <Image x:Name="BankQr" Width="220" Height="220" Source="{Binding QrImage}"
+                                   RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True"
+                                   AutomationProperties.Name="Mã VietQR chuyển khoản">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Style.Triggers>
+                                            <Trigger Property="Source" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
+                            <TextBlock Text="{Binding Recipient.BankName}" Margin="0,12,0,3" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Recipient.BankAccount}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Recipient.BankAccountName}" Margin="0,3,0,12" TextWrapping="Wrap"/>
+                            <TextBlock Text="Nội dung chuyển khoản" Foreground="{StaticResource MutedBrush}"/>
+                            <TextBlock Text="{Binding TransferDescription}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="16" Margin="0,3,0,8"/>
+                            <TextBlock Text="{Binding SePayStatus}" TextWrapping="Wrap" Foreground="{StaticResource PrimaryBrush}"
+                                       FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding QrNotice}" TextWrapping="Wrap" FontSize="13"
+                                       Foreground="{StaticResource MutedBrush}" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+                <ScrollViewer Padding="22,18" VerticalScrollBarVisibility="Auto">
+                  <StackPanel>
                     <TextBlock
                         TextWrapping="Wrap"
                         FontSize="14"
                         confirmation:ConfirmationText.Message="{Binding DialogMessage}"
                         confirmation:ConfirmationText.IsConfirmation="{Binding HasConfirmAction}"
                         confirmation:ConfirmationText.Action="{Binding ConfirmText}" />
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ConfirmationCode}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Mã giao dịch thực tế trên tài khoản (không có khoảng trắng)" Style="{StaticResource SaleLabel}"/>
+                        <TextBox Text="{Binding ConfirmationCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Style="{StaticResource SaleInput}"/>
+                        <TextBlock Text="{Binding ConfirmationError}" Foreground="{StaticResource DangerBrush}"
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                    <StackPanel DataContext="{Binding CheckoutForm}" Margin="0,12,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Border Background="{StaticResource PrimarySoftBrush}" Padding="14,10" CornerRadius="6">
+                            <DockPanel>
+                                <TextBlock Text="Tổng thanh toán" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding TotalText}" Foreground="{StaticResource PrimaryBrush}"
+                                           FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Parts}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <Button DockPanel.Dock="Right" Content="Bỏ" Style="{StaticResource SaleToolbarButton}"
+                                                Command="{Binding DataContext.BoKhoanThanhToanCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding Detail}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding RemainingText}" Style="{StaticResource PaymentHint}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="Phương thức thanh toán" Style="{StaticResource SaleLabel}"/>
+                        <ComboBox x:Name="PaymentMethod" ItemsSource="{Binding Methods}" SelectedIndex="{Binding MethodIndex, Mode=TwoWay}"
+                                  Style="{StaticResource DesignComboBox}" AutomationProperties.Name="Phương thức thanh toán"/>
+                        <StackPanel Visibility="{Binding IsDirect, Converter={StaticResource Visible}}">
+                            <TextBlock Text="Để chia khoản, nhập số tiền nhỏ hơn phần còn lại rồi bấm Thêm khoản." Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
+                            <TextBlock Text="{Binding InputLabel}" Style="{StaticResource SaleLabel}"/>
+                            <TextBox Style="{StaticResource SaleInput}" Text="{Binding CashText, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding IsFinance, Converter={StaticResource Visible}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <StackPanel Grid.ColumnSpan="3">
+                                    <TextBlock Text="Công ty tài chính" Style="{StaticResource SaleLabel}"/>
+                                    <ComboBox ItemsSource="{Binding Companies}" DisplayMemberPath="Name" SelectedItem="{Binding Partner}" Style="{StaticResource DesignComboBox}" MinHeight="40"/>
+                                    <TextBlock Text="{Binding PartnerError}" Style="{StaticResource PaymentHint}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1">
+                                    <TextBlock Text="Khách trả trước (đ)" Style="{StaticResource SaleLabel}"/>
+                                    <TextBox Style="{StaticResource SaleInput}" Text="{Binding DownText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Text="{Binding DownError}" Style="{StaticResource PaymentHint}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2">
+                                    <TextBlock Text="Cách trả trước" Style="{StaticResource SaleLabel}"/>
+                                    <ComboBox ItemsSource="{Binding DownMethods}" SelectedIndex="{Binding DownMethod}" Style="{StaticResource DesignComboBox}" MinHeight="40"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Thêm hoặc bật hợp tác trong Quản lý đối tác → Công ty tài chính." TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Companies.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding FinancePreview}" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <UniformGrid Rows="1" Margin="-7,0">
+                            <StackPanel Margin="7,0" Visibility="{Binding IsFinance, Converter={StaticResource Visible}}">
+                                <TextBlock Text="Đối tác đã duyệt (đ) · Chờ nhận tiền" Style="{StaticResource SaleLabel}"/>
+                                <TextBox Style="{StaticResource SaleInput}" Text="{Binding ApprovedText, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Margin="7,0" Visibility="{Binding IsBank, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding ReferenceLabel}" Style="{StaticResource SaleLabel}"/>
+                                <TextBox Style="{StaticResource SaleInput}" MaxLength="80" Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <StackPanel Visibility="{Binding IsBank, Converter={StaticResource Visible}}">
+                            <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+                                       Text="Chuyển khoản thủ công. Để bật VietQR, mở Cài đặt → Tài khoản nhận VietQR.">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShowVietQr}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <CheckBox Content="{Binding Verification}" Margin="0,12,0,0" IsChecked="{Binding Verified}" Visibility="{Binding IsDirect, Converter={StaticResource Visible}}"/>
+                        </StackPanel>
+                        <CheckBox Content="{Binding Verification}" Margin="0,12,0,0" IsChecked="{Binding Verified}" Visibility="{Binding IsFinance, Converter={StaticResource Visible}}"/>
+                        <Button Content="Thêm khoản" Command="{Binding TachKhoanThanhToanCommand}" HorizontalAlignment="Left"
+                                Visibility="{Binding CanSplit, Converter={StaticResource Visible}}" Margin="0,10,0,0" Style="{StaticResource SaleToolbarButton}"/>
+                        <TextBlock Text="{Binding Preview}" Margin="0,12,0,0" FontWeight="SemiBold" FontSize="15"
+                                   Foreground="{StaticResource SuccessBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding ConfirmationHint}" Style="{StaticResource PaymentHint}"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                  </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
                 <Border
                     Grid.Row="2"
                     Padding="22,14"
@@ -91,19 +260,25 @@
                     <WrapPanel HorizontalAlignment="Right" IsEnabled="{Binding IsIdle}">
                         <Button
                             Content="Quay lại"
-                            Command="{Binding CloseDialogCommand}"
+                            Command="{Binding DongHopThoaiCommand}"
                             Style="{StaticResource SaleToolbarButton}"
                             Visibility="{Binding HasConfirmAction, Converter={StaticResource Visible}}"
                             Margin="0,0,8,0" />
                         <Button
                             x:Name="ConfirmButton"
                             Content="{Binding ConfirmText}"
-                            Command="{Binding ConfirmCommand}"
+                            Command="{Binding XacNhanCommand}"
                             MinWidth="84"
                             AutomationProperties.HelpText="{Binding DialogMessage}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource SalePrimaryButton}">
                                     <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CheckoutForm.CanConfirm}" Value="False">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ValidConfirmationCode}" Value="False">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding IsDestructive}" Value="True">
                                             <Setter Property="Background" Value="{StaticResource DangerBrush}" />
                                             <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />

@@ -13,7 +13,7 @@ public sealed class CategoryItem : FormModel
     public Func<string, bool>? NameExists { get; set; }
 
     private string name;
-    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.Field))]
+    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.KiemTraTruong))]
     public string Name
     {
         get => name;
@@ -21,7 +21,7 @@ public sealed class CategoryItem : FormModel
     }
 
     private string description;
-    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.Field))]
+    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.KiemTraTruong))]
     public string Description
     {
         get => description;
@@ -29,7 +29,7 @@ public sealed class CategoryItem : FormModel
     }
 
     private string status;
-    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.Field))]
+    [CustomValidation(typeof(CatalogFieldValidation), nameof(CatalogFieldValidation.KiemTraTruong))]
     public string Status
     {
         get => status;

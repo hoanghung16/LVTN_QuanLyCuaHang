@@ -23,18 +23,18 @@ public partial class SpecificationForm : UserControl
         };
     }
 
-    void Close_Click(object sender, RoutedEventArgs e)
+    void DongBieuMauThongSo(object sender, RoutedEventArgs e)
     {
         if (DataContext is SpecificationManagementViewModel { IsBusy: true })
             return;
         CloseRequested?.Invoke(this, e);
     }
 
-    void Form_KeyDown(object sender, KeyEventArgs e)
+    void XuLyPhimBieuMau(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape)
         {
-            Close_Click(sender, e);
+            DongBieuMauThongSo(sender, e);
             e.Handled = true;
         }
     }
