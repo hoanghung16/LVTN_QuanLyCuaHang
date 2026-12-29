@@ -5,6 +5,7 @@ using LVTN_HoangHung.Models;
 using LVTN_HoangHung.ViewModels;
 using LVTN_HoangHung.Validation;
 using Microsoft.EntityFrameworkCore;
+using System.Windows.Threading;
 
 var instance = args.FirstOrDefault() ?? throw new ArgumentException("Use the new LocalDB instance from Prepare.ps1.");
 if (!System.Text.RegularExpressions.Regex.IsMatch(instance, @"^HSApp[a-zA-Z0-9_]+$")) throw new ArgumentException("LocalDB test instance required");
@@ -311,8 +312,41 @@ foreach (var (product, reason) in new[] { (onReceipt, "phiếu nhập"), (onInvo
             x.ma_km == linked.ma_km && x.ma_sp == product.Id), "preserve links at zero stock / " + reason);
     }
 }
-var payment = await purchases.CapNhatThanhToanAsync(result.Id,true,result.Fingerprint);
-Check(payment.Paid && (await Phone()).Stock==original.Stock, "payment preserves stock");
+// Các ICollectionView của màn hình nhập hàng phải được cập nhật trên cùng luồng WPF.
+var paymentFrame = new DispatcherFrame();
+var paymentTest = Dispatcher.CurrentDispatcher.InvokeAsync(async () =>
+{
+    try
+    {
+        var page = new PurchaseManagementViewModel();
+        await page.TaiDuLieuAsync();
+        var unpaid = page.History.Single(x => x.Id == result.Id);
+        page.HistoryPaymentFilter = "Chưa thanh toán";
+        page.MoThanhToanTuLichSuCommand.Execute(unpaid);
+        await page.XacNhanThanhToanCommand.ExecuteAsync(null);
+        var paid = page.History.Single(x => x.Id == unpaid.Id);
+        Check(paid.Paid && !page.HasDialog && !page.IsEditorOpen && !page.HistoryView.Contains(paid),
+            "payment from history updates unpaid filter");
+        await Reject(() => purchases.CapNhatThanhToanAsync(unpaid.Id, true, unpaid.Fingerprint),
+            "stale receipt cannot confirm payment again");
+        await page.MoPhieuNhapCommand.ExecuteAsync(paid);
+        page.MoCapNhatThanhToanCommand.Execute(null);
+        await page.XacNhanThanhToanCommand.ExecuteAsync(null);
+        Check(!page.Paid && page.CanChangePayment, "editor can correct paid status");
+        page.HienLichSuNhapHangCommand.Execute(null);
+        await page.XemChiTietPhieuNhapCommand.ExecuteAsync(paid);
+        page.MoThanhToanTuLichSuCommand.Execute(page.ViewedReceipt);
+        await page.XacNhanThanhToanCommand.ExecuteAsync(null);
+        Check(page.IsPreview && page.ViewedReceipt?.Paid == true && !page.CanPayPreview,
+            "confirmation returns to updated receipt preview");
+    }
+    finally { paymentFrame.Continue = false; }
+});
+Dispatcher.PushFrame(paymentFrame);
+await paymentTest.Task.Unwrap();
+var payment = await purchases.TaiDuLieuAsync(result.Id);
+Check(payment.Paid && payment.Total == result.Total && payment.Status == result.Status &&
+    (await Phone()).Stock==original.Stock, "payment preserves receipt total, status and stock");
 var next = await purchases.LuuAsync(receipt,null,"NHAP");
 var another = await purchases.LuuAsync(receipt,null,"NHAP");
 next.Lines[0].CodeInput = another.Lines[0].CodeInput = "1" + code[1..];

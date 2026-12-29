@@ -77,10 +77,15 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
 
     partial void OnDialogChanged(string value)
     {
+        if (!IsPayment)
+        {
+            paymentReceipt = null;
+            returnToPreview = false;
+        }
         foreach (var name in new[]
         {
             nameof(HasDialog), nameof(CanBrowse), nameof(IsPicker), nameof(IsConfirm), nameof(IsCancel),
-            nameof(IsSupplier), nameof(IsDiscard), nameof(IsPayment), nameof(IsPreview), nameof(DialogWidth),
+            nameof(IsSupplier), nameof(IsDiscard), nameof(IsPayment), nameof(IsPreview), nameof(CanPayPreview), nameof(DialogWidth),
             nameof(DialogBodyMaxHeight), nameof(DialogCancelText), nameof(DialogTitle)
         })
             OnPropertyChanged(name);
@@ -99,7 +104,6 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
     {
         OnPropertyChanged(nameof(CanChangePayment));
         OnPropertyChanged(nameof(CanEditInitialPayment));
-        OnPropertyChanged(nameof(PaymentStatusText));
         OnPropertyChanged(nameof(PaymentActionText));
         OnPropertyChanged(nameof(CanAddSelected));
         foreach (var name in new[]
@@ -132,7 +136,7 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
         {
             await TaiLaiLichSuNhapHangAsync();
             var row = History.FirstOrDefault(x => x.Id == PendingId);
-            if (row != null && (row.Status != "NHAP" || row.Fingerprint != saved.Fingerprint))
+            if (IsEditorOpen && row != null && (row.Status != "NHAP" || row.Fingerprint != saved.Fingerprint))
             {
                 if (row.Status == "NHAP")
                     foreach (var line in row.Lines)
@@ -198,7 +202,7 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
     {
         pendingRemoval = null;
         if (!IsBusy)
-            Dialog = "";
+            Dialog = IsPayment && returnToPreview ? "preview" : "";
     }
 
     [RelayCommand]

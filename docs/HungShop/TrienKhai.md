@@ -60,6 +60,8 @@ HungShop tạo mã trên máy từ mã BIN, số tài khoản, số tiền nguy�
 
 ## Vận hành tại quầy
 
+**Thanh toán phiếu nhập** — Trong **Nhập hàng → Lịch sử nhập hàng**, chọn **Xác nhận đã thanh toán** ở cột **Thanh toán** hoặc trong **Xem phiếu**. Kiểm tra mã phiếu, nhà cung cấp và tổng tiền, rồi xác nhận. Thao tác này chỉ ghi nhận đã trả đủ tiền cho nhà cung cấp. Phiếu nháp vẫn cần **Xác nhận nhập** để tăng tồn kho. Nếu ghi nhận nhầm, chọn **Mở phiếu → Đánh dấu chưa thanh toán**.
+
 - **Thông báo kết quả** — Sau khi ghi, màn hình hiển thị kết quả thao tác. Thông báo xanh trên thanh tiêu đề tự ẩn sau 5 giây hoặc khi tiếp tục thao tác. Khi in ra giấy, thông báo chỉ xác nhận ứng dụng đã gửi lệnh in.
 - **Lưu hóa đơn PDF** — Chọn **Microsoft Print to PDF**. Tại màn hình bán hàng, lịch sử hóa đơn và hồ sơ khách hàng, tên tệp mặc định là mã hóa đơn kèm đuôi `.pdf`. Bản mẫu dùng `HoaDon-Mau.pdf`. Có thể đổi tên, chọn thư mục hoặc hủy lưu. Ứng dụng báo đã lưu sau khi tạo tệp thành công.
 - **Đếm mã khi nhập hàng** — Số mã cần nhập cập nhật ngay theo ô **Số lượng**. Dấu gạch ngang cho biết số lượng đang trống hoặc chưa hợp lệ. Nút **Cập nhật dòng** áp dụng số lượng và đơn giá vào bảng.

@@ -103,6 +103,7 @@ public sealed class PurchaseReceiptItem
     public string StatusText => Status switch { "NHAP" => "Nháp", "DA_XAC_NHAN" or "XAC_NHAN" => "Đã xác nhận", "DA_HUY" or "HUY" => "Đã hủy", _ => Status };
     public string SupplierCode => $"NCC{SupplierId:D3}";
     public string PaidText => Paid ? "Đã thanh toán" : "Chưa thanh toán";
+    public bool CanConfirmPayment => !Paid && PurchaseValidation.CoTheDoiTrangThaiThanhToan(this);
     public string NotesText => string.IsNullOrWhiteSpace(Notes) ? "Không có ghi chú." : Notes;
     public string LinesSummary => $"{Lines.Count} mã hàng · {Quantity} sản phẩm";
     public string DateText => Date.ToString("dd/MM/yyyy");

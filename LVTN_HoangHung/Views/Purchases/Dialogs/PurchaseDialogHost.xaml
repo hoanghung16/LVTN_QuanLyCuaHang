@@ -57,7 +57,15 @@
                             Command="{Binding DongHopThoaiCommand}"
                             Margin="0,0,10,0" />
                         <Button
-                            Content="Xác nhận cập nhật"
+                            x:Name="PayPreviewButton"
+                            Content="Xác nhận đã thanh toán"
+                            Command="{Binding MoThanhToanTuLichSuCommand}"
+                            CommandParameter="{Binding ViewedReceipt}"
+                            Visibility="{Binding CanPayPreview, Converter={StaticResource BoolVisibility}}"
+                            Style="{StaticResource PrimaryButton}" />
+                        <Button
+                            x:Name="ConfirmPaymentButton"
+                            Content="{Binding PaymentConfirmText}"
                             Command="{Binding XacNhanThanhToanCommand}"
                             Style="{StaticResource PrimaryButton}"
                             Visibility="{Binding IsPayment, Converter={StaticResource BoolVisibility}}" />

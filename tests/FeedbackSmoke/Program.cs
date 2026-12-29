@@ -53,7 +53,7 @@ internal static partial class Program
                 throw new Exception($"{page.GetType().Name} header: {header.FontFamily} {header.FontSize} {header.FontWeight}");
     }
 
-    private static void Render(FrameworkElement view, string? file = null, int width = 1200, int height = 800)
+    private static void Render(FrameworkElement view, string? file = null, int width = 1200, int height = 800, Action? inspect = null)
     {
         var host = new Border { Child = view, Background = Brushes.White };
         host.Measure(new Size(width, height));
@@ -70,7 +70,61 @@ internal static partial class Program
             using var stream = File.Create(Path.Combine(AppContext.BaseDirectory, file + ".png"));
             encoder.Save(stream);
         }
+        inspect?.Invoke();
         host.Child = null;
+    }
+
+    private static void CheckReceiptPayment()
+    {
+        var vm = new PurchaseManagementViewModel();
+        var screen = new Views.Purchases.PurchaseManagementView(vm, false);
+        var host = (UserControl)screen.FindName("DialogOverlay");
+        var preview = (Button)host.FindName("PayPreviewButton");
+        var confirm = (Button)host.FindName("ConfirmPaymentButton");
+        PurchaseReceiptItem Receipt(int id, string status, bool paid = false) => new()
+        {
+            Id = id, Date = DateTime.Today, Status = status, Paid = paid,
+            SupplierId = 1, SupplierName = "Nhà cung cấp mẫu",
+            Lines = [new() { VariantId = 2, Name = "Củ sạc", Price = 150000, Quantity = 4 }]
+        };
+        var unpaid = Receipt(1, "DA_XAC_NHAN");
+        vm.History.Add(unpaid);
+        vm.History.Add(Receipt(2, "NHAP"));
+        vm.History.Add(Receipt(3, "DA_HUY"));
+        vm.History.Add(Receipt(4, "DA_XAC_NHAN", true));
+        Render(screen, "receipt-history", 1080, 750, () =>
+        {
+            var actions = Descendants(screen).OfType<Button>()
+                .Where(b => b.Name == "PayReceiptButton" && b.Visibility == Visibility.Visible).ToArray();
+            Check(actions.Length == 2 && actions.All(b => b.IsEnabled && b.Command == vm.MoThanhToanTuLichSuCommand &&
+                b.CommandParameter is PurchaseReceiptItem { Id: 1 or 2 }), "Only unpaid, active receipts have a payment action");
+            var action = actions.Single(b => b.CommandParameter == unpaid);
+            action.Command.Execute(action.CommandParameter);
+        });
+        Render(screen, "receipt-payment");
+        Check(vm.IsPayment && vm.PaymentMessage.Contains(unpaid.Code) && vm.PaymentMessage.Contains(unpaid.TotalText)
+            && confirm.Visibility == Visibility.Visible && confirm.Command == vm.XacNhanThanhToanCommand,
+            "History asks before marking the selected receipt paid");
+        vm.DongHopThoaiCommand.Execute(null);
+        Check(!vm.HasDialog && !unpaid.Paid, "Cancel leaves receipt unpaid");
+        vm.ViewedReceipt = unpaid;
+        vm.Dialog = "preview";
+        Render(screen, "receipt-preview");
+        Check(preview.Visibility == Visibility.Visible && preview.IsEnabled && preview.CommandParameter == unpaid,
+            "Receipt preview offers payment");
+        preview.Command.Execute(preview.CommandParameter);
+        Check(vm.IsPayment, "Preview asks for confirmation");
+        vm.DongHopThoaiCommand.Execute(null);
+        Check(vm.IsPreview && vm.ViewedReceipt == unpaid && !unpaid.Paid, "Cancel returns to preview");
+        vm.DongHopThoaiCommand.Execute(null);
+        foreach (var blocked in vm.History.Skip(2))
+        {
+            vm.ViewedReceipt = blocked;
+            vm.Dialog = "preview";
+            vm.MoThanhToanTuLichSuCommand.Execute(blocked);
+            Check(!vm.CanPayPreview && vm.IsPreview, "Paid or cancelled preview blocks payment");
+            vm.DongHopThoaiCommand.Execute(null);
+        }
     }
 
     [STAThread]
@@ -207,6 +261,7 @@ internal static partial class Program
         Check(purchase.IsDiscard && purchase.Lines.Count == 1, "Unsaved receipt requires confirmation");
         purchase.DongHopThoaiCommand.Execute(null);
         Check(!purchase.HasDialog && purchase.Lines.Count == 1, "Cancel discard preserves draft");
+        CheckReceiptPayment();
         var settings = new SettingsViewModel();
         settings.Notices.Published += n => notice = n;
         settings.Draft.LogoPath = "sample.png";

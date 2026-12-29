@@ -11,7 +11,7 @@ public partial class PurchaseManagementViewModel
     private PurchaseReceiptItem saved = new() { Date = DateTime.Today };
     private string cleanFingerprint = "";
     private PurchaseReceiptItem? paymentReceipt;
-    private bool targetPaid;
+    private bool returnToPreview;
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [CustomValidation(typeof(PurchaseFieldValidation), nameof(PurchaseFieldValidation.KiemTraTruong))] private DateTime? receiptDate = DateTime.Today;
@@ -30,10 +30,12 @@ public partial class PurchaseManagementViewModel
     public bool CanCancel => CanEdit && saved.Id != 0;
     public bool CanChangePayment => IsEditorOpen && IsIdle && PurchaseValidation.CoTheDoiTrangThaiThanhToan(saved);
     public bool CanEditInitialPayment => CanEdit && saved.Id == 0;
-    public string PaymentStatusText => saved.Paid ? "Đã thanh toán" : "Chưa thanh toán";
-    public string PaymentActionText => saved.Paid ? "Đánh dấu chưa thanh toán" : "Đánh dấu đã thanh toán";
-    public string PaymentMessage => paymentReceipt == null ? "" : $"Chuyển {paymentReceipt.Code} từ {paymentReceipt.PaidText} sang {(targetPaid ? "Đã thanh toán" : "Chưa thanh toán")}?";
-    public string PaymentTargetText => targetPaid ? "Đã thanh toán" : "Chưa thanh toán";
+    public string PaymentActionText => saved.Paid ? "Đánh dấu chưa thanh toán" : "Xác nhận đã thanh toán";
+    public string PaymentMessage => paymentReceipt == null ? "" :
+        $"{paymentReceipt.Code} · {paymentReceipt.SupplierName}\nTổng tiền nhập {paymentReceipt.TotalText}\n\nChuyển từ {paymentReceipt.PaidText} sang {PaymentTargetText}?";
+    public string PaymentTargetText => paymentReceipt?.Paid == true ? "Chưa thanh toán" : "Đã thanh toán";
+    public string PaymentConfirmText => paymentReceipt?.Paid == true ? "Xác nhận chưa thanh toán" : "Xác nhận đã thanh toán";
+    public bool CanPayPreview => IsPreview && ViewedReceipt?.CanConfirmPayment == true;
     public string StockText => saved.Status is "DA_XAC_NHAN" or "XAC_NHAN" ? "Đã cập nhật (1 lần)" : "Chưa cập nhật";
     public string StockHint => saved.Status != "NHAP" ? $"{saved.StatusText}. Phiếu đã khóa chỉnh sửa."
         : SelectedSupplier == null ? "Chọn nhà cung cấp để lưu phiếu."
@@ -154,17 +156,31 @@ public partial class PurchaseManagementViewModel
     [RelayCommand]
     private void MoCapNhatThanhToan()
     {
-        if (!CanChangePayment)
+        if (!CanChangePayment || HasDialog)
             return;
         if (HasChanges)
         {
             Feedback = "Hãy lưu hoặc bỏ các thay đổi đang nhập trước khi cập nhật thanh toán.";
             return;
         }
-        paymentReceipt = saved;
-        targetPaid = !saved.Paid;
+        HoiThanhToan(saved);
+    }
+
+    [RelayCommand]
+    private void MoThanhToanTuLichSu(PurchaseReceiptItem? receipt)
+    {
+        if (!IsIdle || IsEditorOpen || receipt?.CanConfirmPayment != true) return;
+        if (IsPreview ? receipt != ViewedReceipt : HasDialog || !History.Contains(receipt)) return;
+        HoiThanhToan(receipt);
+    }
+
+    private void HoiThanhToan(PurchaseReceiptItem receipt)
+    {
+        paymentReceipt = receipt;
+        returnToPreview = IsPreview;
         OnPropertyChanged(nameof(PaymentMessage));
         OnPropertyChanged(nameof(PaymentTargetText));
+        OnPropertyChanged(nameof(PaymentConfirmText));
         Dialog = "payment";
     }
 
@@ -173,14 +189,16 @@ public partial class PurchaseManagementViewModel
     {
         if (!IsPayment || paymentReceipt == null)
             return;
-        var result = await repository.CapNhatThanhToanAsync(paymentReceipt.Id, targetPaid, paymentReceipt.Fingerprint);
-        NapPhieuNhap(result);
+        var result = await repository.CapNhatThanhToanAsync(paymentReceipt.Id, !paymentReceipt.Paid, paymentReceipt.Fingerprint);
+        if (IsEditorOpen) NapPhieuNhap(result);
+        if (returnToPreview) ViewedReceipt = result;
         var previous = History.FirstOrDefault(x => x.Id == result.Id);
         if (previous != null)
-            History.Remove(previous);
-        History.Insert(0, result);
+            History[History.IndexOf(previous)] = result;
+        else
+            History.Insert(0, result);
         HistoryView.Refresh();
-        Dialog = "";
+        Dialog = returnToPreview ? "preview" : "";
         Feedback = $"Đã cập nhật {result.Code}: {result.PaidText}.";
         OperationSucceeded?.Invoke(Feedback);
         UpdatedText = $"Dữ liệu cập nhật {DateTime.Now:HH:mm · dd/MM/yyyy}";
