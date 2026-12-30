@@ -5,8 +5,11 @@ namespace LVTN_HoangHung.Validation;
 public static class PurchaseValidation
 {
     public const decimal MaxMoney = 9999999999999999.99m;
-    public static bool CoTheDoiTrangThaiThanhToan(PurchaseReceiptItem receipt) => receipt.Id > 0 &&
-        receipt.Status is "NHAP" or "DA_XAC_NHAN" or "XAC_NHAN";
+    public static bool CoTheDoiTrangThaiThanhToan(int id, string status) =>
+        id > 0 && status is "NHAP" or "DA_XAC_NHAN" or "XAC_NHAN";
+
+    public static bool CoTheDoiTrangThaiThanhToan(PurchaseReceiptItem receipt) =>
+        CoTheDoiTrangThaiThanhToan(receipt.Id, receipt.Status);
 
     public static string? KiemTraThanhToan(PurchaseReceiptItem receipt, string expected)
     {

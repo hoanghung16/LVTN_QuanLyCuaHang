@@ -46,6 +46,7 @@ public class SupplierRepository
                 Total = p.tong_tien,
                 Status = LayTrangThaiPhieuNhap(p.trang_thai),
                 Paid = p.da_thanh_toan,
+                CanConfirmPayment = !p.da_thanh_toan && PurchaseValidation.CoTheDoiTrangThaiThanhToan(p.ma_phieu_nhap, p.trang_thai),
                 Quantity = p.Quantity,
                 Notes = p.ghi_chu ?? ""
             })

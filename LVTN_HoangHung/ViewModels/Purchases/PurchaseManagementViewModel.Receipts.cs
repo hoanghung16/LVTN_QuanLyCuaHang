@@ -169,15 +169,50 @@ public partial class PurchaseManagementViewModel
     [RelayCommand]
     private void MoThanhToanTuLichSu(PurchaseReceiptItem? receipt)
     {
-        if (!IsIdle || IsEditorOpen || receipt?.CanConfirmPayment != true) return;
-        if (IsPreview ? receipt != ViewedReceipt : HasDialog || !History.Contains(receipt)) return;
-        HoiThanhToan(receipt);
+        if (!IsIdle || receipt?.CanConfirmPayment != true) return;
+        if (IsPreview ? receipt != ViewedReceipt : IsEditorOpen || HasDialog || !History.Contains(receipt)) return;
+        HoiThanhToan(receipt, IsPreview);
     }
 
-    private void HoiThanhToan(PurchaseReceiptItem receipt)
+    public async Task MoThanhToanTuDoiTacAsync(int receiptId, int supplierId)
+    {
+        if (!IsIdle || (HasDialog && !IsPreview))
+        {
+            Notices.PhatThongBao(NoticeKind.Warning, "Hãy hoàn tất thao tác nhập hàng đang mở trước khi chuyển sang thanh toán.");
+            return;
+        }
+        if (HasChanges && saved.Id == receiptId)
+        {
+            Notices.PhatThongBao(NoticeKind.Warning, "Hãy lưu thay đổi trên phiếu đang nhập trước khi xác nhận thanh toán.");
+            return;
+        }
+
+        if (IsPreview) Dialog = "";
+        // Giữ nguyên phiếu khác đang soạn, kể cả mã sê-ri chưa lưu.
+        if (IsEditorOpen && !HasChanges) QuayLaiLichSuNhapHang();
+        await TaiDuLieuNhapHangAsync(giuPhieuDangNhap: IsEditorOpen);
+        if (Notices.LoadError != null) return;
+
+        var receipt = History.FirstOrDefault(r => r.Id == receiptId && r.SupplierId == supplierId);
+        if (receipt == null)
+        {
+            Notices.PhatThongBao(NoticeKind.Warning, "Không tìm thấy phiếu nhập của nhà cung cấp này. Hãy tải lại danh sách đối tác.");
+            return;
+        }
+        ViewedReceipt = receipt;
+        if (receipt.CanConfirmPayment)
+            HoiThanhToan(receipt, true);
+        else
+        {
+            Dialog = "preview";
+            DialogError = receipt.Paid ? "Phiếu này đã thanh toán." : "Phiếu này không còn cho phép thanh toán.";
+        }
+    }
+
+    private void HoiThanhToan(PurchaseReceiptItem receipt, bool veChiTiet = false)
     {
         paymentReceipt = receipt;
-        returnToPreview = IsPreview;
+        returnToPreview = veChiTiet;
         OnPropertyChanged(nameof(PaymentMessage));
         OnPropertyChanged(nameof(PaymentTargetText));
         OnPropertyChanged(nameof(PaymentConfirmText));
@@ -190,7 +225,7 @@ public partial class PurchaseManagementViewModel
         if (!IsPayment || paymentReceipt == null)
             return;
         var result = await repository.CapNhatThanhToanAsync(paymentReceipt.Id, !paymentReceipt.Paid, paymentReceipt.Fingerprint);
-        if (IsEditorOpen) NapPhieuNhap(result);
+        if (IsEditorOpen && saved.Id == result.Id) NapPhieuNhap(result);
         if (returnToPreview) ViewedReceipt = result;
         var previous = History.FirstOrDefault(x => x.Id == result.Id);
         if (previous != null)

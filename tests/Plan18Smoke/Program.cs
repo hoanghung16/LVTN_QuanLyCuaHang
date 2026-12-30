@@ -319,7 +319,16 @@ var paymentTest = Dispatcher.CurrentDispatcher.InvokeAsync(async () =>
     try
     {
         var page = new PurchaseManagementViewModel();
-        await page.TaiDuLieuAsync();
+        var supplier = (await new SupplierRepository().TaiDuLieuAsync()).Single(x => x.Id == result.SupplierId);
+        Check(supplier.Receipts.Single(r => r.Id == result.Id).CanConfirmPayment, "supplier shows unpaid receipt link");
+        await page.MoThanhToanTuDoiTacAsync(result.Id, supplier.Id + 1);
+        Check(!page.HasDialog, "supplier mismatch blocked");
+        await page.MoThanhToanTuDoiTacAsync(result.Id, supplier.Id);
+        Check(page.IsPayment && page.ViewedReceipt?.Id == result.Id && !(await purchases.TaiDuLieuAsync(result.Id)).Paid,
+            "partner link opens the correct confirmation without paying");
+        page.DongHopThoaiCommand.Execute(null);
+        Check(page.IsPreview, "cancel partner payment returns to details");
+        page.DongHopThoaiCommand.Execute(null);
         var unpaid = page.History.Single(x => x.Id == result.Id);
         page.HistoryPaymentFilter = "Chưa thanh toán";
         page.MoThanhToanTuLichSuCommand.Execute(unpaid);
@@ -327,6 +336,10 @@ var paymentTest = Dispatcher.CurrentDispatcher.InvokeAsync(async () =>
         var paid = page.History.Single(x => x.Id == unpaid.Id);
         Check(paid.Paid && !page.HasDialog && !page.IsEditorOpen && !page.HistoryView.Contains(paid),
             "payment from history updates unpaid filter");
+        await page.MoThanhToanTuDoiTacAsync(result.Id, supplier.Id);
+        Check(page.IsPreview && !page.CanPayPreview && page.ViewedReceipt?.Paid == true,
+            "stale supplier link does not reopen a payment");
+        page.DongHopThoaiCommand.Execute(null);
         await Reject(() => purchases.CapNhatThanhToanAsync(unpaid.Id, true, unpaid.Fingerprint),
             "stale receipt cannot confirm payment again");
         await page.MoPhieuNhapCommand.ExecuteAsync(paid);
@@ -334,11 +347,20 @@ var paymentTest = Dispatcher.CurrentDispatcher.InvokeAsync(async () =>
         await page.XacNhanThanhToanCommand.ExecuteAsync(null);
         Check(!page.Paid && page.CanChangePayment, "editor can correct paid status");
         page.HienLichSuNhapHangCommand.Execute(null);
-        await page.XemChiTietPhieuNhapCommand.ExecuteAsync(paid);
+        page.TaoPhieuNhapMoiCommand.Execute(null);
+        page.Notes = "Đang nhập phiếu khác";
+        await page.MoThanhToanTuDoiTacAsync(result.Id, supplier.Id);
+        page.DongHopThoaiCommand.Execute(null);
         page.MoThanhToanTuLichSuCommand.Execute(page.ViewedReceipt);
+        Check(page.IsPayment, "can resume supplier payment from preview over another draft");
         await page.XacNhanThanhToanCommand.ExecuteAsync(null);
         Check(page.IsPreview && page.ViewedReceipt?.Paid == true && !page.CanPayPreview,
             "confirmation returns to updated receipt preview");
+        page.DongHopThoaiCommand.Execute(null);
+        Check(page.IsEditorOpen && page.HasChanges && page.Notes == "Đang nhập phiếu khác",
+            "payment from supplier preserves unrelated unsaved receipt");
+        Check(!(await new SupplierRepository().TaiDuLieuAsync()).Single(x => x.Id == supplier.Id)
+            .Receipts.Single(r => r.Id == result.Id).CanConfirmPayment, "paid supplier receipt hides the link");
     }
     finally { paymentFrame.Continue = false; }
 });

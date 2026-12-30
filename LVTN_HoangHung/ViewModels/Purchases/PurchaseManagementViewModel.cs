@@ -136,7 +136,8 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
         {
             await TaiLaiLichSuNhapHangAsync();
             var row = History.FirstOrDefault(x => x.Id == PendingId);
-            if (IsEditorOpen && row != null && (row.Status != "NHAP" || row.Fingerprint != saved.Fingerprint))
+            if (IsEditorOpen && row != null && (saved.Id == row.Id || saved.Id == 0 && !reviewingPayment)
+                && (row.Status != "NHAP" || row.Fingerprint != saved.Fingerprint))
             {
                 if (row.Status == "NHAP")
                     foreach (var line in row.Lines)
@@ -146,6 +147,7 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
             Feedback = row == null ? $"Chưa thấy phiếu nhập số {PendingId}. Nội dung vẫn được giữ."
                 : $"Đã đối chiếu {row.Code} · {row.StatusText} · {row.PaidText}.";
             PendingId = 0;
+            reviewingPayment = false;
         }
         catch (Exception ex)
         {
@@ -154,6 +156,7 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
         }
     }
 
+    private bool reviewingPayment;
     private async Task ThucHienAsync(Func<Task> work, bool loading = false)
     {
         if (IsBusy || NeedsReview)
@@ -165,6 +168,7 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
         }
         catch (CommitUnknownException ex)
         {
+            reviewingPayment = IsPayment;
             PendingId = ex.Id;
             Dialog = "";
             await DoiChieuPhieuNhapChoXuLyAsync();
@@ -187,9 +191,11 @@ public partial class PurchaseManagementViewModel : FormModel, IOperationFeedback
         }
     }
 
-    public Task TaiDuLieuAsync() => ThucHienAsync(async () =>
+    public Task TaiDuLieuAsync() => TaiDuLieuNhapHangAsync(giuPhieuDangNhap: false);
+
+    private Task TaiDuLieuNhapHangAsync(bool giuPhieuDangNhap) => ThucHienAsync(async () =>
     {
-        await TaiLaiNhaCungCapAsync();
+        if (!giuPhieuDangNhap) await TaiLaiNhaCungCapAsync();
         await TaiLaiLichSuNhapHangAsync();
         ConnectionText = "Đã kết nối cơ sở dữ liệu";
         UpdatedText = $"Dữ liệu cập nhật {DateTime.Now:HH:mm · dd/MM/yyyy}";

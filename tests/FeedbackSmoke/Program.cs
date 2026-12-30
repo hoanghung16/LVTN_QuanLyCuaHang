@@ -195,10 +195,39 @@ internal static partial class Program
         var supplierView = new Views.Suppliers.SupplierManagementView(suppliers, false);
         suppliers.Suppliers.Add(new SupplierItem
         {
-            Id = 1, Name = "Mẫu", Receipts = { new SupplierReceiptItem { Id = 1 } }
+            Id = 1, Name = "Mẫu", Receipts = { new SupplierReceiptItem
+            {
+                Id = 7, Date = DateOnly.FromDateTime(DateTime.Today), Status = "Đã xác nhận",
+                Total = 600000, Quantity = 4, CanConfirmPayment = true
+            } }
         });
         suppliers.SelectedSupplier = suppliers.Suppliers[0];
+        var paymentLinks = new List<(int Receipt, int Supplier)>();
+        suppliers.PaymentRequested += (id, supplier) => paymentLinks.Add((id, supplier));
+        Render(supplierView, "supplier-payment", 1120, 980, () =>
+        {
+            var link = Descendants(supplierView).OfType<Button>().Single(b => b.Name == "GoToPaymentButton" &&
+                b.DataContext is SupplierReceiptItem);
+            Check(link.Visibility == Visibility.Visible && link.IsEnabled, "Supplier receipt row has payment link");
+            link.Command.Execute(link.CommandParameter);
+        });
+        suppliers.ViewedReceipt = new PurchaseReceiptItem
+        {
+            Id = 7, SupplierId = 1, SupplierName = "Mẫu", Date = DateTime.Today, Status = "DA_XAC_NHAN",
+            Lines = [new() { VariantId = 2, Name = "Củ sạc", Price = 150000, Quantity = 4 }]
+        };
+        suppliers.IsReceiptOpen = true;
+        var receiptOverlay = (UserControl)supplierView.FindName("ReceiptOverlay");
+        var detailLink = (Button)receiptOverlay.FindName("GoToPaymentButton");
+        Render(supplierView, "supplier-payment-preview");
+        Check(detailLink.Visibility == Visibility.Visible && detailLink.IsEnabled, "Supplier receipt preview has payment link");
+        detailLink.Command.Execute(null);
+        Check(paymentLinks.SequenceEqual([(7, 1), (7, 1)]), "Both links request the correct receipt and supplier");
+        suppliers.ViewedReceipt = new PurchaseReceiptItem { Id = 7, Paid = true, SupplierId = 1 };
         Render(supplierView);
+        detailLink.Command.Execute(null);
+        Check(detailLink.Visibility == Visibility.Collapsed && paymentLinks.Count == 2, "Paid receipt has no payment link");
+        suppliers.DongPhieuNhapCommand.Execute(null);
         Check(!suppliers.IsDialogOpen && suppliers.Receipts.Count == 1, "Supplier selection shows receipts without a dialog");
         suppliers.XoaCommand.Execute(null);
         Render(supplierView);

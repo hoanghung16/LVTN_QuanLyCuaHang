@@ -355,11 +355,23 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn
-                                        Header="Thanh toán"
-                                        CellTemplate="{StaticResource PaymentStatusTemplate}"
-                                        MinWidth="122"
-                                        Width="122" />
+                                    <DataGridTemplateColumn Header="Thanh toán" Width="184" SortMemberPath="Paid">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PaymentStatusTemplate}"/>
+                                                    <Button x:Name="GoToPaymentButton" Content="Đến xác nhận thanh toán"
+                                                            ToolTip="Mở phiếu này trong Nhập hàng để xác nhận đã thanh toán"
+                                                            Command="{Binding DataContext.DenThanhToanPhieuNhapCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                            CommandParameter="{Binding}" HorizontalAlignment="Left"
+                                                            Visibility="{Binding CanConfirmPayment, Converter={StaticResource Visible}}"
+                                                            Style="{StaticResource EmbeddedButton}" Padding="7,3" Margin="0,3,0,0"
+                                                            FontSize="12" Foreground="{StaticResource PrimaryBrush}"
+                                                            Background="{StaticResource PrimarySoftBrush}" BorderThickness="0"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTemplateColumn
                                         Header="Thao tác"
                                         Width="120"

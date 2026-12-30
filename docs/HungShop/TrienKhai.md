@@ -60,6 +60,8 @@ HungShop tạo mã trên máy từ mã BIN, số tài khoản, số tiền nguy�
 
 ## Vận hành tại quầy
 
+**Từ Quản lý đối tác** — Chọn **Nhà cung cấp**, chọn nhà cung cấp cần trả tiền rồi bấm **Đến xác nhận thanh toán** ở dòng phiếu chưa thanh toán hoặc trong **Xem phiếu**. Ứng dụng chuyển đến **Nhập hàng** và mở hộp xác nhận của đúng phiếu. Bấm **Hủy** để xem lại chi tiết mà vẫn giữ nguyên trạng thái thanh toán.
+
 **Thanh toán phiếu nhập** — Trong **Nhập hàng → Lịch sử nhập hàng**, chọn **Xác nhận đã thanh toán** ở cột **Thanh toán** hoặc trong **Xem phiếu**. Kiểm tra mã phiếu, nhà cung cấp và tổng tiền, rồi xác nhận. Thao tác này chỉ ghi nhận đã trả đủ tiền cho nhà cung cấp. Phiếu nháp vẫn cần **Xác nhận nhập** để tăng tồn kho. Nếu ghi nhận nhầm, chọn **Mở phiếu → Đánh dấu chưa thanh toán**.
 
 - **Thông báo kết quả** — Sau khi ghi, màn hình hiển thị kết quả thao tác. Thông báo xanh trên thanh tiêu đề tự ẩn sau 5 giây hoặc khi tiếp tục thao tác. Khi in ra giấy, thông báo chỉ xác nhận ứng dụng đã gửi lệnh in.

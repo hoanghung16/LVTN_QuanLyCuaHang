@@ -186,7 +186,19 @@ public partial class Layout : UserControl
         ChuyenTrang(ProductNavButton, () => new Views.Products.ProductManagementView());
 
     private void MoQuanLyDoiTac(object sender, RoutedEventArgs e) =>
-        ChuyenTrang(SupplierNavButton, () => new Views.Suppliers.SupplierManagementView());
+        ChuyenTrang(SupplierNavButton, () =>
+        {
+            var suppliers = new SupplierManagementViewModel();
+            suppliers.PaymentRequested += MoThanhToanTuDoiTac;
+            return new Views.Suppliers.SupplierManagementView(suppliers);
+        });
+
+    private async void MoThanhToanTuDoiTac(int receiptId, int supplierId)
+    {
+        MoNhapHang(this, new RoutedEventArgs());
+        if (purchaseView != null && MainContent.Content == purchaseView)
+            await purchaseView.MoThanhToanTuDoiTacAsync(receiptId, supplierId);
+    }
 
     private void MoNhapHang(object sender, RoutedEventArgs e) =>
         ChuyenTrang(PurchaseNavButton, () => purchaseView ??= new Views.Purchases.PurchaseManagementView());

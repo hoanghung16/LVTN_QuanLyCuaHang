@@ -12,6 +12,7 @@ public partial class SupplierManagementViewModel : ObservableObject, IOperationF
     public PageFeedback Notices { get; } = new("danh sách nhà cung cấp");
 
     public event Action<string>? OperationSucceeded;
+    public event Action<int, int>? PaymentRequested;
 
     public FinanceCompanyViewModel Finance { get; } = new();
     public SupplierManagementViewModel()
@@ -461,6 +462,20 @@ public partial class SupplierManagementViewModel : ObservableObject, IOperationF
                 await repository.XoaAsync(item.Id, item.OriginalState);
                 return null;
             }, "Đã xóa nhà cung cấp."), destructive: true);
+    }
+
+    [RelayCommand]
+    private void DenThanhToanPhieuNhap(SupplierReceiptItem? receipt)
+    {
+        if (IsBusy || IsEditing || IsAddOpen || IsDialogOpen) return;
+        if (IsReceiptOpen)
+        {
+            if (ViewedReceipt is { CanConfirmPayment: true } current)
+                PaymentRequested?.Invoke(current.Id, current.SupplierId);
+            return;
+        }
+        if (receipt is { CanConfirmPayment: true } && SelectedSupplier is { } supplier && Receipts.Contains(receipt))
+            PaymentRequested?.Invoke(receipt.Id, supplier.Id);
     }
 
     [RelayCommand]

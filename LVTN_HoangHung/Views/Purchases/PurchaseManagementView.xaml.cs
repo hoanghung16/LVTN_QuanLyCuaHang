@@ -49,6 +49,13 @@ public partial class PurchaseManagementView : UserControl
         };
     }
 
+    internal Task MoThanhToanTuDoiTacAsync(int receiptId, int supplierId)
+    {
+        // Lần mở từ đối tác đã tải dữ liệu, tránh tải song song trong Loaded.
+        loaded = true;
+        return ((PurchaseManagementViewModel)DataContext).MoThanhToanTuDoiTacAsync(receiptId, supplierId);
+    }
+
     private void MoKiemKe(object sender, RoutedEventArgs e)
     {
         var dialog = new Dialogs.StockCheckWindow { Owner = Window.GetWindow(this) };

@@ -42,12 +42,13 @@
                     <common:PurchaseReceiptDetails DataContext="{Binding ViewedReceipt}" Margin="22" />
                 </ScrollViewer>
                 <Border Grid.Row="2" Background="#F4F6FA" Padding="22,14" CornerRadius="0,0,8,8">
-                    <Button
-                        x:Name="CloseButton"
-                        Content="Đóng"
-                        Command="{Binding DongPhieuNhapCommand}"
-                        Style="{StaticResource PrimaryButton}"
-                        HorizontalAlignment="Right" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="CloseButton" Content="Đóng" Command="{Binding DongPhieuNhapCommand}" />
+                        <Button x:Name="GoToPaymentButton" Content="Đến xác nhận thanh toán"
+                                Command="{Binding DenThanhToanPhieuNhapCommand}"
+                                Visibility="{Binding ViewedReceipt.CanConfirmPayment, Converter={StaticResource Visible}, FallbackValue=Collapsed}"
+                                Style="{StaticResource PrimaryButton}" Margin="10,0,0,0" />
+                    </StackPanel>
                 </Border>
             </Grid>
         </Border>

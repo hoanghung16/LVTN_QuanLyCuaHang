@@ -37,6 +37,7 @@ public sealed class SupplierReceiptItem
     public string DateText => Date.ToString("dd/MM/yyyy");
     public string Status { get; init; } = "";
     public bool Paid { get; init; }
+    public bool CanConfirmPayment { get; init; }
     public string PaidText => Paid ? "Đã thanh toán" : "Chưa thanh toán";
     public long Quantity
     {
